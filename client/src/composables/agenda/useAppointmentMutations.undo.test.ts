@@ -139,4 +139,47 @@ describe('«Deshacer» en la agenda', () => {
     expect(cached()).toHaveLength(1)
     expect(svc.deleteCita).not.toHaveBeenCalled()
   })
+
+  it('eliminar una cita agrupada oculta todo el grupo en agenda y en POS al instante, y deshacer lo restaura en ambos', async () => {
+    vi.stubGlobal('confirm', () => true)
+    setup([
+      raw({ id: 'a1', group_id: 'g1' }),
+      raw({ id: 'a2', group_id: 'g1' }),
+      raw({ id: 'a3', group_id: null }),
+    ])
+    queryClient.setQueryData(['pos-pending'], [
+      { id: 'a1', group_id: 'g1', client_id: 'c1' },
+      { id: 'a2', group_id: 'g1', client_id: 'c1' },
+      { id: 'a3', group_id: null, client_id: 'c2' },
+    ])
+
+    api.handleDeleteCita('a1')
+
+    expect(cached().map(a => a.id)).toEqual(['a3'])
+    expect(queryClient.getQueryData<any[]>(['pos-pending'])?.map(a => a.id)).toEqual(['a3'])
+
+    const toast = toasts().find(t => t.message === 'Cita eliminada')!
+    await useNotification().runAction(toast.id)
+    await flush()
+
+    expect(cached().map(a => a.id)).toEqual(['a1', 'a2', 'a3'])
+    expect(queryClient.getQueryData<any[]>(['pos-pending'])?.map(a => a.id)).toEqual(['a1', 'a2', 'a3'])
+    await vi.advanceTimersByTimeAsync(UNDO_WINDOW_MS * 2)
+    expect(svc.deleteCita).not.toHaveBeenCalled()
+  })
+
+  it('si recargan o cierran la pestaña antes del plazo de deshacer, ejecuta el borrado con keepalive inmediatamente', async () => {
+    vi.stubGlobal('confirm', () => true)
+    setup([raw({ id: 'a1' })])
+
+    api.handleDeleteCita('a1')
+    expect(svc.deleteCita).not.toHaveBeenCalled()
+
+    window.dispatchEvent(new Event('pagehide'))
+    expect(svc.deleteCita).toHaveBeenCalledTimes(1)
+    expect(svc.deleteCita).toHaveBeenCalledWith('a1', { keepalive: true })
+
+    await vi.advanceTimersByTimeAsync(UNDO_WINDOW_MS * 2)
+    expect(svc.deleteCita).toHaveBeenCalledTimes(1)
+  })
 })

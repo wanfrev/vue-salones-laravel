@@ -217,14 +217,32 @@ class AppointmentService
         return $appointment->fresh();
     }
 
-    public function destroy(string $id, string $businessId): void
+    public function destroy(string $id, string $businessId, bool $includeGroup = false): void
     {
-        \App\Services\Clinical\EnrollmentService::assertAppointmentDeletable($id);
+        $appointment = $this->findForBusiness($id, $businessId);
 
-        DB::transaction(function () use ($id, $businessId) {
-            $appointment = $this->findForBusiness($id, $businessId);
-            \App\Models\Transaction::where('appointment_id', $id)->delete();
-            $appointment->delete();
+        $targetIds = [$id];
+        if ($includeGroup && !empty($appointment->group_id)) {
+            $groupIds = Appointment::where('business_id', $businessId)
+                ->where('group_id', $appointment->group_id)
+                ->pluck('id')
+                ->all();
+            if (!empty($groupIds)) {
+                $targetIds = $groupIds;
+            }
+        }
+
+        foreach ($targetIds as $targetId) {
+            \App\Services\Clinical\EnrollmentService::assertAppointmentDeletable($targetId);
+        }
+
+        DB::transaction(function () use ($targetIds, $businessId) {
+            \App\Models\Transaction::where('business_id', $businessId)
+                ->whereIn('appointment_id', $targetIds)
+                ->delete();
+            Appointment::where('business_id', $businessId)
+                ->whereIn('id', $targetIds)
+                ->delete();
         });
     }
 

@@ -20,8 +20,9 @@ export async function apiRequest<T>(
   method: string,
   path: string,
   body?: unknown,
+  opts?: { keepalive?: boolean },
 ): Promise<T> {
-  const res = await apiFetch<T>(method, path, body)
+  const res = await apiFetch<T>(method, path, body, opts)
   if (res.error) throw new Error(res.error.message)
   return res.data as T
 }
@@ -130,6 +131,7 @@ async function apiFetch<T>(
   method: string,
   path: string,
   body?: unknown,
+  opts?: { keepalive?: boolean },
 ): Promise<ApiResponse<T>> {
   const url = `${API_BASE}${path}`
   const headers: Record<string, string> = {
@@ -148,7 +150,8 @@ async function apiFetch<T>(
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
-      signal: controller?.signal,
+      signal: opts?.keepalive ? undefined : controller?.signal,
+      keepalive: opts?.keepalive,
     })
 
     if (res.status === 204) {

@@ -1148,7 +1148,14 @@ const handleMobileProcessPaymentPrint = () => {
 watch(() => appointments.value, (list) => {
   if (!selectedAppointment.value) return
   const updated = list.find((a: any) => a.id === selectedAppointment.value.id)
-  if (updated) selectedAppointment.value = updated
+  if (updated) {
+    selectedAppointment.value = updated
+  } else if (activeSaleType.value === 'appointment') {
+    selectedAppointment.value = null
+    clearCart()
+    resetPayment()
+    areProductsIncluded.value = false
+  }
 })
 const goToAppointmentInCalendar = (appt: any) => {
   const cita = mapAppointmentToCita(appt)

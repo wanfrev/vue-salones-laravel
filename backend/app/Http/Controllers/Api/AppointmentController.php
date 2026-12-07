@@ -264,7 +264,7 @@ class AppointmentController
         $businessId = $this->resolveBusinessId($request);
         if (!$businessId) return response()->json(['error' => ['message' => 'Sin negocio asignado.']], 403);
 
-        $this->appointmentService->destroy($id, $businessId);
+        $this->appointmentService->destroy($id, $businessId, $request->boolean('group'));
         EntityChanged::safe($businessId, 'appointment', 'deleted', $id);
         return response()->json(null, 204);
     }
