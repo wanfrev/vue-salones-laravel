@@ -247,16 +247,72 @@ export function useAppointmentMutations(options: {
     },
   })
 
+  const pendingDeletes = new Map<string, ReturnType<typeof setTimeout>>()
+
+  const flushPendingDeletes = () => {
+    if (pendingDeletes.size === 0) return
+    const ids = Array.from(pendingDeletes.keys())
+    for (const pendingId of ids) {
+      const t = pendingDeletes.get(pendingId)
+      if (t) clearTimeout(t)
+      pendingDeletes.delete(pendingId)
+      void deleteCita(pendingId, { keepalive: true }).catch(() => {})
+    }
+    detachUnloadFlush()
+  }
+
+  const attachUnloadFlush = () => {
+    if (typeof window === 'undefined') return
+    window.addEventListener('pagehide', flushPendingDeletes)
+    window.addEventListener('beforeunload', flushPendingDeletes)
+  }
+
+  const detachUnloadFlush = () => {
+    if (typeof window === 'undefined' || pendingDeletes.size > 0) return
+    window.removeEventListener('pagehide', flushPendingDeletes)
+    window.removeEventListener('beforeunload', flushPendingDeletes)
+  }
+
+  const findGroupIdForAppointment = (id: string): string | null => {
+    for (const prefix of [['appointments'], ['pos-pending']] as const) {
+      const queries = queryClient.getQueriesData<any[]>({ queryKey: prefix, exact: false })
+      for (const [, list] of queries) {
+        if (!Array.isArray(list)) continue
+        const match = list.find((c: any) =>
+          c?.id === id || (Array.isArray(c?.groupIds) && c.groupIds.includes(id))
+        )
+        const gid = match?.group_id ?? match?.groupId
+        if (gid) return gid
+      }
+    }
+    return null
+  }
+
+  const hideAppointment = (id: string) => {
+    const groupId = findGroupIdForAppointment(id)
+    const previous = [
+      ...queryClient.getQueriesData({ queryKey: ['appointments'], exact: false }),
+      ...queryClient.getQueriesData({ queryKey: ['pos-pending'], exact: false }),
+    ]
+    for (const [key, old] of previous) {
+      if (!Array.isArray(old)) continue
+      queryClient.setQueryData(key, old.filter((c: any) =>
+        c?.id !== id &&
+        !(groupId && (c?.group_id === groupId || c?.groupId === groupId)) &&
+        !(Array.isArray(c?.groupIds) && c.groupIds.includes(id))
+      ))
+    }
+    return previous
+  }
+
   const deleteCitaMutation = useMutation({
     mutationFn: (id: string) => deleteCita(id),
     onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: ['appointments'], exact: false })
-      const previousQueries = queryClient.getQueriesData({ queryKey: ['appointments'], exact: false })
-      for (const [key, old] of previousQueries) {
-        if (Array.isArray(old)) {
-          queryClient.setQueryData(key, old.filter((c: any) => c.id !== id))
-        }
-      }
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: ['appointments'], exact: false }),
+        queryClient.cancelQueries({ queryKey: ['pos-pending'], exact: false }),
+      ])
+      const previousQueries = hideAppointment(id)
       return { previousQueries }
     },
     // El modal ya se cerró al pedir el borrado (handleDeleteCita): aquí pasaron unos segundos y la persona puede estar
@@ -278,17 +334,10 @@ export function useAppointmentMutations(options: {
     },
   })
 
-  const hideAppointment = (id: string) => {
-    const previous = queryClient.getQueriesData({ queryKey: ['appointments'], exact: false })
-    for (const [key, old] of previous) {
-      if (Array.isArray(old)) queryClient.setQueryData(key, old.filter((c: any) => c.id !== id))
-    }
-    return previous
-  }
-
   /**
    * Borrar una cita da un plazo para arrepentirse: se oculta al instante y el borrado real (que no se puede revertir)
-   * se hace al vencer el aviso «Deshacer». Si se cierra la pestaña dentro del plazo no se borra nada.
+   * se hace al vencer el aviso «Deshacer». Si se recarga o cierra la pestaña dentro del plazo, se confirma de inmediato
+   * con keepalive para que no vuelva a aparecer.
    */
   const handleDeleteCita = (id: string) => {
     const msg = '¿Eliminar esta cita?\n\nPodrás deshacerlo durante unos segundos.'
@@ -298,9 +347,22 @@ export function useAppointmentMutations(options: {
     options.modalRef?.value?.close()
     options.modalRef?.value?.onSaveComplete?.()
 
-    const timer = setTimeout(() => { deleteCitaMutation.mutate(id) }, UNDO_WINDOW_MS)
+    const prevTimer = pendingDeletes.get(id)
+    if (prevTimer) clearTimeout(prevTimer)
+
+    const timer = setTimeout(() => {
+      pendingDeletes.delete(id)
+      detachUnloadFlush()
+      deleteCitaMutation.mutate(id)
+    }, UNDO_WINDOW_MS)
+    pendingDeletes.set(id, timer)
+    attachUnloadFlush()
+
     withUndo('Cita eliminada', () => {
-      clearTimeout(timer)
+      const activeTimer = pendingDeletes.get(id)
+      if (activeTimer) clearTimeout(activeTimer)
+      pendingDeletes.delete(id)
+      detachUnloadFlush()
       for (const [key, data] of previous) queryClient.setQueryData(key, data)
       void invalidate()
       success('Cita restaurada')
