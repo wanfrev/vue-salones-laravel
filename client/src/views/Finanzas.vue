@@ -165,6 +165,7 @@ import { resolvePeriodDates } from '../lib/periodUtils'
 import { useFinancialSummary } from '../composables/finanzas/useFinancialSummary'
 import { useExpenses } from '../composables/finanzas/useExpenses'
 import { computeSummaryExpenses } from '../business/finanzasExpenses'
+import { accumulatePayrollCurrencyTotals } from '../business/payrollMixedPayment'
 import { isTiendaNiche } from '../config/niches'
 import { useSupplierPayments } from '../composables/suppliers/useSuppliers'
 import { useCredits } from '../composables/finanzas/useCredits'
@@ -480,11 +481,11 @@ const expenseBreakdown = computed(() => {
     else { supUSD += pay.amount; totalUSD += pay.amount }
   }
 
-  let empUSD = 0, empVES = 0
-  for (const p of summaryExpenses.value.payrollPayments) {
-    if (p.currency === 'VES') { empVES += p.originalAmount; totalVES += p.originalAmount }
-    else { empUSD += p.amount; totalUSD += p.amount }
-  }
+  const empTotals = accumulatePayrollCurrencyTotals(summaryExpenses.value.payrollPayments)
+  const empUSD = empTotals.usd
+  const empVES = empTotals.ves
+  totalUSD += empUSD
+  totalVES += empVES
 
   const commUSD = summaryExpenses.value.commissionsTotal
   if (commUSD > 0) {

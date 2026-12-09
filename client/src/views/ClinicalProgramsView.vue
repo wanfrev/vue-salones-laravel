@@ -54,7 +54,7 @@
               {{ p.name }}
               <span v-if="!p.active" class="ml-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">· Desactivado</span>
             </p>
-            <p class="mt-0.5 text-xs tabular-nums text-text-secondary">${{ p.price }} · {{ p.sessions_total }} sesiones · {{ p.validity_days }} días</p>
+            <p class="mt-0.5 text-xs tabular-nums text-text-secondary">${{ p.price }} · {{ p.sessions_total }} sesiones</p>
             <ul class="mt-1.5 space-y-0.5">
               <li v-for="(c, i) in p.components" :key="i" class="text-xs text-text-muted">
                 <strong class="text-text-secondary">{{ c.quantity }}×</strong> {{ c.services.map(s => s.name).join(' / ') }}

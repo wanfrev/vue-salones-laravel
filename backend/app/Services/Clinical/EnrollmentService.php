@@ -67,8 +67,8 @@ class EnrollmentService
 
         $first = Carbon::parse($sessions[0]['start_time'])->utc();
         $last = Carbon::parse($sessions[$total - 1]['start_time'])->utc();
-        $validity = max(1, $program->validity_days);
-        if ($last->gt($first->copy()->addDays($validity))) {
+        $validity = $program->validity_days !== null ? max(1, (int) $program->validity_days) : null;
+        if ($validity !== null && $last->gt($first->copy()->addDays($validity))) {
             throw new InvalidArgumentException("Las {$total} sesiones deben quedar dentro de los {$validity} días de vigencia del programa (la última cae el {$last->format('d/m/Y')}).");
         }
 
@@ -114,7 +114,7 @@ class EnrollmentService
                 'price' => $program->price,
                 'sessions_total' => $total,
                 'starts_on' => $startDate->toDateString(),
-                'expires_on' => $startDate->copy()->addDays($validity)->toDateString(),
+                'expires_on' => $validity !== null ? $startDate->copy()->addDays($validity)->toDateString() : null,
                 'status' => 'active',
             ]);
 

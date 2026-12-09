@@ -80,7 +80,10 @@ trait BuildsClinicalSchema
             $t->uuid('appointment_id')->nullable();
         });
 
-        $files = glob(database_path('migrations/2026_10_0[58]_00000*.php'));
+        $files = array_merge(
+            glob(database_path('migrations/2026_10_0[58]_00000*.php')),
+            glob(database_path('migrations/2026_12_09_000002_make_clinical_program_validity_nullable.php')),
+        );
         sort($files); // el nombre lleva el orden: las que alteran tablas van después de las que las crean
         foreach ($files as $file) {
             (require $file)->up();

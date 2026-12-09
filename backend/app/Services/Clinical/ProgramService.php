@@ -50,7 +50,7 @@ class ProgramService
         );
     }
 
-    /** @param array{name:string, price:numeric, validity_days?:int, components:array, active?:bool} $data */
+    /** @param array{name:string, price:numeric, validity_days?:int|null, components:array, active?:bool} $data */
     public function create(string $businessId, ?string $userId, array $data): Program
     {
         return Program::create([
@@ -59,7 +59,7 @@ class ProgramService
             'created_by' => $userId,
             'name' => trim($data['name']),
             'price' => round((float) $data['price'], 2),
-            'validity_days' => (int) ($data['validity_days'] ?? self::DEFAULT_VALIDITY_DAYS),
+            'validity_days' => isset($data['validity_days']) ? (int) $data['validity_days'] : null,
             'components' => $this->normalizeComponents($businessId, $data['components']),
             'active' => $data['active'] ?? true,
         ]);
@@ -70,7 +70,9 @@ class ProgramService
         $changes = [];
         if (array_key_exists('name', $data)) $changes['name'] = trim($data['name']);
         if (array_key_exists('price', $data)) $changes['price'] = round((float) $data['price'], 2);
-        if (array_key_exists('validity_days', $data)) $changes['validity_days'] = (int) $data['validity_days'];
+        if (array_key_exists('validity_days', $data)) {
+            $changes['validity_days'] = $data['validity_days'] !== null ? (int) $data['validity_days'] : null;
+        }
         if (array_key_exists('active', $data)) $changes['active'] = (bool) $data['active'];
         if (array_key_exists('components', $data)) $changes['components'] = $this->normalizeComponents($program->business_id, $data['components']);
 

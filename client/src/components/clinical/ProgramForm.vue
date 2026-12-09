@@ -2,10 +2,9 @@
   <div class="space-y-4 rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-6">
     <p class="text-xs font-semibold uppercase tracking-wider text-primary">{{ isEditing ? 'Editar programa' : 'Nuevo programa' }}</p>
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_9rem_9rem]">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_9rem]">
       <FormInput v-model="form.name" label="Nombre" placeholder="Ej: Estimulación temprana" />
       <FormInput v-model="form.price" type="number" label="Precio (USD)" placeholder="120" />
-      <FormInput v-model="form.validity_days" type="number" label="Vigencia (días)" placeholder="30" />
     </div>
 
     <div class="space-y-3">
@@ -91,7 +90,6 @@ const specialistOptions = computed(() => [
 const form = reactive({
   name: props.initial?.name ?? '',
   price: (props.initial?.price ?? '') as number | string,
-  validity_days: (props.initial?.validity_days ?? 30) as number | string,
   active: props.initial?.active ?? true,
   components: (props.initial?.components.map(c => ({ quantity: c.quantity as number | string, service_ids: [...c.service_ids], employee_id: c.employee_id ?? '' }))
     ?? [{ quantity: 8 as number | string, service_ids: [] as string[], employee_id: '' }]) as ComponentDraft[],
@@ -103,8 +101,6 @@ const problem = computed<string | null>(() => {
   if (form.name.trim().length < 2) return 'Ponle un nombre al programa.'
   const price = Number(form.price)
   if (form.price === '' || !Number.isFinite(price) || price < 0) return 'El precio no es válido.'
-  const days = Number(form.validity_days)
-  if (!Number.isInteger(days) || days < 1 || days > 730) return 'La vigencia debe ser entre 1 y 730 días.'
   for (const c of form.components) {
     const q = Number(c.quantity)
     if (!Number.isInteger(q) || q < 1) return 'Cada tipo de sesión necesita al menos 1 sesión.'
@@ -128,7 +124,7 @@ function handleSubmit() {
   emit('submit', {
     name: form.name.trim(),
     price: Number(form.price),
-    validity_days: Number(form.validity_days),
+    validity_days: null,
     ...(isEditing.value ? { active: form.active } : {}),
     components: form.components.map(c => ({ service_ids: [...c.service_ids], quantity: Number(c.quantity), employee_id: c.employee_id || null })),
   })

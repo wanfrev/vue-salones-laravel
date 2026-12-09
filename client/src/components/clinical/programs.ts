@@ -175,12 +175,14 @@ export interface ScheduleRow {
 }
 
 /** Primer problema de la propuesta que impide crear las citas, o null si está lista. */
-export function scheduleProblem(rows: ScheduleRow[], expected: number, validityDays: number): string | null {
+export function scheduleProblem(rows: ScheduleRow[], expected: number, validityDays?: number | null): string | null {
   if (rows.length !== expected) return `El programa necesita ${expected} sesiones.`
   if (rows.some(r => !r.start || Number.isNaN(new Date(r.start).getTime()))) return 'Falta la fecha u hora de alguna sesión.'
   if (rows.some(r => !r.serviceId)) return 'Falta la especialidad de alguna sesión.'
   if (rows.some(r => !r.employeeId)) return 'Falta el especialista de alguna sesión.'
-  if (!fitsValidity(rows.map(r => r.start), validityDays)) return `Las sesiones deben quedar dentro de los ${validityDays} días de vigencia.`
+  if (validityDays != null && validityDays > 0 && !fitsValidity(rows.map(r => r.start), validityDays)) {
+    return `Las sesiones deben quedar dentro de los ${validityDays} días de vigencia.`
+  }
   return null
 }
 

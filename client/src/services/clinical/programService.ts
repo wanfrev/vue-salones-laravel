@@ -4,7 +4,7 @@ import type { AppointmentProgram, ClinicalEnrollment, ClinicalProgram } from '..
 export interface ProgramPayload {
   name: string
   price: number
-  validity_days: number
+  validity_days?: number | null
   active?: boolean
   components: Array<{ service_ids: string[]; quantity: number; employee_id?: string | null }>
 }

@@ -137,7 +137,7 @@ class ClinicalProgramsTest extends TestCase
         $listed = $this->programs()->list(self::BIZ)[0];
         $this->assertSame(13, $mixto->sessionsTotal());
         $this->assertSame(13, $listed['sessions_total']);
-        $this->assertSame(30, $listed['validity_days']);
+        $this->assertNull($listed['validity_days']);
         $this->assertSame(['Terapia de lenguaje', 'Psicopedagogía', 'Terapia ABA'], array_column($listed['components'][0]['services'], 'name'));
     }
 
@@ -262,6 +262,23 @@ class ClinicalProgramsTest extends TestCase
 
         $this->expectExceptionObject(new InvalidArgumentException('El programa tiene 8 sesiones; se enviaron 7.'));
         $this->enrollAna($program, $this->schedule(7));
+    }
+
+    public function test_a_program_without_validity_allows_any_session_span_and_never_expires(): void
+    {
+        $program = $this->programs()->create(self::BIZ, null, [
+            'name' => 'Sin fecha límite', 'price' => 100,
+            'components' => [['service_ids' => [$this->lenguaje], 'quantity' => 3]],
+        ]);
+        $this->assertNull($program->validity_days);
+
+        // Sesiones separadas por 60 días cada una (120 días en total): permitido sin vigencia.
+        $e = $this->enrollAna($program, $this->schedule(3, null, 60));
+        $this->assertNull($e->expires_on);
+        $this->assertNull($this->enrollments()->show($e)['expires_on']);
+
+        Carbon::setTestNow(Carbon::parse('2028-01-01 12:00:00', 'UTC'));
+        $this->assertSame('active', $this->enrollments()->show($e)['status']);
     }
 
     public function test_sessions_outside_the_validity_window_are_refused(): void

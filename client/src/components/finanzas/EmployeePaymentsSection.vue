@@ -80,6 +80,9 @@
           <div class="text-text-secondary">
             <span v-if="(ep as any).type === 'consumption'" class="text-[11px] font-semibold text-warning">Consumo</span>
             <span v-else class="text-xs">{{ formatMethod(ep.paymentMethod) }}</span>
+            <p v-if="ep.paymentMethod === 'mixed' && ep.paymentsBreakdown?.length" class="mt-0.5 text-[11px] text-text-muted">
+              {{ formatPayrollBreakdownSummary(ep.paymentsBreakdown) }}
+            </p>
             <p v-if="(ep as any).concept" class="mt-0.5 max-w-[140px] truncate text-[10px] text-text-muted">{{ (ep as any).concept }}</p>
           </div>
           <div class="mt-1 flex items-start justify-between gap-3 @2xl:mt-0 @2xl:block @2xl:text-right">
@@ -174,7 +177,7 @@
   <Teleport to="body">
     <div v-if="paymentsCtx.showPaymentModal.value"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" @click.self="closePaymentModal">
-      <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl">
         <div class="mb-4">
           <h2 class="text-lg font-semibold text-text">{{ paymentsCtx.editingPaymentId.value ? 'Editar pago' : 'Registrar pago' }}</h2>
           <p class="text-sm text-text-muted">{{ paymentsCtx.editingPaymentId.value ? 'Modifica los datos del pago' : 'Registra un adelanto, sueldo o comisión pagada' }}</p>
@@ -326,33 +329,12 @@
               </div>
             </div>
           </template>
-          <div v-else class="grid grid-cols-3 gap-3">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">Monto</label>
-              <input v-model.number="paymentsCtx.paymentForm.value.amount" type="number" min="0.01" step="0.01"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-                placeholder="0.00" required />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">Moneda</label>
-              <select v-model="paymentsCtx.paymentForm.value.currency"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option value="USD">USD $</option>
-                <option value="VES">Bs</option>
-              </select>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">Método</label>
-              <select v-model="paymentsCtx.paymentForm.value.paymentMethod"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option value="cash">Efectivo</option>
-                <option value="card">Tarjeta</option>
-                <option value="transfer">Transferencia</option>
-                <option value="zelle">Zelle</option>
-                <option value="pago_movil">Pago Móvil</option>
-              </select>
-            </div>
-          </div>
+          <PayrollPaymentFields
+            v-else
+            :form="paymentsCtx.paymentForm.value"
+            :effective-rate="effectiveRate"
+            :pending-balance="selectedBalance?.pending ?? 0"
+          />
           <div>
             <label class="mb-1 block text-sm font-medium text-text">Fecha</label>
             <input v-model="paymentsCtx.paymentForm.value.paymentDate" type="date"
@@ -405,6 +387,8 @@ import { useBusinessStore } from '../../store/business'
 import { getEmployeeBalance, type EmployeeBalance, type EmployeePaymentRecord } from '../../services/employeePaymentsService'
 import type { EmployeeEarningSummary } from '../../composables/finanzas/useFinancialSummary'
 import EmployeeConsumptionModal from '../equipo/EmployeeConsumptionModal.vue'
+import PayrollPaymentFields from '../equipo/PayrollPaymentFields.vue'
+import { formatPayrollBreakdownSummary } from '../../business/payrollMixedPayment'
 
 const fmtDate = (d: string) => {
   try { const dt = new Date(d); return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}` } catch { return d }
@@ -552,13 +536,13 @@ const dayRatePreview = computed(() => {
 
 const handleSavePayment = async () => {
   try {
-    if (isDayRateMode.value) {
-      await paymentsCtx.handleSaveDayRatePayment()
-    } else {
-      await paymentsCtx.handleSavePayment()
+    const saved = isDayRateMode.value
+      ? await paymentsCtx.handleSaveDayRatePayment()
+      : await paymentsCtx.handleSavePayment()
+    if (saved) {
+      closePaymentModal()
+      emit('saved')
     }
-    closePaymentModal()
-    emit('saved')
   } catch {
     // Error handled by composable
   }
