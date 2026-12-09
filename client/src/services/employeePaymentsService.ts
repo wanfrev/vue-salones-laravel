@@ -8,6 +8,7 @@ export type EmployeePaymentRecord = {
   id: string
   employeeId: string
   employeeName: string
+  employeePayType?: string | null
   amount: number
   currency: 'USD' | 'VES'
   originalAmount: number

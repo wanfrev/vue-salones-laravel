@@ -164,6 +164,7 @@ import { localizeDateText } from '../i18n/dateWords'
 import { resolvePeriodDates } from '../lib/periodUtils'
 import { useFinancialSummary } from '../composables/finanzas/useFinancialSummary'
 import { useExpenses } from '../composables/finanzas/useExpenses'
+import { computeSummaryExpenses } from '../business/finanzasExpenses'
 import { isTiendaNiche } from '../config/niches'
 import { useSupplierPayments } from '../composables/suppliers/useSuppliers'
 import { useCredits } from '../composables/finanzas/useCredits'
@@ -308,9 +309,13 @@ const vesIncomeTotal = summaryCtx.vesIncomeTotal
 const consumptionsTotal = summaryCtx.consumptionsTotal
 const cogsTotal = summaryCtx.cogsTotal
 
-const employeePaymentTotal = computed(() => {
-  return (employeePaymentsCtx.paymentsMade.value ?? []).reduce((sum, p) => sum + Number(p.amount ?? 0), 0)
-})
+const summaryExpenses = computed(() => computeSummaryExpenses({
+  nicheType: businessStore.nicheType,
+  operationalExpenses: expensesCtx.expenseTotal.value,
+  supplierPayments: supplierPaymentsCtx.paymentTotal.value,
+  employeePaymentsMade: employeePaymentsCtx.paymentsMade.value ?? [],
+  employeeCommissions: summaryCtx.employeeCommissionsTotal.value,
+}))
 
 // Staffing: Ingresos = paid invoices (staffingFinance.invoiceTotal — 'paid' invoices in full,
 // 'partial' ones for what's been abonado) + manual entries. Gastos = employer cost (net paid to
@@ -321,7 +326,7 @@ const employeePaymentTotal = computed(() => {
 const incomeTotal = computed(() => isStaffing.value ? staffingFinance.incomeTotal.value : summaryCtx.incomeTotal.value)
 const expenseTotal = computed(() => isStaffing.value
   ? staffingFinance.employerCost.value + staffingFinance.otherExpenses.value + expensesCtx.expenseTotal.value
-  : expensesCtx.expenseTotal.value + supplierPaymentsCtx.paymentTotal.value + employeePaymentTotal.value)
+  : summaryExpenses.value.totalExpenses)
 
 const profitTotal = computed(() => isStaffing.value
   ? incomeTotal.value - expenseTotal.value
@@ -476,9 +481,16 @@ const expenseBreakdown = computed(() => {
   }
 
   let empUSD = 0, empVES = 0
-  for (const p of employeePaymentsCtx.paymentsMade.value) {
+  for (const p of summaryExpenses.value.payrollPayments) {
     if (p.currency === 'VES') { empVES += p.originalAmount; totalVES += p.originalAmount }
     else { empUSD += p.amount; totalUSD += p.amount }
+  }
+
+  const commUSD = summaryExpenses.value.commissionsTotal
+  if (commUSD > 0) {
+    totalUSD += commUSD
+    const empLabel = businessStore.terminology.employeePlural || 'Empleados'
+    usdItems.push({ label: `Comisiones ${empLabel} (%) (USD)`, amount: commUSD })
   }
 
   if (opUSD > 0) usdItems.push({ label: 'Gastos Operativos (USD)', amount: opUSD })
@@ -507,10 +519,13 @@ const profitBreakdown = computed(() => {
   if (incUsd > 0) usdItems.push({ label: 'Ingresos (+)', amount: incUsd })
   if (incVes > 0) vesItems.push({ label: 'Ingresos (+)', amount: incVes })
 
+  const expLabel = summaryExpenses.value.commissionsTotal > 0
+    ? 'Egresos (Comisiones, Nómina, Gastos, Proveedores) (-)'
+    : 'Egresos (Nómina, Gastos, Proveedores) (-)'
   const expUsd = expenseBreakdown.value.usdTotal
   const expVes = expenseBreakdown.value.vesTotal
-  if (expUsd > 0) usdItems.push({ label: 'Egresos (Nómina, Gastos, Proveedores) (-)', amount: -expUsd })
-  if (expVes > 0) vesItems.push({ label: 'Egresos (Nómina, Gastos, Proveedores) (-)', amount: -expVes })
+  if (expUsd > 0) usdItems.push({ label: expLabel, amount: -expUsd })
+  if (expVes > 0) vesItems.push({ label: expLabel, amount: -expVes })
 
   if (consumptionsTotal.value > 0) {
     usdItems.push({ label: 'Consumos de Empleados (-)', amount: -consumptionsTotal.value })
@@ -536,10 +551,13 @@ const netBreakdown = computed(() => {
   if (incUsd > 0) usdItems.push({ label: 'Ingresos (+)', amount: incUsd })
   if (incVes > 0) vesItems.push({ label: 'Ingresos (+)', amount: incVes })
 
+  const expLabel = summaryExpenses.value.commissionsTotal > 0
+    ? 'Egresos (Comisiones, Nómina, Gastos, Proveedores) (-)'
+    : 'Egresos (Nómina, Gastos, Proveedores) (-)'
   const expUsd = expenseBreakdown.value.usdTotal
   const expVes = expenseBreakdown.value.vesTotal
-  if (expUsd > 0) usdItems.push({ label: 'Egresos (Nómina, Gastos, Proveedores) (-)', amount: -expUsd })
-  if (expVes > 0) vesItems.push({ label: 'Egresos (Nómina, Gastos, Proveedores) (-)', amount: -expVes })
+  if (expUsd > 0) usdItems.push({ label: expLabel, amount: -expUsd })
+  if (expVes > 0) vesItems.push({ label: expLabel, amount: -expVes })
 
   if (consumptionsTotal.value > 0) {
     usdItems.push({ label: 'Consumos de Empleados (-)', amount: -consumptionsTotal.value })

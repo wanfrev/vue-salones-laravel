@@ -192,7 +192,13 @@ function useFinancialSummary(
     return (allTransactionsRaw.value ?? []).reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0)
   })
   const localIncomeTotal = computed(() => kpis.value.local_income ?? 0)
-  const employeeCommissionsTotal = computed(() => kpis.value.employee_commissions ?? (kpis.value.total_income - kpis.value.local_income) ?? 0)
+  const employeeCommissionsTotal = computed(() => {
+    const fromKpi = Number(kpis.value.employee_commissions)
+    if (Number.isFinite(fromKpi)) return fromKpi
+    const inc = Number(kpis.value.total_income ?? 0)
+    const loc = Number(kpis.value.local_income ?? 0)
+    return Number.isFinite(inc - loc) ? Math.max(0, Math.round((inc - loc) * 100) / 100) : 0
+  })
   const employeePaymentsTotal = computed(() => kpis.value.total_employee_payments ?? 0)
   const consumptionsTotal = computed(() => kpis.value.total_consumptions ?? 0)
   const cogsTotal = computed(() => kpis.value.total_cogs ?? 0)

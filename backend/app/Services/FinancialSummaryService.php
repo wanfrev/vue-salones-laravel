@@ -86,7 +86,9 @@ class FinancialSummaryService
             ->where('business_id', $businessId)
             ->whereNotIn('method', ['credito', 'cortesia']);
 
-        $tz = $this->resolveTimezone($businessId);
+        $business = \App\Models\Business::find($businessId);
+        $tz = $business?->timezone ?: 'UTC';
+        $isPsychology = $business?->niche_type === 'psicologia';
 
         if ($start && $end) {
             $txQuery->whereBetween(DB::raw('COALESCE(paid_at, created_at)'), [$this->toUtc($start, $tz), $this->toUtc($end, $tz)]);
@@ -101,6 +103,7 @@ class FinancialSummaryService
             DB::raw('coalesce(sum(total_amount - '.UncollectedAmount::sql('transactions').'), 0) as total_income'),
             DB::raw('coalesce(sum(local_amount - '.UncollectedAmount::sql('transactions').'), 0) as local_income'),
             DB::raw('coalesce(sum(employee_amount), 0) as employee_income'),
+            DB::raw('coalesce(sum(coalesce(employee_amount, 0) + coalesce(assistant_amount, 0)), 0) as employee_commissions_total'),
             DB::raw('coalesce(sum(tip_amount), 0) as tips'),
             DB::raw('count(distinct id) as total_transactions'),
         )->first();
@@ -122,23 +125,26 @@ class FinancialSummaryService
 
         // Employee payments & consumptions
         $empQuery = DB::table('employee_payments')
-            ->where('business_id', $businessId);
+            ->leftJoin('profiles', 'employee_payments.employee_id', '=', 'profiles.id')
+            ->where('employee_payments.business_id', $businessId);
 
         if ($start && $end) {
-            $empQuery->whereBetween('payment_date', [$this->toUtc($start, $tz), $this->toUtc($end, $tz)]);
+            $empQuery->whereBetween('employee_payments.payment_date', [$this->toUtc($start, $tz), $this->toUtc($end, $tz)]);
         }
         if ($branchId) {
             $empQuery->where(function ($q) use ($branchId) {
-                $q->whereNull('branch_id')->orWhere('branch_id', $branchId);
+                $q->whereNull('employee_payments.branch_id')->orWhere('employee_payments.branch_id', $branchId);
             });
         }
 
         $empTotals = $empQuery->select(
-            DB::raw("COALESCE(SUM(CASE WHEN type = 'payment' THEN amount ELSE 0 END), 0) as total_payment"),
-            DB::raw("COALESCE(SUM(CASE WHEN type = 'consumption' THEN amount ELSE 0 END), 0) as total_consumption")
+            DB::raw("COALESCE(SUM(CASE WHEN employee_payments.type = 'payment' THEN employee_payments.amount ELSE 0 END), 0) as total_payment"),
+            DB::raw("COALESCE(SUM(CASE WHEN employee_payments.type = 'payment' AND COALESCE(profiles.pay_type, 'percentage') != 'percentage' THEN employee_payments.amount ELSE 0 END), 0) as non_percentage_payment"),
+            DB::raw("COALESCE(SUM(CASE WHEN employee_payments.type = 'consumption' THEN employee_payments.amount ELSE 0 END), 0) as total_consumption")
         )->first();
 
         $totalEmployeePayments = (float) ($empTotals->total_payment ?? 0);
+        $nonPercentageEmployeePayments = (float) ($empTotals->non_percentage_payment ?? 0);
         $totalConsumptions = (float) ($empTotals->total_consumption ?? 0);
 
         // Supplier payments
@@ -156,15 +162,21 @@ class FinancialSummaryService
 
         $totalSupplierPayments = (float) $supQuery->sum('amount');
 
-        $totalExpenses = $operationalExpenses + $totalEmployeePayments + $totalSupplierPayments;
-
         $totalIncome = (float) ($txTotals->total_income ?? 0);
         $localIncome = (float) ($txTotals->local_income ?? 0);
         $employeeIncome = (float) ($txTotals->employee_income ?? 0);
         $tips = (float) ($txTotals->tips ?? 0);
         $transactionCount = (int) ($txTotals->total_transactions ?? 0);
 
-        $employeeCommissions = round($totalIncome - $localIncome, 2);
+        $employeeCommissions = round((float) ($txTotals->employee_commissions_total ?? ($totalIncome - $localIncome)), 2);
+
+        // En psicología las comisiones % de cobros efectivos cuentan directo como egreso (reemplazando
+        // pagos manuales de empleadas de % para no duplicar; pagos de sueldo fijo sí se mantienen aparte).
+        $effectiveEmployeePayments = $isPsychology ? $nonPercentageEmployeePayments : $totalEmployeePayments;
+        $totalExpenses = $operationalExpenses
+            + $effectiveEmployeePayments
+            + ($isPsychology ? $employeeCommissions : 0)
+            + $totalSupplierPayments;
 
         // Cost of Goods Sold (COGS): sólo movimientos de venta/consumo real de producto.
         // Los ajustes manuales de stock (mermas, correcciones de conteo) no son ventas
@@ -230,7 +242,7 @@ class FinancialSummaryService
             'tips' => round($tips, 2),
             'operational_expenses' => round($operationalExpenses, 2),
             'total_expenses' => round($totalExpenses, 2),
-            'total_employee_payments' => round($totalEmployeePayments, 2),
+            'total_employee_payments' => round($effectiveEmployeePayments, 2),
             'total_supplier_payments' => round($totalSupplierPayments, 2),
             'total_consumptions' => round($totalConsumptions, 2),
             'total_cogs' => round($totalCogs, 2),
