@@ -1,8 +1,11 @@
+import type { PayrollPaymentBreakdownItem } from './payrollMixedPayment'
+
 export interface SummaryEmployeePayment {
   amount: number
   currency: 'USD' | 'VES'
   originalAmount: number
   employeePayType?: string | null
+  paymentsBreakdown?: PayrollPaymentBreakdownItem[] | null
 }
 
 export interface SummaryExpenseResult {

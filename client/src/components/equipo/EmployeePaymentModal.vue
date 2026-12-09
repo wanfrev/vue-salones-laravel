@@ -4,6 +4,7 @@ import { useCurrency } from '../../composables/common/useCurrency'
 import { useBusinessStore } from '../../store/business'
 import { formatPayType } from '../../lib/formatters'
 import { getEmployeeBalance, type EmployeeBalance } from '../../services/employeePaymentsService'
+import PayrollPaymentFields from './PayrollPaymentFields.vue'
 
 const props = defineProps<{
   paymentsCtx: any
@@ -105,12 +106,13 @@ const dayRatePreview = computed(() => {
 
 const handleSubmit = async () => {
   try {
-    if (isDayRateMode.value) {
-      await ctx.handleSaveDayRatePayment()
-    } else {
-      await ctx.handleSavePayment()
+    const saved = isDayRateMode.value
+      ? await ctx.handleSaveDayRatePayment()
+      : await ctx.handleSavePayment()
+    if (saved) {
+      emit('payment-saved')
+      emit('close')
     }
-    emit('payment-saved'); emit('close')
   } catch { }
 }
 
@@ -536,36 +538,13 @@ const consumptionConvertedAmount = computed(() => {
               </div>
             </div>
           </template>
-          <div v-else class="grid grid-cols-3 gap-3">
-            <div class="col-span-3 sm:col-span-1">
-              <label class="mb-1 block text-sm font-medium text-text">Monto</label>
-              <input v-model.number="ctx.paymentForm.amount" type="number" min="0.01" step="0.01" placeholder="0.00" required
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary" />
-              <p v-if="convertedAmount" class="mt-1 text-xs text-text-muted">
-                {{ ctx.paymentForm.currency === 'USD' ? '≈' : '=' }} {{ convertedAmount }}
-                <span class="text-text-muted/60">({{ rateLabel }})</span>
-              </p>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">Moneda</label>
-              <select v-model="ctx.paymentForm.currency"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary">
-                <option value="USD">USD $</option>
-                <option value="VES">Bs</option>
-              </select>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">Método</label>
-              <select v-model="ctx.paymentForm.paymentMethod"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary">
-                <option value="cash">Efectivo</option>
-                <option value="card">Tarjeta</option>
-                <option value="transfer">Transferencia</option>
-                <option value="zelle">Zelle</option>
-                <option value="pago_movil">Pago Móvil</option>
-              </select>
-            </div>
-          </div>
+          <PayrollPaymentFields
+            v-else
+            :form="ctx.paymentForm"
+            :effective-rate="effectiveRate"
+            :rate-label="rateLabel"
+            :pending-balance="pendingBalance"
+          />
           <div>
             <label class="mb-1 block text-sm font-medium text-text">Fecha</label>
             <input v-model="ctx.paymentForm.paymentDate" type="date" required

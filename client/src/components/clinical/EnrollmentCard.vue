@@ -4,7 +4,9 @@
       <div class="min-w-0">
         <p class="truncate text-base font-bold text-text">{{ enrollment.program_name }}</p>
         <p class="mt-0.5 text-xs text-text-muted">
-          ${{ enrollment.price }} · {{ enrollment.sessions_total }} sesiones · del {{ formatDateHuman(enrollment.starts_on) }} al {{ formatDateHuman(enrollment.expires_on) }}
+          ${{ enrollment.price }} · {{ enrollment.sessions_total }} sesiones ·
+          <template v-if="enrollment.expires_on">del {{ formatDateHuman(enrollment.starts_on) }} al {{ formatDateHuman(enrollment.expires_on) }}</template>
+          <template v-else>desde el {{ formatDateHuman(enrollment.starts_on) }}</template>
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
@@ -58,8 +60,8 @@
     </ul>
     <p class="mt-2 text-xs text-text-muted">Una sesión cuenta cuando se realizó o el paciente no asistió; una cita cancelada no cuenta.</p>
 
-    <footer v-if="isAdmin && enrollment.status !== 'cancelled'" class="mt-3 flex flex-wrap items-end gap-3 border-t border-border-subtle pt-3">
-      <div class="flex items-end gap-2">
+    <footer v-if="isAdmin && enrollment.status !== 'cancelled' && (enrollment.expires_on || !enrollment.is_paid)" class="mt-3 flex flex-wrap items-end gap-3 border-t border-border-subtle pt-3">
+      <div v-if="enrollment.expires_on" class="flex items-end gap-2">
         <FormInput v-model="newExpiry" type="date" label="Extender vigencia hasta" class="w-44" />
         <button type="button" @click="$emit('extend', newExpiry)" :disabled="!newExpiry || newExpiry === enrollment.expires_on" class="rounded-xl border border-primary/30 bg-primary/5 px-3 py-2.5 text-sm font-semibold text-primary transition-theme hover:bg-primary/10 disabled:opacity-50">Guardar</button>
       </div>
@@ -82,8 +84,8 @@ const emit = defineEmits<{
   consumes: [appointmentId: string, value: boolean | null]
 }>()
 
-const newExpiry = ref(props.enrollment.expires_on)
-watch(() => props.enrollment.expires_on, v => { newExpiry.value = v })
+const newExpiry = ref(props.enrollment.expires_on ?? '')
+watch(() => props.enrollment.expires_on, v => { newExpiry.value = v ?? '' })
 
 const percent = computed(() => (props.enrollment.sessions_total > 0 ? Math.min(100, Math.round((props.enrollment.used / props.enrollment.sessions_total) * 100)) : 0))
 

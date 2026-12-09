@@ -1,4 +1,5 @@
 import { apiRequest } from '../lib/api'
+import type { PayrollPaymentBreakdownItem } from '../business/payrollMixedPayment'
 
 export const employeePaymentKeys = {
   all: (businessId?: string | null) => ['employee-payments', businessId] as const,
@@ -14,6 +15,7 @@ export type EmployeePaymentRecord = {
   originalAmount: number
   exchangeRateUsed: number
   paymentMethod: string
+  paymentsBreakdown?: PayrollPaymentBreakdownItem[] | null
   type: string
   concept: string | null
   notes: string | null
@@ -74,6 +76,7 @@ export const createEmployeePayment = async (
     original_amount?: number
     exchange_rate_used?: number
     payment_method: string
+    payments_breakdown?: PayrollPaymentBreakdownItem[] | null
     type: string
     concept?: string
     notes?: string
@@ -107,7 +110,16 @@ export const createEmployeeConsumption = async (
 
 export const updateEmployeePayment = async (
   id: string,
-  data: { amount?: number; currency?: string; original_amount?: number; exchange_rate_used?: number; payment_method?: string; payment_date?: string; notes?: string },
+  data: {
+    amount?: number
+    currency?: string
+    original_amount?: number
+    exchange_rate_used?: number
+    payment_method?: string
+    payments_breakdown?: PayrollPaymentBreakdownItem[] | null
+    payment_date?: string
+    notes?: string
+  },
 ): Promise<EmployeePaymentRecord> => {
   return await apiRequest<EmployeePaymentRecord>('PUT', `/employee-payments/${id}`, data)
 }

@@ -20,7 +20,7 @@ class EmployeePayment extends Model
         'id', 'business_id', 'branch_id', 'employee_id',
         'product_id', 'quantity',
         'amount', 'currency', 'original_amount', 'exchange_rate_used',
-        'payment_method', 'type', 'concept', 'notes', 'payment_date',
+        'payment_method', 'payments_breakdown', 'type', 'concept', 'notes', 'payment_date',
         'created_by', 'created_at', 'updated_at',
     ];
 
@@ -31,6 +31,7 @@ class EmployeePayment extends Model
             'quantity' => 'float',
             'original_amount' => 'float',
             'exchange_rate_used' => 'float',
+            'payments_breakdown' => 'array',
         ];
     }
 

@@ -31,7 +31,7 @@ vi.mock('../store/business', () => ({ useBusinessStore: () => ({ currentBranchId
 import ClinicalProgramsView from './ClinicalProgramsView.vue'
 
 const program = (id: string, name: string) => ({
-  id, name, price: 120, validity_days: 30, active: true, sessions_total: 8,
+  id, name, price: 120, validity_days: null, active: true, sessions_total: 8,
   components: [{ service_ids: ['s'], quantity: 8, employee_id: 'e1', employee_name: 'Dra. Soto', services: [{ id: 's', name: 'Estimulación', duration_minutes: 50 }] }],
 })
 const mountView = () => mount(ClinicalProgramsView, { global: { stubs: { EnrollmentForm: true, ProgramForm: true } } })

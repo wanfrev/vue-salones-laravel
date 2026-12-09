@@ -126,8 +126,10 @@ describe('program composition', () => {
 describe('scheduleProblem / hasDuplicateStarts / toUtcIso', () => {
   const rows = (starts: string[]) => starts.map(start => ({ start, serviceId: 'len', employeeId: 'dra-soto' }))
 
-  it('is ready when the count, dates, services and validity are right', () => {
+  it('is ready when the count, dates, services and validity are right (or without validity)', () => {
     expect(scheduleProblem(rows(['2026-10-08T16:00', '2026-10-12T16:00']), 2, 30)).toBeNull()
+    expect(scheduleProblem(rows(['2026-10-01T10:00', '2027-06-01T10:00']), 2)).toBeNull()
+    expect(scheduleProblem(rows(['2026-10-01T10:00', '2027-06-01T10:00']), 2, null)).toBeNull()
   })
 
   it('names the first problem', () => {

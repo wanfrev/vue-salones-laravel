@@ -1,4 +1,5 @@
 import { apiRequest } from '../lib/api'
+import type { PayrollPaymentBreakdownItem } from '../business/payrollMixedPayment'
 
 export const dashboardKeys = {
   appointments: (employeeId?: string | null) => ['employee-appointments', employeeId] as const,
@@ -46,6 +47,7 @@ export type EmployeePaymentHistoryRecord = {
   original_amount: number
   exchange_rate_used: number
   payment_method: string
+  payments_breakdown?: PayrollPaymentBreakdownItem[] | null
   notes: string | null
   displayAmount?: string
 }

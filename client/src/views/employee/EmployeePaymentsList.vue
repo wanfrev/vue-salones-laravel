@@ -8,6 +8,9 @@
         <p class="text-xs text-text-muted">{{ formatDate(p.payment_date) }} · {{ formatMethod(p.payment_method) }}
           <span v-if="p.type === 'consumption'" class="ml-1 rounded bg-warning/10 px-1.5 py-0.5 text-[10px] font-semibold text-warning">Consumo</span>
         </p>
+        <p v-if="p.payment_method === 'mixed' && p.payments_breakdown?.length" class="text-[11px] text-text-muted">
+          {{ formatPayrollBreakdownSummary(p.payments_breakdown) }}
+        </p>
         <p v-if="p.concept" class="text-xs text-text-muted italic">"{{ p.concept }}"</p>
       </div>
       <span v-if="p.type === 'consumption'"
@@ -47,6 +50,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { formatDate, formatMethod } from '../../lib/formatters'
+import { formatPayrollBreakdownSummary } from '../../business/payrollMixedPayment'
 
 const props = defineProps<{
   payments: any[]

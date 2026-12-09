@@ -6,6 +6,13 @@ import { useCurrency } from '../common/useCurrency'
 import { useBusinessStore } from '../../store/business'
 import { translateError } from '../../lib/errors'
 import { employeePaymentFormSchema } from '../../lib/validation'
+import {
+  buildPayrollMixedBreakdown,
+  defaultPayrollMixedSplits,
+  validatePayrollMixedSplits,
+  type PayrollPaymentBreakdownItem,
+  type PayrollPaymentSplitInput,
+} from '../../business/payrollMixedPayment'
 
 const toYmdLocal = (d: Date) => {
   const y = d.getFullYear()
@@ -91,6 +98,7 @@ export function useEmployeePayments(
       exchangeRateUsed: p.exchange_rate_used ?? 1,
       employeeVesRate: fallbackRate,
       paymentMethod: p.payment_method,
+      paymentsBreakdown: Array.isArray(p.payments_breakdown) ? (p.payments_breakdown as PayrollPaymentBreakdownItem[]) : null,
       type: p.type,
       concept: p.concept,
       notes: p.notes,
@@ -137,6 +145,7 @@ export function useEmployeePayments(
       exchangeRateUsed: p.exchange_rate_used ?? 1,
       employeeVesRate: fallbackRate,
       paymentMethod: p.payment_method,
+      paymentsBreakdown: Array.isArray(p.payments_breakdown) ? (p.payments_breakdown as PayrollPaymentBreakdownItem[]) : null,
       type: p.type,
       concept: p.concept,
       notes: p.notes,
@@ -232,6 +241,7 @@ export function useEmployeePayments(
     currency: 'USD' as 'USD' | 'VES',
     originalAmount: 0,
     paymentMethod: 'transfer',
+    mixedSplits: defaultPayrollMixedSplits() as PayrollPaymentSplitInput[],
     paymentDate: toYmdLocal(new Date()),
     notes: '',
     startDate: '',
@@ -307,11 +317,32 @@ export function useEmployeePayments(
     mutationFn: () => {
       const rate = employeeVesRate.value
       const f = paymentForm.value
+      if (f.paymentMethod === 'mixed') {
+        const built = buildPayrollMixedBreakdown(f.mixedSplits, rate)
+        const payload: any = {
+          employee_id: f.employeeId,
+          amount: built.totalUsd,
+          currency: 'USD',
+          original_amount: built.totalUsd,
+          exchange_rate_used: rate,
+          payment_method: 'mixed',
+          payments_breakdown: built.items,
+          type: 'payment',
+          payment_date: f.paymentDate,
+          notes: f.notes || null,
+          branch_id: branchId.value,
+        }
+        return editingPaymentId.value
+          ? updateEmployeePayment(editingPaymentId.value, payload)
+          : createEmployeePayment(businessId.value!, payload)
+      }
+
       const payload: any = {
         employee_id: f.employeeId,
         amount: f.amount,
         currency: f.currency,
         payment_method: f.paymentMethod,
+        payments_breakdown: null,
         type: 'payment',
         payment_date: f.paymentDate,
         notes: f.notes || null,
@@ -465,12 +496,23 @@ export function useEmployeePayments(
   }
   const openEditPayment = (payment: any) => {
     editingPaymentId.value = payment.id
+    const breakdown: PayrollPaymentBreakdownItem[] | null = Array.isArray(payment.paymentsBreakdown)
+      ? payment.paymentsBreakdown
+      : (Array.isArray(payment.payments_breakdown) ? payment.payments_breakdown : null)
+    const mixedSplits: PayrollPaymentSplitInput[] = payment.paymentMethod === 'mixed' && breakdown && breakdown.length > 0
+      ? breakdown.map(item => ({
+          method: item.method || 'cash',
+          currency: item.currency === 'VES' ? 'VES' : 'USD',
+          amount: Number(item.input_amount ?? item.amount ?? 0),
+        }))
+      : defaultPayrollMixedSplits()
     paymentForm.value = {
       employeeId: payment.employeeId,
       amount: payment.currency === 'VES' ? payment.originalAmount : payment.amount,
       currency: payment.currency ?? 'USD',
       originalAmount: payment.originalAmount ?? 0,
       paymentMethod: payment.paymentMethod,
+      mixedSplits,
       paymentDate: payment.paymentDate ?? '',
       notes: payment.notes ?? '',
       startDate: '',
@@ -490,6 +532,7 @@ export function useEmployeePayments(
       currency: 'USD',
       originalAmount: 0,
       paymentMethod: 'transfer',
+      mixedSplits: defaultPayrollMixedSplits(),
       paymentDate: toYmdLocal(new Date()),
       notes: '',
       startDate: '',
@@ -520,51 +563,74 @@ export function useEmployeePayments(
     showConsumptionModal.value = false
   }
 
-  const handleSavePayment = async () => {
+  const handleSavePayment = async (): Promise<boolean> => {
     formErrors.value = {}
-    const parsed = employeePaymentFormSchema.safeParse(paymentForm.value)
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        const field = issue.path[0] as string
-        if (!formErrors.value[field]) {
-          formErrors.value[field] = issue.message
-        }
+    saveError.value = ''
+    if (paymentForm.value.paymentMethod === 'mixed') {
+      if (!paymentForm.value.employeeId) {
+        formErrors.value.employeeId = 'Selecciona un empleado'
+        saveError.value = 'Selecciona un empleado'
+        return false
       }
-      return
+      if (!paymentForm.value.paymentDate) {
+        formErrors.value.paymentDate = 'Ingresa la fecha del pago'
+        saveError.value = 'Ingresa la fecha del pago'
+        return false
+      }
+      const splitError = validatePayrollMixedSplits(paymentForm.value.mixedSplits, employeeVesRate.value)
+      if (splitError) {
+        formErrors.value.amount = splitError
+        saveError.value = splitError
+        return false
+      }
+    } else {
+      const parsed = employeePaymentFormSchema.safeParse(paymentForm.value)
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          const field = issue.path[0] as string
+          if (!formErrors.value[field]) {
+            formErrors.value[field] = issue.message
+          }
+        }
+        return false
+      }
     }
 
     isSaving.value = true
-    saveError.value = ''
     try {
       await savePaymentMutation.mutateAsync()
+      return true
     } catch (err) {
       saveError.value = translateError(err, 'Error')
+      return false
     } finally {
       isSaving.value = false
     }
   }
 
-  const handleSaveDayRatePayment = async () => {
+  const handleSaveDayRatePayment = async (): Promise<boolean> => {
     saveError.value = ''
     const f = dayRateForm.value
     if (!paymentForm.value.employeeId) {
       saveError.value = 'Selecciona un empleado'
-      return
+      return false
     }
     if (!(f.tasa > 0)) {
       saveError.value = 'Ingresa una tasa válida'
-      return
+      return false
     }
     if (!(f.divisas > 0) && !(f.bolivares > 0)) {
       saveError.value = 'Ingresa un monto en divisas o en bolívares'
-      return
+      return false
     }
 
     isSaving.value = true
     try {
       await saveDayRatePaymentMutation.mutateAsync()
+      return true
     } catch (err) {
       saveError.value = translateError(err, 'Error')
+      return false
     } finally {
       isSaving.value = false
     }

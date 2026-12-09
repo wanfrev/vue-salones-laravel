@@ -14,12 +14,12 @@ const svc = (id: string, name: string) => ({ id, name, duration_minutes: 50 })
 
 // Una especialidad, con su especialista.
 const ESTIM: ClinicalProgram = {
-  id: 'p1', name: 'Estimulación temprana', price: 120, validity_days: 30, active: true, sessions_total: 4,
+  id: 'p1', name: 'Estimulación temprana', price: 120, validity_days: null, active: true, sessions_total: 4,
   components: [{ service_ids: ['s-est'], quantity: 4, employee_id: 'dra-soto', employee_name: 'Dra. Soto', services: [svc('s-est', 'Estimulación')] }],
 }
 // Dos especialidades, cada una con su especialista distinto.
 const MIXTO: ClinicalProgram = {
-  id: 'p2', name: 'Programa mixto', price: 180, validity_days: 30, active: true, sessions_total: 4,
+  id: 'p2', name: 'Programa mixto', price: 180, validity_days: null, active: true, sessions_total: 4,
   components: [
     { service_ids: ['s-len'], quantity: 2, employee_id: 'dra-soto', employee_name: 'Dra. Soto', services: [svc('s-len', 'Lenguaje')] },
     { service_ids: ['s-psi', 's-aba'], quantity: 2, employee_id: 'lic-rojas', employee_name: 'Lic. Rojas', services: [svc('s-psi', 'Psicopedagogía'), svc('s-aba', 'ABA')] },
@@ -27,7 +27,7 @@ const MIXTO: ClinicalProgram = {
 }
 // Sin especialista asignado: obliga a elegir un profesional por defecto.
 const ABIERTO: ClinicalProgram = {
-  id: 'p3', name: 'Abierto', price: 60, validity_days: 30, active: true, sessions_total: 2,
+  id: 'p3', name: 'Abierto', price: 60, validity_days: null, active: true, sessions_total: 2,
   components: [{ service_ids: ['s-len'], quantity: 2, employee_id: null, employee_name: null, services: [svc('s-len', 'Lenguaje')] }],
 }
 const EMPLOYEES = [{ id: 'dra-soto', name: 'Dra. Soto' }, { id: 'lic-rojas', name: 'Lic. Rojas' }]
@@ -66,7 +66,7 @@ describe('EnrollmentForm', () => {
     expect(w.text()).toContain('4 sesiones por $120')
     expect(w.text()).toContain('Estimulación')
     expect(w.text()).toContain('Dra. Soto')
-    expect(w.text()).toMatch(/Vence el/)
+    expect(w.text()).not.toMatch(/Vence el|vigencia/)
   })
 
   // ── La hora puede ser distinta cada día ──
@@ -260,33 +260,14 @@ describe('EnrollmentForm', () => {
     expect(payload.sessions.every((s: any) => s.service_id === 's-est' && s.start_time.endsWith('Z'))).toBe(true)
   })
 
-  it('refuses sessions that do not fit the validity', async () => {
+  it('allows sessions spanning any number of days without validity limit', async () => {
     const w = mountForm()
     await selectProgram(w, 'p1')
     await fillBasics(w)
     await w.findAll('input[type="datetime-local"]')[3].setValue('2027-03-01T16:00')
     await submit(w)
 
-    expect(w.emitted('submit')).toBeUndefined()
-    expect(w.text()).toContain('30 días de vigencia')
-  })
-
-  it('warns right away when the chosen days cannot fit the sessions in the validity', async () => {
-    const w = mountForm()
-    await selectProgram(w, 'p3')
-    await fillBasics(w)
-    await w.findAll('button').find(b => b.text() === 'Lun')!.trigger('click')
-    await w.findAll('button').find(b => b.text() === 'Jue')!.trigger('click')
-    await w.findAll('button').find(b => b.text() === 'Dom')!.trigger('click') // un solo día a la semana: 2 sesiones sí caben
-    expect(w.text()).not.toContain('no caben')
-
-    const w2 = mountForm()
-    await selectProgram(w2, 'p2')
-    await w2.find('input[type="date"]').setValue('2026-10-08')
-    for (const d of ['Lun', 'Jue']) await w2.findAll('button').find(b => b.text() === d)!.trigger('click')
-    await w2.findAll('button').find(b => b.text() === 'Dom')!.trigger('click')
-    await w2.findAll('input[type="datetime-local"]')[3].setValue('2026-12-30T16:00')
-    expect(w2.text()).toContain('no caben en los 30 días')
+    expect(w.emitted('submit')).toHaveLength(1)
   })
 
   it('refuses two sessions at the same date and time', async () => {
@@ -355,6 +336,12 @@ describe('EnrollmentCard', () => {
     expect(w.emitted('consumes')).toEqual([['a2', true], ['a2', null]])
   })
 
+  it('hides validity date and extend control when enrollment has no expiration', () => {
+    const w = mount(EnrollmentCard, { props: { enrollment: enrollment({ expires_on: null }), isAdmin: true } })
+    expect(w.text()).toContain('desde el')
+    expect(w.text()).not.toContain('Extender vigencia')
+  })
+
   it('administration can extend the validity (only with a different date)', async () => {
     const w = mount(EnrollmentCard, { props: { enrollment: enrollment(), isAdmin: true } })
     const save = w.findAll('button').find(b => b.text() === 'Guardar')!
@@ -403,17 +390,17 @@ describe('ProgramForm', () => {
     expect(w.text()).toContain('Ponle un nombre')
   })
 
-  it('builds the payload: name, price, validity and a specialty with its services and no specialist yet', async () => {
+  it('builds the payload: name, price, no validity and a specialty with its services and no specialist yet', async () => {
     const w = mountProgram()
     const inputs = w.findAll('input')
     await inputs[0].setValue('Terapias de lenguaje') // nombre
     await inputs[1].setValue('120')                    // precio
-    await inputs[2].setValue('30')                     // vigencia
     await chip(w, 'Lenguaje').trigger('click')
     await save(w).trigger('click')
 
+    expect(w.text()).not.toContain('Vigencia')
     expect(w.emitted('submit')![0][0]).toEqual({
-      name: 'Terapias de lenguaje', price: 120, validity_days: 30,
+      name: 'Terapias de lenguaje', price: 120, validity_days: null,
       components: [{ service_ids: ['s-len'], quantity: 8, employee_id: null }],
     })
   })
@@ -424,12 +411,12 @@ describe('ProgramForm', () => {
     await inputs[0].setValue('Programa mixto')
     await inputs[1].setValue('180')
     await chip(w, 'Lenguaje').trigger('click')
-    await inputs[3].setValue('6')
+    await inputs[2].setValue('6')
     await specialist(w, 0).setValue('dra-soto')
     expect(w.text()).toContain('Especialidades del programa')
 
     await w.findAll('button').find(b => b.text().includes('Agregar otra especialidad'))!.trigger('click')
-    await w.findAll('input')[4].setValue('6')
+    await w.findAll('input')[3].setValue('6')
     await chip(w, 'ABA', 1).trigger('click') // el chip «ABA» de la 2.ª especialidad
     await specialist(w, 1).setValue('lic-rojas')
     expect(w.text()).toContain('Total: 12 sesiones')

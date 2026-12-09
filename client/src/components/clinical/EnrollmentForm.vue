@@ -24,7 +24,7 @@
 
     <template v-if="program">
       <p class="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-text-secondary">
-        {{ program.sessions_total }} sesiones por ${{ program.price }} · vigencia de {{ program.validity_days }} días. Las citas se crean ahora en el calendario y el programa se cobra junto en el punto de venta.
+        {{ program.sessions_total }} sesiones por ${{ program.price }}. Las citas se crean ahora en el calendario y el programa se cobra junto en el punto de venta.
       </p>
 
       <ul class="space-y-1 text-xs text-text-secondary">
@@ -119,11 +119,7 @@
           >{{ c.label }}: {{ c.used }} de {{ c.quantity }}</span>
         </div>
 
-        <p v-if="rows.length > 0 && !withinValidity" class="mt-2 text-xs font-semibold text-warning">
-          Con estos días las {{ rows.length }} sesiones no caben en los {{ program.validity_days }} días del programa: elige más días de la semana o adelanta fechas.
-        </p>
-        <p v-if="rows.length > 0" class="mt-2 text-xs text-text-muted">Vence el {{ expires }}: pasada esa fecha las sesiones sin usar se pierden (administración puede extenderla).</p>
-        <p v-else class="text-xs text-text-muted">Elige al menos un día de la semana para proponer las fechas.</p>
+        <p v-if="rows.length === 0" class="mt-2 text-xs text-text-muted">Elige al menos un día de la semana para proponer las fechas.</p>
       </div>
     </template>
 
@@ -144,11 +140,10 @@ import { computed, reactive, ref, watch } from 'vue'
 import { FormInput, FormSelect } from '../forms'
 import PatientPicker, { type PickedPatient } from './PatientPicker.vue'
 import {
-  WEEKDAYS, componentCounts, componentLabel, dateOnly, defaultSlots, expiryDate, fitsValidity, hasDuplicateStarts, programServices,
+  WEEKDAYS, componentCounts, componentLabel, dateOnly, defaultSlots, hasDuplicateStarts, programServices,
   proposeSchedule, scheduleProblem, specialistForService, toUtcIso, type ScheduleRow,
 } from './programs'
 import { useEnrollmentConflicts } from '../../composables/clinical/useEnrollmentConflicts'
-import { formatDateHuman } from '../../lib/formatters'
 import type { EnrollPayload } from '../../services/clinical/programService'
 import type { ClinicalProgram } from '../../types/database'
 
@@ -191,9 +186,6 @@ const services = computed(() => (program.value ? programServices(program.value) 
 const serviceName = (id: string) => services.value.find(s => s.id === id)?.name ?? 'Servicio'
 const specialistFor = (serviceId: string) => (program.value ? specialistForService(program.value, serviceId) : null) ?? defaultEmployeeId.value
 
-const first = computed(() => [...rows].map(r => r.start).filter(Boolean).sort()[0] ?? '')
-const expires = computed(() => (first.value && program.value ? formatDateHuman(expiryDate(dateOnly(first.value), program.value.validity_days)) : ''))
-const withinValidity = computed(() => !program.value || fitsValidity(rows.map(r => r.start), program.value.validity_days))
 const counts = computed(() => (program.value ? componentCounts(program.value, rows) : []))
 
 // Aviso por fila de los choques con la agenda del especialista (mientras se arman las fechas).
@@ -256,7 +248,7 @@ const clientId = computed(() => props.patient?.id ?? picked.value?.id ?? '')
 const problem = computed<string | null>(() => {
   if (!clientId.value) return 'Elige al paciente.'
   if (!program.value) return 'Elige un programa.'
-  const scheduleIssue = scheduleProblem(rows, program.value.sessions_total, program.value.validity_days)
+  const scheduleIssue = scheduleProblem(rows, program.value.sessions_total)
   if (scheduleIssue) return scheduleIssue
   if (counts.value.some(c => c.used !== c.quantity)) {
     return `Las sesiones por especialidad no coinciden con el programa (${counts.value.map(c => `${c.label}: ${c.used} de ${c.quantity}`).join('; ')}).`

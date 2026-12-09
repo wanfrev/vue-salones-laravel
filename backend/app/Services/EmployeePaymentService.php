@@ -77,6 +77,10 @@ class EmployeePaymentService
                 $payload['quantity'] = $quantity;
             }
 
+            if (array_key_exists('payments_breakdown', $data) && Schema::hasColumn('employee_payments', 'payments_breakdown')) {
+                $payload['payments_breakdown'] = !empty($data['payments_breakdown']) ? array_values($data['payments_breakdown']) : null;
+            }
+
             $payment = EmployeePayment::create($payload);
 
             if ($productId && ($data['type'] ?? '') === 'consumption') {
@@ -108,6 +112,11 @@ class EmployeePaymentService
     public function update(string $id, array $data, string $businessId): EmployeePayment
     {
         $payment = $this->findForBusiness($id, $businessId);
+        if (!Schema::hasColumn('employee_payments', 'payments_breakdown')) {
+            unset($data['payments_breakdown']);
+        } elseif (array_key_exists('payments_breakdown', $data)) {
+            $data['payments_breakdown'] = !empty($data['payments_breakdown']) ? array_values($data['payments_breakdown']) : null;
+        }
         $payment->update($data);
         return $payment->fresh(['employeeProfile', 'product']);
     }

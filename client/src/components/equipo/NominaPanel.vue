@@ -22,7 +22,12 @@
 
           <div class="hidden min-w-0 lg:block">
             <span v-if="ep.type === 'consumption'" class="inline-flex items-center rounded-full bg-danger/10 px-2 py-0.5 text-[11px] font-medium text-danger">{{ ep.concept || 'Consumo' }}</span>
-            <span v-else class="text-xs text-text-secondary">{{ formatMethod(ep.paymentMethod) }}</span>
+            <template v-else>
+              <span class="text-xs text-text-secondary">{{ formatMethod(ep.paymentMethod) }}</span>
+              <p v-if="ep.paymentMethod === 'mixed' && ep.paymentsBreakdown?.length" class="mt-0.5 text-[11px] text-text-muted">
+                {{ formatPayrollBreakdownSummary(ep.paymentsBreakdown) }}
+              </p>
+            </template>
           </div>
 
           <div class="mt-1 text-left lg:mt-0 lg:text-right">
@@ -63,6 +68,7 @@ import { useCurrency } from '../../composables/common/useCurrency'
 import { usePagination } from '../../composables/common/usePagination'
 import { useBusinessStore } from '../../store/business'
 import { formatDate, formatMethod } from '../../lib/formatters'
+import { formatPayrollBreakdownSummary, type PayrollPaymentBreakdownItem } from '../../business/payrollMixedPayment'
 import ListPagination from '../common/ListPagination.vue'
 
 /** Un pago de nómina o un consumo debitado (los arma useEmployeePayments). */
@@ -73,6 +79,7 @@ export interface PayrollPaymentRow {
   type?: string
   concept?: string
   paymentMethod: string
+  paymentsBreakdown?: PayrollPaymentBreakdownItem[] | null
   /** 'USD' | 'VES' */
   currency?: string
   /** Monto tal como se pagó (en su moneda). */
@@ -99,7 +106,13 @@ const headClass = 'text-[11px] font-bold uppercase tracking-wider text-text-mute
 const primaryAmount = (ep: PayrollPaymentRow) => (ep.currency === 'VES' ? formatVESEs(ep.originalAmount) : formatUSD(ep.amount))
 const secondaryAmount = (ep: PayrollPaymentRow) =>
   ep.currency === 'VES' ? formatUSD(ep.amount) : formatEmployeeSecondary(ep.amount, ep.employeeVesRate)
-const methodText = (ep: PayrollPaymentRow) => (ep.type === 'consumption' ? ep.concept || 'Consumo' : formatMethod(ep.paymentMethod))
+const methodText = (ep: PayrollPaymentRow) => {
+  if (ep.type === 'consumption') return ep.concept || 'Consumo'
+  if (ep.paymentMethod === 'mixed' && ep.paymentsBreakdown?.length) {
+    return `${formatMethod(ep.paymentMethod)} (${formatPayrollBreakdownSummary(ep.paymentsBreakdown)})`
+  }
+  return formatMethod(ep.paymentMethod)
+}
 
 const { currentPage, totalPages, pageNumbers, paginatedData, hasNextPage, hasPreviousPage, goToPage, nextPage, previousPage,
   paginationStart, paginationEnd, totalItems, firstPage } = usePagination({ data: toRef(props, 'items'), pageSize: 10 })

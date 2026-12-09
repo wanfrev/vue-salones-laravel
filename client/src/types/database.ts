@@ -1168,7 +1168,7 @@ export interface ClinicalProgram {
   id: string
   name: string
   price: number
-  validity_days: number
+  validity_days?: number | null
   active: boolean
   sessions_total: number
   components: ClinicalProgramComponent[]
@@ -1201,7 +1201,7 @@ export interface ClinicalEnrollment {
   price: number
   sessions_total: number
   starts_on: string
-  expires_on: string
+  expires_on: string | null
   status: ClinicalEnrollmentStatus
   used: number
   remaining: number
@@ -1216,7 +1216,7 @@ export interface AppointmentProgram {
   status: ClinicalEnrollmentStatus
   used: number
   sessions_total: number
-  expires_on: string
+  expires_on: string | null
   position: number | null
   is_paid: boolean
 }

@@ -95,7 +95,7 @@ class ProgramController
         return [
             'name' => [$req, 'string', 'min:2', 'max:120'],
             'price' => [$req, 'numeric', 'min:0', 'max:1000000'],
-            'validity_days' => ['sometimes', 'integer', 'min:1', 'max:730'],
+            'validity_days' => ['nullable', 'integer', 'min:1', 'max:730'],
             'active' => ['sometimes', 'boolean'],
             'components' => [$req, 'array', 'min:1', 'max:' . ProgramService::MAX_COMPONENTS],
             'components.*.service_ids' => ['required', 'array', 'min:1', 'max:' . ProgramService::MAX_SERVICES_PER_COMPONENT],
