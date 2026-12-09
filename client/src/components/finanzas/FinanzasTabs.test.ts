@@ -188,7 +188,7 @@ describe('Créditos', () => {
     { id: 'cr2', client_name: 'Luis', client_phone: '', amount: 45, paid_amount: 0, remaining: 45, status: 'pending', created_at: '2026-10-15T10:00:00Z', paid_at: null },
     { id: 'cr3', client_name: 'Carla', client_phone: '', amount: 60, paid_amount: 60, remaining: 0, status: 'paid', created_at: '2026-10-05T10:00:00Z', paid_at: '2026-10-18T10:00:00Z', paid_method: 'zelle' },
   ]
-  const seed = (qc: QueryClient) => qc.setQueryData(['credits', 'b1'], credits)
+  const seed = (qc: QueryClient) => qc.setQueryData(['credits', 'b1', null], credits)
 
   it('Pendientes: saldo, abonado, total pendiente y un menú de acciones en cada crédito', async () => {
     const { wrapper } = setup(CreditosSection, { periodDates: period }, seed)
@@ -211,7 +211,7 @@ describe('Créditos', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0].text()).toContain('$60.00')
     expect(rows[0].text()).toContain('Zelle')
-    const empty = setup(CreditosSection, { periodDates: period }, (qc) => qc.setQueryData(['credits', 'b1'], []))
+    const empty = setup(CreditosSection, { periodDates: period }, (qc) => qc.setQueryData(['credits', 'b1', null], []))
     await flushPromises()
     expect(empty.wrapper.text()).toContain('No hay créditos pendientes.')
   })
@@ -221,7 +221,7 @@ describe('Créditos de un pago mixto', () => {
   // Paula Gallegos: venta de $115,00 = $14,01 con gift card en el momento + $100,99 a crédito.
   const paula = { id: 'cr9', client_name: 'PAULA GALLEGOS', client_phone: '', amount: 100.99, paid_amount: 0, remaining: 100.99, status: 'pending', sale_total: 115, paid_at_sale: 14.01, created_at: '2026-10-23T10:00:00Z', paid_at: null }
   const sinMixto = { id: 'cr10', client_name: 'Luis', client_phone: '', amount: 45, paid_amount: 0, remaining: 45, status: 'pending', sale_total: 45, paid_at_sale: 0, created_at: '2026-10-15T10:00:00Z', paid_at: null }
-  const seedMixed = (qc: QueryClient) => qc.setQueryData(['credits', 'b1'], [paula, sinMixto])
+  const seedMixed = (qc: QueryClient) => qc.setQueryData(['credits', 'b1', null], [paula, sinMixto])
 
   it('la fila muestra el total de la venta y lo pagado al vender, sin tocar el saldo', async () => {
     const { wrapper } = setup(CreditosSection, { periodDates: period }, seedMixed)
@@ -248,7 +248,7 @@ describe('Créditos de un pago mixto', () => {
   })
 
   it('si el servidor no manda esos datos (crédito viejo en caché) se ve como antes', async () => {
-    const { wrapper } = setup(CreditosSection, { periodDates: period }, (qc) => qc.setQueryData(['credits', 'b1'], [{ ...paula, sale_total: null, paid_at_sale: null }]))
+    const { wrapper } = setup(CreditosSection, { periodDates: period }, (qc) => qc.setQueryData(['credits', 'b1', null], [{ ...paula, sale_total: null, paid_at_sale: null }]))
     await flushPromises()
 
     expect(wrapper.find('[data-testid="credit-sale-note"]').exists()).toBe(false)
