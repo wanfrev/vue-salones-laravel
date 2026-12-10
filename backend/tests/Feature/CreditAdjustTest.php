@@ -119,15 +119,22 @@ class CreditAdjustTest extends TestCase
         $this->assertSame('credito', DB::table('transactions')->value('method'));
     }
 
-    public function test_a_credit_without_payments_cannot_be_closed(): void
+    public function test_a_credit_without_payments_can_be_closed_at_zero_without_creating_income(): void
     {
         $this->credit('virgen', 50.00);
 
         $res = $this->close('virgen');
 
-        $this->assertSame(422, $res->getStatusCode());
-        $this->assertSame('pending', $this->row('virgen')->status);
-        $this->assertEquals(50.00, $this->row('virgen')->amount);
+        $this->assertSame(200, $res->getStatusCode());
+        $c = $this->row('virgen');
+        $this->assertSame('paid', $c->status);
+        $this->assertEquals(0.00, $c->amount);
+        $this->assertEquals(0.00, $c->remaining);
+        $this->assertSame('closed', $c->paid_method);
+        $this->assertEquals(50.00, $c->original_amount);
+        $this->assertNotNull($c->paid_at);
+        $this->assertSame(1, DB::table('transactions')->count());
+        $this->assertSame('credito', DB::table('transactions')->value('method'));
     }
 
     public function test_an_already_paid_credit_cannot_be_closed_or_edited(): void

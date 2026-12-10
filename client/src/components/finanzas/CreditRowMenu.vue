@@ -29,9 +29,9 @@
             Corregir monto
             <span :class="hintClass">Si se cargó mal; no crea ingreso</span>
           </button>
-          <button v-if="hasPayments" type="button" role="menuitem" :class="itemClass" data-testid="credit-menu-close" @click="pick('close')">
+          <button type="button" role="menuitem" :class="itemClass" data-testid="credit-menu-close" @click="pick('close')">
             Cerrar crédito
-            <span :class="hintClass">Da por cobrado el saldo; no crea ingreso</span>
+            <span :class="hintClass">Da por saldado el pendiente; no crea ingreso</span>
           </button>
           <button type="button" role="menuitem" title="Eliminar crédito" :class="[itemClass, 'text-danger hover:bg-danger/10']" data-testid="credit-menu-delete" @click="pick('delete')">
             Eliminar crédito
@@ -47,7 +47,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 
 defineProps<{
-  /** Con abonos ya registrados aparece «Cerrar crédito» (sin abonos, lo que corresponde es eliminarlo). */
+  /** Si el crédito ya tiene abonos registrados (cambia la aclaración de «Eliminar crédito»). */
   hasPayments: boolean
 }>()
 

@@ -264,19 +264,14 @@ class CreditController
     }
 
     /**
-     * Cierra un crédito con abonos dando por cobrado lo que falta: el monto pasa a ser lo abonado y el crédito a
-     * pagado. No crea ingreso (el saldo que se perdona nunca entró) y el ingreso de los abonos se queda igual. Sin
-     * abonos no aplica: un crédito que no se va a cobrar y no tiene nada abonado se elimina.
+     * Cierra un crédito pendiente dando por saldado lo que falta: el monto pasa a ser lo abonado (o $0 si no
+     * tuvo abonos) y el crédito pasa a pagado con método 'closed'. No crea ingreso ni revierte la venta original.
      */
     public function close(Request $request, string $id): JsonResponse
     {
         $credit = $this->openCredit($request, $id, $error);
         if (!$credit) {
             return $error;
-        }
-
-        if ((float) $credit->paid_amount <= 0) {
-            return response()->json(['message' => 'Este crédito no tiene abonos: si no se va a cobrar, elimínalo.'], 422);
         }
 
         $credit = $this->adjustAmount($credit, round((float) $credit->paid_amount, 2), 'closed');

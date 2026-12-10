@@ -317,7 +317,10 @@ const handleSaveAmount = async (amount: number) => {
 }
 
 const handleClose = async (credit: Credit) => {
-  const message = `¿Cerrar el crédito de ${credit.client_name}? Se da por pagado con lo abonado (${formatUSD(credit.paid_amount)}) y los ${formatUSD(credit.remaining)} pendientes dejan de contarse como por cobrar. No se registra ningún ingreso nuevo.`
+  const hasPaid = Number(credit.paid_amount) > 0
+  const message = hasPaid
+    ? `¿Cerrar el crédito de ${credit.client_name}? Se da por pagado con lo abonado (${formatUSD(credit.paid_amount)}) y los ${formatUSD(credit.remaining)} pendientes dejan de contarse como por cobrar. No se registra ningún ingreso nuevo.`
+    : `¿Cerrar el crédito de ${credit.client_name}? Los ${formatUSD(credit.remaining)} pendientes dejan de contarse como por cobrar y el crédito queda cerrado sin revertir la venta ni registrar ningún ingreso nuevo.`
   if (!window.confirm(message)) return
   try {
     await closeMutation.mutateAsync(credit.id)
