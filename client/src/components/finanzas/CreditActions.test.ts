@@ -34,11 +34,12 @@ describe('CreditRowMenu', () => {
     w.unmount()
   })
 
-  it('sin abonos no ofrece cerrar (lo que corresponde es eliminar)', async () => {
+  it('sin abonos también ofrece cerrar y aclarar que eliminar revierte la venta', async () => {
     const w = mountMenu(false)
     await w.get('[aria-label="Más acciones"]').trigger('click')
-    expect(item('close')).toBeNull()
+    expect(item('close')).not.toBeNull()
     expect(item('edit')).not.toBeNull()
+    expect(item('delete')!.textContent).toContain('Revierte la venta')
     w.unmount()
   })
 
@@ -212,12 +213,24 @@ describe('Créditos: corregir, cerrar y eliminar desde la fila', () => {
     w.unmount()
   })
 
-  it('un crédito sin abonos no ofrece cerrar y su eliminación sigue siendo la de antes', async () => {
+  it('un crédito sin abonos también se puede cerrar sin revertir la venta', async () => {
+    const w = mountSection([credit({ id: 'cr2', client_name: 'Luis', amount: 45, paid_amount: 0, remaining: 45, status: 'pending' })])
+    await flushPromises()
+    await openMenu(w)
+    ;(document.body.querySelector('[data-testid="credit-menu-close"]') as HTMLElement).click()
+    await flushPromises()
+    const closeMsg = String(confirmSpy.mock.calls[0][0])
+    expect(closeMsg).toContain('$45.00')
+    expect(closeMsg).toContain('sin revertir la venta')
+    expect(calls()).toEqual(['POST /credits/cr2/close'])
+    w.unmount()
+  })
+
+  it('eliminar un crédito sin abonos sigue pidiendo confirmación de borrado', async () => {
     api.mockImplementation((async (method: string) => (method === 'GET' ? [] : null)) as any)
     const w = mountSection([credit({ id: 'cr2', client_name: 'Luis', amount: 45, paid_amount: 0, remaining: 45, status: 'pending' })])
     await flushPromises()
     await openMenu(w)
-    expect(document.body.querySelector('[data-testid="credit-menu-close"]')).toBeNull()
     ;(document.body.querySelector('[data-testid="credit-menu-delete"]') as HTMLElement).click()
     await flushPromises()
     expect(String(confirmSpy.mock.calls[0][0])).toContain('Esta acción no se puede deshacer')
