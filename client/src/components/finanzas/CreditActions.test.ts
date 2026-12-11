@@ -238,6 +238,19 @@ describe('Créditos: corregir, cerrar y eliminar desde la fila', () => {
     w.unmount()
   })
 
+  it('ofrece Binance como método de pago en el modal de Registrar abono', async () => {
+    const w = mountSection([credit()])
+    await flushPromises()
+    await w.findAll('[data-testid="credit-row"]')[0].findAll('button').find(b => b.text().includes('Registrar abono'))!.trigger('click')
+    await flushPromises()
+    const options = Array.from(document.body.querySelectorAll('#cr-method option')).map(o => ({
+      value: (o as HTMLOptionElement).value,
+      text: o.textContent?.trim(),
+    }))
+    expect(options).toContainEqual({ value: 'binance', text: 'Binance' })
+    w.unmount()
+  })
+
   it('envía branch_id en GET /credits y recarga al cambiar de sucursal', async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     const pinia = createPinia()
