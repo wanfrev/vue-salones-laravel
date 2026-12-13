@@ -7,6 +7,7 @@ use App\Models\Expense;
 use App\Support\UncollectedAmount;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class FinancialSummaryService
 {
@@ -99,6 +100,17 @@ class FinancialSummaryService
             });
         }
 
+        $hasDiscountTaxCols = Schema::hasColumn('transactions', 'discount_amount');
+        $discountTaxSelect = $hasDiscountTaxCols
+            ? [
+                DB::raw('coalesce(sum(discount_amount), 0) as total_discounts'),
+                DB::raw('coalesce(sum(tax_amount), 0) as total_tax_collected'),
+            ]
+            : [
+                DB::raw('0 as total_discounts'),
+                DB::raw('0 as total_tax_collected'),
+            ];
+
         $txTotals = $txQuery->select(
             DB::raw('coalesce(sum(total_amount - '.UncollectedAmount::sql('transactions').'), 0) as total_income'),
             DB::raw('coalesce(sum(local_amount - '.UncollectedAmount::sql('transactions').'), 0) as local_income'),
@@ -106,6 +118,7 @@ class FinancialSummaryService
             DB::raw('coalesce(sum(coalesce(employee_amount, 0) + coalesce(assistant_amount, 0)), 0) as employee_commissions_total'),
             DB::raw('coalesce(sum(tip_amount), 0) as tips'),
             DB::raw('count(distinct id) as total_transactions'),
+            ...$discountTaxSelect,
         )->first();
 
         // Expenses
@@ -167,6 +180,8 @@ class FinancialSummaryService
         $employeeIncome = (float) ($txTotals->employee_income ?? 0);
         $tips = (float) ($txTotals->tips ?? 0);
         $transactionCount = (int) ($txTotals->total_transactions ?? 0);
+        $totalDiscounts = (float) ($txTotals->total_discounts ?? 0);
+        $totalTaxCollected = (float) ($txTotals->total_tax_collected ?? 0);
 
         $employeeCommissions = round((float) ($txTotals->employee_commissions_total ?? ($totalIncome - $localIncome)), 2);
 
@@ -230,6 +245,51 @@ class FinancialSummaryService
         ')->value('total');
 
         // Ganancia = ingresos - (nomina + consumos + gastos operativos + abono a proveedores)
+        $totalRefunds = 0.0;
+        if (Schema::hasTable('refunds')) {
+            $refundQuery = DB::table('refunds')->where('business_id', $businessId);
+            if ($start && $end) {
+                $refundQuery->whereBetween('created_at', [$this->toUtc($start, $tz), $this->toUtc($end, $tz)]);
+            }
+            if ($branchId) {
+                $refundQuery->where(function ($q) use ($branchId) {
+                    $q->whereNull('branch_id')->orWhere('branch_id', $branchId);
+                });
+            }
+            $totalRefunds = (float) $refundQuery->sum('total_refunded');
+
+            if ($totalRefunds > 0 && Schema::hasTable('refund_items')) {
+                $restockCogsQuery = DB::table('refund_items')
+                    ->join('refunds', 'refund_items.refund_id', '=', 'refunds.id')
+                    ->leftJoin('products', 'refund_items.product_id', '=', 'products.id')
+                    ->leftJoin('product_variants', 'refund_items.variant_id', '=', 'product_variants.id')
+                    ->where('refunds.business_id', $businessId)
+                    ->where('refund_items.restock', true);
+                if ($start && $end) {
+                    $restockCogsQuery->whereBetween('refunds.created_at', [$this->toUtc($start, $tz), $this->toUtc($end, $tz)]);
+                }
+                if ($branchId) {
+                    $restockCogsQuery->where(function ($q) use ($branchId) {
+                        $q->whereNull('refunds.branch_id')->orWhere('refunds.branch_id', $branchId);
+                    });
+                }
+                $restockedCogs = (float) $restockCogsQuery->selectRaw('
+                    COALESCE(SUM(
+                        ABS(refund_items.quantity) * COALESCE(
+                            NULLIF(refund_items.unit_cost, 0),
+                            NULLIF(product_variants.unit_cost, 0),
+                            NULLIF(products.unit_cost, 0),
+                            0
+                        )
+                    ), 0) as total
+                ')->value('total');
+                $totalCogs = max(0.0, $totalCogs - $restockedCogs);
+            }
+
+            $totalIncome -= $totalRefunds;
+            $localIncome -= $totalRefunds;
+        }
+
         $profit = $totalIncome - ($totalExpenses + $totalConsumptions);
         // Ganancia Neta = Ganancia - costo de los productos vendidos
         $netProfit = $profit - $totalCogs;
@@ -246,6 +306,9 @@ class FinancialSummaryService
             'total_supplier_payments' => round($totalSupplierPayments, 2),
             'total_consumptions' => round($totalConsumptions, 2),
             'total_cogs' => round($totalCogs, 2),
+            'total_refunds' => round($totalRefunds, 2),
+            'total_discounts' => round($totalDiscounts, 2),
+            'total_tax_collected' => round($totalTaxCollected, 2),
             'profit' => round($profit, 2),
             'net_profit' => round($netProfit, 2),
             'total_transactions' => $transactionCount,

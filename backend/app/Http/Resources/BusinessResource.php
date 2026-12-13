@@ -22,6 +22,8 @@ class BusinessResource extends JsonResource
             'employee_ves_rate' => $this->employee_ves_rate,
             'product_price1_markup' => $this->product_price1_markup,
             'product_price2_markup' => $this->product_price2_markup,
+            'tax_enabled' => (bool) ($this->tax_enabled ?? false),
+            'tax_rate' => (float) ($this->tax_rate ?? 0),
             'niche_type' => $this->niche_type,
             'theme_config' => $this->theme_config,
             'terminology' => $this->terminology,

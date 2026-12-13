@@ -294,6 +294,12 @@ export function usePOSPayment() {
       clientNameInput?: string | null
       clientPhoneInput?: string | null
       cashea?: CasheaPayload
+      subtotalAmount?: number
+      discountType?: 'percent' | 'fixed' | null
+      discountValue?: number
+      discountAmount?: number
+      taxRate?: number
+      taxAmount?: number
     }) => recordDirectSale({
       totalAmount: params.totalAmount,
       method: params.method,
@@ -308,6 +314,12 @@ export function usePOSPayment() {
       branchId: branchId.value || null,
       paidDate: effectivePaidDate(),
       cashea: params.cashea,
+      subtotalAmount: params.subtotalAmount,
+      discountType: params.discountType,
+      discountValue: params.discountValue,
+      discountAmount: params.discountAmount,
+      taxRate: params.taxRate,
+      taxAmount: params.taxAmount,
     }),
     onSuccess: () => {
       success('Venta directa registrada correctamente')
@@ -584,6 +596,12 @@ export function usePOSPayment() {
     clientId?: string | null
     clientNameInput?: string | null
     clientPhoneInput?: string | null
+    subtotalAmount?: number
+    discountType?: 'percent' | 'fixed' | null
+    discountValue?: number
+    discountAmount?: number
+    taxRate?: number
+    taxAmount?: number
   }): Promise<{ success: boolean; transactions?: Array<{ id: string, receipt_code?: string }> }> => {
     const method = paymentMethod.value
     const notes = paymentNotes.value
@@ -623,6 +641,12 @@ export function usePOSPayment() {
         paymentsBreakdown: breakdown,
         // Con Cashea, `totalAmount` ya es el monto de Cashea (el total del POS lo usa al elegir Cashea).
         cashea: casheaFor(method),
+        subtotalAmount: params.subtotalAmount,
+        discountType: params.discountType,
+        discountValue: params.discountValue,
+        discountAmount: params.discountAmount,
+        taxRate: params.taxRate,
+        taxAmount: params.taxAmount,
       })
       reset()
       return { success: true, transactions: [result] }

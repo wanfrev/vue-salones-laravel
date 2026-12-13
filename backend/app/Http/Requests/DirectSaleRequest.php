@@ -37,6 +37,12 @@ class DirectSaleRequest extends FormRequest
             'client_name' => 'nullable|string|max:255',
             'client_phone' => 'nullable|string|max:50',
             'branch_id' => 'nullable|uuid',
+            'subtotal_amount' => 'nullable|numeric|min:0',
+            'discount_type' => 'nullable|in:percent,fixed',
+            'discount_value' => 'nullable|numeric|min:0',
+            'discount_amount' => 'nullable|numeric|min:0',
+            'tax_rate' => 'nullable|numeric|min:0|max:100',
+            'tax_amount' => 'nullable|numeric|min:0',
         ]);
     }
 }

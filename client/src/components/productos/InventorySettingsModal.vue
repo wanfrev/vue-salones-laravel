@@ -33,19 +33,37 @@
           step="0.01"
         />
       </div>
+
+      <div v-if="canConfigureTax" class="space-y-3 border-t border-border pt-4">
+        <FormToggle
+          v-model="formData.tax_enabled"
+          label="Cobrar IVA"
+          description="Calcula el impuesto automáticamente en las ventas directas del POS"
+        />
+        <FormInput
+          v-if="formData.tax_enabled"
+          v-model.number="formData.tax_rate"
+          label="Tasa de IVA (%)"
+          type="number"
+          placeholder="16"
+          min="0"
+          max="100"
+          step="0.01"
+        />
+      </div>
     </div>
   </ModalBase>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useModal } from '../../composables/common/useModal'
 import { useNotification } from '../../composables/common/useNotification'
 import { useBusinessStore } from '../../store/business'
 import { useAuthStore } from '../../store/auth'
 import { apiRequest } from '../../lib/api'
 import ModalBase from '../common/ModalBase.vue'
-import { FormInput } from '../forms'
+import { FormInput, FormToggle } from '../forms'
 
 const MODAL_ID = 'inventory-settings-modal'
 const { isOpen, close } = useModal(MODAL_ID)
@@ -54,16 +72,21 @@ const businessStore = useBusinessStore()
 const authStore = useAuthStore()
 
 const isSaving = ref(false)
+const canConfigureTax = computed(() => businessStore.hasCapability('commerce.tax'))
 
 const formData = ref({
   product_price1_markup: 50,
   product_price2_markup: 70,
+  tax_enabled: false,
+  tax_rate: 16,
 })
 
 watch(isOpen, (open) => {
   if (open) {
     formData.value.product_price1_markup = businessStore.business?.product_price1_markup ?? 50
     formData.value.product_price2_markup = businessStore.business?.product_price2_markup ?? 70
+    formData.value.tax_enabled = Boolean(businessStore.business?.tax_enabled ?? false)
+    formData.value.tax_rate = Number(businessStore.business?.tax_rate ?? 0)
   }
 })
 
@@ -72,9 +95,20 @@ const handleSubmit = async () => {
   isSaving.value = true
   
   try {
-    const payload = {
+    const payload: {
+      product_price1_markup: number
+      product_price2_markup: number
+      tax_enabled?: boolean
+      tax_rate?: number
+    } = {
       product_price1_markup: Number(formData.value.product_price1_markup),
-      product_price2_markup: Number(formData.value.product_price2_markup)
+      product_price2_markup: Number(formData.value.product_price2_markup),
+    }
+
+    if (canConfigureTax.value) {
+      const rate = Math.max(0, Math.min(100, Number(formData.value.tax_rate) || 0))
+      payload.tax_enabled = Boolean(formData.value.tax_enabled)
+      payload.tax_rate = payload.tax_enabled ? rate : Number(formData.value.tax_rate || 0)
     }
     
     await apiRequest('PUT', `/businesses/${authStore.businessId}`, payload)

@@ -13,6 +13,7 @@ export interface Producto {
   reorderPoint: number
   status: 'Activo' | 'Inactivo'
   isSellable: boolean
+  taxExempt?: boolean
   stockTotal: number
   createdAt: string
 }
@@ -30,6 +31,7 @@ export interface ProductoFormData {
   reorderPoint: number
   active: 'Activo' | 'Inactivo'
   isSellable: boolean
+  taxExempt?: boolean
   initialStock?: number
 }
 

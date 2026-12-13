@@ -21,7 +21,7 @@ class Product extends Model
         'id', 'business_id', 'branch_id', 'category_id',
         'name', 'description', 'sku', 'barcode', 'unit',
         'unit_cost', 'unit_price', 'unit_price_2', 'reorder_point',
-        'active', 'is_sellable', 'metadata',
+        'active', 'is_sellable', 'tax_exempt', 'metadata',
     ];
 
     protected function casts(): array
@@ -29,6 +29,7 @@ class Product extends Model
         return [
             'active' => 'boolean',
             'is_sellable' => 'boolean',
+            'tax_exempt' => 'boolean',
             'unit_cost' => 'float',
             'unit_price' => 'float',
             'unit_price_2' => 'float',

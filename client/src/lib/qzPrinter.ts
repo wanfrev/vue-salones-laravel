@@ -204,8 +204,17 @@ function buildEscPosReceipt(data: ReceiptData): Uint8Array {
 
   b.divider()
 
-  if ((data.tip ?? 0) > 0) {
+  if ((data.tip ?? 0) > 0 || (data.discount ?? 0) > 0 || (data.tax ?? 0) > 0) {
     b.line(padLine('SUBTOTAL:', formatMoney(data.subtotal)))
+  }
+  if ((data.discount ?? 0) > 0) {
+    b.line(padLine('DESCUENTO:', '-' + formatMoney(data.discount!)))
+  }
+  if ((data.tax ?? 0) > 0) {
+    const taxLabel = data.taxRate ? `IVA (${data.taxRate}%):` : 'IVA:'
+    b.line(padLine(taxLabel, formatMoney(data.tax!)))
+  }
+  if ((data.tip ?? 0) > 0) {
     b.line(padLine('PROPINA:', formatMoney(data.tip!)))
   }
   b.bold(true).line(padLine('TOTAL:', formatMoney(data.total))).bold(false)

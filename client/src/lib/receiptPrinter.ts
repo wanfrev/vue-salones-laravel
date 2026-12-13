@@ -17,8 +17,11 @@ export interface ReceiptData {
   services?: ReceiptItem[]
   products?: ReceiptItem[]
   subtotal: number
-  /** Descuento por % aplicado al servicio (el total ya lo trae descontado). */
+  /** Descuento aplicado (el total ya lo trae descontado). */
   discount?: number
+  /** IVA aplicado (tienda). */
+  tax?: number
+  taxRate?: number
   tip?: number
   total: number
   method: string
@@ -187,7 +190,7 @@ export function printThermalReceiptTXT(data: ReceiptData, _filename?: string): v
 
     <!-- Totals -->
     <table class="totals-table">
-      ${(data.tip ?? 0) > 0 || (data.discount ?? 0) > 0 ? `
+      ${(data.tip ?? 0) > 0 || (data.discount ?? 0) > 0 || (data.tax ?? 0) > 0 ? `
         <tr class="avoid-break">
           <td>SUBTOTAL:</td>
           <td class="text-right">${formatMoney(data.subtotal)}</td>
@@ -197,6 +200,12 @@ export function printThermalReceiptTXT(data: ReceiptData, _filename?: string): v
         <tr class="avoid-break">
           <td>DESCUENTO:</td>
           <td class="text-right">-${formatMoney(data.discount!)}</td>
+        </tr>
+      ` : ''}
+      ${(data.tax ?? 0) > 0 ? `
+        <tr class="avoid-break">
+          <td>IVA${data.taxRate ? ` (${data.taxRate}%)` : ''}:</td>
+          <td class="text-right">${formatMoney(data.tax!)}</td>
         </tr>
       ` : ''}
       ${(data.tip ?? 0) > 0 ? `

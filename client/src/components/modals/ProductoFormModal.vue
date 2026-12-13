@@ -120,6 +120,13 @@
         description="Disponible para venta desde el punto de venta"
       />
 
+      <FormToggle
+        v-if="businessStore.hasCapability('commerce.tax')"
+        v-model="taxExemptModel"
+        label="Exento de impuesto"
+        description="No aplica IVA a este producto en el POS"
+      />
+
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <FormInput
           v-model.number="formData.unitCost"
@@ -302,10 +309,15 @@ const defaultFormData: ProductoFormData = {
   reorderPoint: 0,
   active: 'Activo',
   isSellable: false,
+  taxExempt: false,
   initialStock: 0,
 }
 
 const formData = ref<ProductoFormData>({ ...defaultFormData })
+const taxExemptModel = computed({
+  get: () => Boolean(formData.value.taxExempt),
+  set: (v: boolean) => { formData.value.taxExempt = v },
+})
 const { errors, isValid, validate, clearErrors, handleBlur } = useFormValidation(productoFormSchema as any, formData) as any as ReturnType<typeof useFormValidation>
 
 const isFormValid = computed(() => isValid.value && formData.value.name.trim().length >= 2 && formData.value.unit.trim().length > 0)
@@ -331,12 +343,13 @@ watch(
         reorderPoint: producto.reorderPoint || 0,
         active: producto.status,
         isSellable: producto.isSellable ?? true,
+        taxExempt: Boolean(producto.taxExempt ?? false),
         initialStock: 0,
       }
     } else {
       const ctx = modalData.value?.context
       const defaultSellable = ctx?.defaultSellable ?? false
-      formData.value = { ...defaultFormData, isSellable: defaultSellable }
+      formData.value = { ...defaultFormData, isSellable: defaultSellable, taxExempt: false }
     }
     clearErrors()
     setTimeout(() => { isInternalUpdate = false }, 50)

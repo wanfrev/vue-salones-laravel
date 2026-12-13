@@ -146,6 +146,9 @@
                   <button @click.stop="summaryCtx.startEdit(inv)" class="rounded-md bg-primary/10 p-1.5 text-primary transition-theme hover:bg-primary/20" title="Editar">
                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                   </button>
+                  <button v-if="!inv.isAppointmentSale && inv.paymentMethod !== 'credito' && inv.paymentMethod !== 'cortesia'" @click.stop="openRefundModal(inv)" class="rounded-md bg-warning/10 p-1.5 text-warning transition-theme hover:bg-warning/20" title="Devolver" aria-label="Devolver">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
+                  </button>
                   <button @click.stop="summaryCtx.confirmDeleteTransaction(inv.id)" class="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:bg-danger/10 hover:text-danger transition-colors" title="Eliminar factura">
                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                   </button>
@@ -207,6 +210,10 @@
               <button @click.stop="summaryCtx.startEdit(inv)" class="flex items-center justify-center gap-1 flex-1 rounded-lg py-1.5 text-xs text-primary hover:bg-primary/10 transition-colors mt-1 border border-primary/10">
                 <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                 Editar
+              </button>
+              <button v-if="!inv.isAppointmentSale && inv.paymentMethod !== 'credito' && inv.paymentMethod !== 'cortesia'" @click.stop="openRefundModal(inv)" class="flex items-center justify-center gap-1 flex-1 rounded-lg py-1.5 text-xs text-warning hover:bg-warning/10 transition-colors mt-1 border border-warning/20">
+                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
+                Devolver
               </button>
               <button @click.stop="summaryCtx.confirmDeleteTransaction(inv.id)" class="flex items-center justify-center gap-1 flex-1 rounded-lg py-1.5 text-xs text-danger hover:bg-danger/10 transition-colors mt-1 border border-danger/10">
                 <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
@@ -323,6 +330,12 @@
     @rollback="handleRollbackCobro"
     @delete="handleDeleteCobroAction"
   />
+
+  <RefundModal
+    :transaction-id="refundTxId"
+    :invoice-label="refundLabel"
+    @close="refundTxId = null"
+  />
 </template>
 
 <script setup lang="ts">
@@ -349,6 +362,7 @@ import { formatMethod, formatDate } from '../lib/formatters'
 import RecordSection from '../components/finanzas/RecordSection.vue'
 import EditCobroModal from '../components/finanzas/EditCobroModal.vue'
 import CobroActionsModal from '../components/finanzas/CobroActionsModal.vue'
+import RefundModal from '../components/finanzas/RefundModal.vue'
 
 type PeriodValue = 'day' | 'custom' | 'week' | 'month' | 'quarter' | 'year'
 type TipoRegistros = 'gastos' | 'pagos' | 'transacciones' | 'cobros' | 'ventas-productos' | 'propinas'
@@ -521,5 +535,12 @@ const propinasPages = computed(() => paginateProps(summaryCtx.standaloneTips.val
 const handleDeletePayment = (_id: string) => {}
 const openEditPayment = (_p: any) => {}
 const editCobroFromTx = (_tx: any) => { summaryCtx.startEdit(_tx) }
+
+const refundTxId = ref<string | null>(null)
+const refundLabel = ref<string>('')
+const openRefundModal = (inv: any) => {
+  refundTxId.value = inv.id
+  refundLabel.value = inv.receiptCode ? `Factura ${inv.receiptCode}` : (inv.clientName || 'Venta directa')
+}
 </script>
 

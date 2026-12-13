@@ -96,6 +96,7 @@ export type ProductSaleInvoice = {
   }>
   totalQuantity: number
   receiptCode?: string
+  isAppointmentSale?: boolean
 }
 
 export type PaymentRow = {
@@ -516,6 +517,7 @@ function useFinancialSummary(
           items: [itemObj],
           totalQuantity: qty,
           receiptCode: (r as any).receipt_code ?? undefined,
+          isAppointmentSale: Boolean((r as any).is_appointment_sale),
         })
       }
     }

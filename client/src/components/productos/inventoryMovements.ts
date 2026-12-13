@@ -98,6 +98,7 @@ export function unitsText(n: number): string {
 const ORIGIN_LABELS: Record<string, string> = {
   appointment: 'En una cita',
   direct: 'Venta directa',
+  refund: 'Devolución',
   employee_payment: 'Consumo de empleado',
   employee_payment_void: 'Reversión de consumo',
   purchase_invoice: 'Factura de compra',
