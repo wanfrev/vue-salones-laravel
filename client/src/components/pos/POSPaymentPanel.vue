@@ -313,10 +313,25 @@
           </div>
           <div v-if="isRetailOnly" class="flex flex-col gap-2 border-t border-border pt-3 mt-1">
             <div class="flex items-center justify-between text-sm">
-              <span class="font-medium text-text">Total Calculado</span>
+              <span class="font-medium text-text">{{ showRetailDiscountTax ? 'Subtotal productos' : 'Total Calculado' }}</span>
               <div class="text-right leading-tight">
                 <span class="block font-semibold text-text">{{ formatUSD(productsTotal) }}</span>
                 <span class="block text-[10px] text-text-muted">{{ formatVES(productsTotal) }}</span>
+              </div>
+            </div>
+            <POSRetailDiscountTax
+              v-if="showRetailDiscountTax && retailCheckout && !retailCheckout.isManualOverride"
+              :discount-type="retailDiscountType ?? 'percent'"
+              :discount-value="retailDiscountValue ?? 0"
+              :checkout="retailCheckout"
+              @update:discount-type="$emit('update:retail-discount-type', $event)"
+              @update:discount-value="$emit('update:retail-discount-value', $event)"
+            />
+            <div v-if="showRetailDiscountTax && retailCheckout && !retailCheckout.isManualOverride && (retailCheckout.discountAmount > 0 || retailCheckout.taxAmount > 0)" class="flex items-center justify-between text-sm">
+              <span class="font-medium text-text">Total Calculado</span>
+              <div class="text-right leading-tight">
+                <span class="block font-semibold text-text">{{ formatUSD(retailCheckout.total) }}</span>
+                <span class="block text-[10px] text-text-muted">{{ formatVES(retailCheckout.total) }}</span>
               </div>
             </div>
             <span class="text-base font-bold text-text">Total a Cobrar</span>
@@ -585,6 +600,8 @@ import { useBusinessStore } from '../../store/business'
 import { hasRetailModule } from '../../config/niches'
 import type { PaymentMethod } from '../../types/database'
 import type { PaymentBreakdownItem, POSProductItem } from '../../types/pos'
+import type { RetailCheckoutResult, RetailDiscountType } from '../../business/retailCheckout'
+import POSRetailDiscountTax from './POSRetailDiscountTax.vue'
 
 interface TipParticipant {
   employeeId: string
@@ -629,6 +646,10 @@ const props = defineProps<{
   discountAllowed?: boolean
   discountPercent?: number
   discountAmount?: number
+  showRetailDiscountTax?: boolean
+  retailDiscountType?: RetailDiscountType
+  retailDiscountValue?: number
+  retailCheckout?: RetailCheckoutResult | null
   /** Lo que cuesta la venta antes de Cashea (servicio + productos, sin propina). */
   casheaBase?: number
   isDirectService?: boolean
@@ -648,6 +669,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:discount-percent': [percent: number]
+  'update:retail-discount-type': [type: RetailDiscountType]
+  'update:retail-discount-value': [value: number]
   'select-method': [method: PaymentMethod]
   'update:otherCurrency': [currency: 'USD' | 'VES']
   'add-split': []

@@ -22,6 +22,7 @@ class Transaction extends Model
         'total_amount', 'local_amount', 'employee_amount', 'assistant_amount',
         'local_percentage', 'employee_percentage', 'assistant_percentage',
         'method', 'exchange_rate_used', 'payments_breakdown', 'tip_amount', 'tip_currency',
+        'subtotal_amount', 'discount_type', 'discount_value', 'discount_amount', 'tax_rate', 'tax_amount',
         'created_by', 'notes', 'paid_at', 'receipt_code',
     ];
 
@@ -34,6 +35,11 @@ class Transaction extends Model
             'assistant_amount' => 'float',
             'tip_amount' => 'float',
             'exchange_rate_used' => 'float',
+            'subtotal_amount' => 'float',
+            'discount_value' => 'float',
+            'discount_amount' => 'float',
+            'tax_rate' => 'float',
+            'tax_amount' => 'float',
             'payments_breakdown' => 'json',
         ];
     }

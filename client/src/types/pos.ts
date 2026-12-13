@@ -13,6 +13,7 @@ export interface POSProductItem {
   unitPrice1?: number
   unitPrice2?: number | null
   priceIndex?: 1 | 2
+  taxExempt?: boolean
 }
 
 export interface POSTransaction {

@@ -353,7 +353,13 @@
         :tip-employee-name="tipEmployeeName"
         :are-products-included="areProductsIncluded"
         :discount-allowed="discountAllowed" :discount-percent="discountPercent" :discount-amount="discountAmount"
+        :show-retail-discount-tax="isTiendaRetail"
+        :retail-discount-type="retailDiscountType"
+        :retail-discount-value="retailDiscountValue"
+        :retail-checkout="retailCheckout"
         @update:discount-percent="discountPercent = $event"
+        @update:retail-discount-type="retailDiscountType = $event"
+        @update:retail-discount-value="retailDiscountValue = $event"
         @update:custom-total-amount="customTotalAmount = $event"
         @update:custom-total-currency="customTotalCurrency = $event"
         @update:selected-gift-card-id="selectedGiftCardId = $event"
@@ -433,7 +439,13 @@
             :tip-employee-name="tipEmployeeName"
             :are-products-included="areProductsIncluded"
         :discount-allowed="discountAllowed" :discount-percent="discountPercent" :discount-amount="discountAmount"
+        :show-retail-discount-tax="isTiendaRetail"
+        :retail-discount-type="retailDiscountType"
+        :retail-discount-value="retailDiscountValue"
+        :retail-checkout="retailCheckout"
         @update:discount-percent="discountPercent = $event"
+        @update:retail-discount-type="retailDiscountType = $event"
+        @update:retail-discount-value="retailDiscountValue = $event"
             @update:custom-total-amount="customTotalAmount = $event"
             @update:custom-total-currency="customTotalCurrency = $event"
             @update:selected-gift-card-id="selectedGiftCardId = $event"
@@ -516,6 +528,7 @@ import { usePOSCart } from '../composables/pos/usePOSCart'
 import { usePOSPayment } from '../composables/pos/usePOSPayment'
 import { useCasheaDraft } from '../composables/pos/useCasheaDraft'
 import { casheaProblem } from '../components/pos/cashea'
+import { calculateRetailTotals, type RetailDiscountType } from '../business/retailCheckout'
 import { FeatureGate } from '../components/common'
 import { CitaFormModal } from '../components/modals'
 import POSPaymentPanel from '../components/pos/POSPaymentPanel.vue'
@@ -969,16 +982,29 @@ const effectiveProductsTotal = computed(() => areProductsIncluded.value ? 0 : pr
 
 const customTotalAmount = ref<number | null>(null)
 const customTotalCurrency = ref<'USD' | 'VES'>('USD')
+const retailDiscountType = ref<RetailDiscountType>('percent')
+const retailDiscountValue = ref<number>(0)
 
-/** Lo que cuesta la venta, sin propina (servicio + productos, o el total escrito a mano en tienda). */
+const isTiendaRetail = computed(() => !businessStore.features.agenda && activeSaleType.value === 'retail_only')
+const customTotalUsd = computed(() => {
+  if (customTotalAmount.value == null || customTotalAmount.value <= 0) return null
+  return customTotalCurrency.value === 'VES'
+    ? Number((customTotalAmount.value / exchangeRate.value).toFixed(2))
+    : customTotalAmount.value
+})
+const retailCheckout = computed(() => calculateRetailTotals({
+  items: cart.value,
+  discountType: retailDiscountType.value,
+  discountValue: retailDiscountValue.value,
+  taxEnabled: businessStore.hasCapability('commerce.tax') && Boolean(businessStore.business?.tax_enabled),
+  taxRate: Number(businessStore.business?.tax_rate ?? 0),
+  customTotalUsd: customTotalUsd.value,
+}))
+
+/** Lo que cuesta la venta, sin propina (servicio + productos, o el total calculado/escrito en tienda). */
 const saleBase = computed(() => {
-  if (!businessStore.features.agenda && activeSaleType.value === 'retail_only') {
-    if (customTotalAmount.value != null && customTotalAmount.value > 0) {
-      return customTotalCurrency.value === 'VES'
-        ? Number((customTotalAmount.value / exchangeRate.value).toFixed(2))
-        : customTotalAmount.value
-    }
-    return effectiveProductsTotal.value
+  if (isTiendaRetail.value) {
+    return retailCheckout.value.total
   }
   return servicePrice.value + effectiveProductsTotal.value
 })
@@ -1162,9 +1188,21 @@ const goToAppointmentInCalendar = (appt: any) => {
   posCitaModalRef.value?.open(cita)
 }
 const startRetailOnly = () => {
-  selectedAppointment.value = null; activeSaleType.value = 'retail_only'; clearCart(); resetPayment(); retailClientSearch.value = ''; retailClientPhone.value = ''; retailClientId.value = null; retailClientSuggestions.value = []; retailClientSearchRef.value?.reset(); retailGridRef.value?.reset(); tipAllocations.value = {}; tipManual.value = false; showTipAdjust.value = false; areProductsIncluded.value = false; customTotalAmount.value = null; customTotalCurrency.value = 'USD'
+  selectedAppointment.value = null; activeSaleType.value = 'retail_only'; clearCart(); resetPayment(); retailClientSearch.value = ''; retailClientPhone.value = ''; retailClientId.value = null; retailClientSuggestions.value = []; retailClientSearchRef.value?.reset(); retailGridRef.value?.reset(); tipAllocations.value = {}; tipManual.value = false; showTipAdjust.value = false; areProductsIncluded.value = false; customTotalAmount.value = null; customTotalCurrency.value = 'USD'; retailDiscountValue.value = 0
 }
 const setTipAllocation = (employeeId: string, value: number) => { tipManual.value = true; tipAllocations.value = { ...tipAllocations.value, [employeeId]: Math.max(0, Number(value || 0)) } }
+
+const retailSaleExtraFields = () => {
+  if (!isTiendaRetail.value || retailCheckout.value.isManualOverride) return {}
+  return {
+    subtotalAmount: retailCheckout.value.subtotal,
+    discountType: retailCheckout.value.discountType,
+    discountValue: retailCheckout.value.discountValue,
+    discountAmount: retailCheckout.value.discountAmount,
+    taxRate: retailCheckout.value.taxRate,
+    taxAmount: retailCheckout.value.taxAmount,
+  }
+}
 
 const handleRetailPayment = async () => {
   const ok = await processDirectSale({
@@ -1174,11 +1212,13 @@ const handleRetailPayment = async () => {
     clientId: retailClientId.value,
     clientNameInput: !retailClientId.value ? retailClientSearch.value : undefined,
     clientPhoneInput: !retailClientId.value ? retailClientPhone.value : undefined,
+    ...retailSaleExtraFields(),
   })
   if (ok) {
     clearCart()
     resetPayment()
     clearCustomTotal()
+    retailDiscountValue.value = 0
     retailClientSearch.value = ''
     retailClientPhone.value = ''
     retailClientId.value = null
@@ -1333,7 +1373,12 @@ const clearCustomTotal = () => {
 }
 
 // A manual price only makes sense for the items it was typed for: an emptied cart starts clean.
-watch(() => cart.value.length, (len) => { if (len === 0) clearCustomTotal() })
+watch(() => cart.value.length, (len) => {
+  if (len === 0) {
+    clearCustomTotal()
+    retailDiscountValue.value = 0
+  }
+})
 
 const performPrintReceipt = async (transactions?: Array<{ id: string, receipt_code?: string }>) => {
   if (!shouldPrintReceipt.value) return
@@ -1361,6 +1406,14 @@ const performPrintReceipt = async (transactions?: Array<{ id: string, receipt_co
     }
   }
 
+  const isRetailCheckout = isTiendaRetail.value && !retailCheckout.value.isManualOverride
+  const receiptDiscount = isRetailCheckout ? retailCheckout.value.discountAmount : discountAmount.value
+  const receiptTax = isRetailCheckout ? retailCheckout.value.taxAmount : 0
+  const receiptTaxRate = isRetailCheckout && receiptTax > 0 ? retailCheckout.value.taxRate : undefined
+  const receiptSubtotal = isRetailCheckout
+    ? retailCheckout.value.subtotal
+    : grandTotal.value - tipAmount.value + discountAmount.value
+
   const data: ReceiptData = {
     businessName: businessStore.business?.name ?? 'Negocio',
     branchName: receiptBranchName.value,
@@ -1370,8 +1423,10 @@ const performPrintReceipt = async (transactions?: Array<{ id: string, receipt_co
     employeeName: confirmEmployeeName.value || undefined,
     services: servicesList,
     products: receiptProductLines(),
-    subtotal: grandTotal.value - tipAmount.value + discountAmount.value,
-    discount: discountAmount.value > 0 ? discountAmount.value : undefined,
+    subtotal: receiptSubtotal,
+    discount: receiptDiscount > 0 ? receiptDiscount : undefined,
+    tax: receiptTax > 0 ? receiptTax : undefined,
+    taxRate: receiptTaxRate,
     tip: tipAmount.value > 0 ? tipAmount.value : undefined,
     total: grandTotal.value,
     method: paymentMethod.value,
@@ -1396,12 +1451,14 @@ const confirmPayment = async (shouldPrint?: boolean) => {
       clientId: retailClientId.value,
       clientNameInput: !retailClientId.value ? retailClientSearch.value : undefined,
       clientPhoneInput: !retailClientId.value ? retailClientPhone.value : undefined,
+      ...retailSaleExtraFields(),
     })
     if (result.success) {
       performPrintReceipt(result.transactions)
       clearCart()
       resetPayment()
       clearCustomTotal()
+      retailDiscountValue.value = 0
       retailClientSearch.value = ''
       retailClientPhone.value = ''
       retailClientId.value = null

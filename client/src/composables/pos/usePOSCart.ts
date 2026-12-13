@@ -52,6 +52,7 @@ export function usePOSCart() {
         unitCost,
         subtotal: selectedPrice,
         priceIndex: effectivePriceIndex,
+        taxExempt: Boolean(product.tax_exempt ?? false),
       })
     }
     productSearch.value = ''

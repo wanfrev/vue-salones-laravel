@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\Business;
+use App\Models\Refund;
 use App\Models\Transaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Agrupa lo cobrado en el punto de venta por método de pago, con el formato que
@@ -148,6 +150,38 @@ class DailyReportPosSummaryService
             }
         }
 
+        // Devoluciones registradas en el día: restan del método/moneda elegido para devolver el dinero.
+        $refundsTotalUsd = 0.0;
+        if (Schema::hasTable('refunds')) {
+            $refundQuery = Refund::where('business_id', $businessId)
+                ->whereBetween('created_at', [$startOfDay, $endOfDay]);
+
+            if ($branchId) {
+                $refundQuery->where(function ($q) use ($branchId) {
+                    $q->where('branch_id', $branchId)->orWhereNull('branch_id');
+                });
+            }
+
+            foreach ($refundQuery->get() as $refund) {
+                $currency = strtoupper((string) ($refund->currency ?? 'USD')) === 'VES' ? 'VES' : 'USD';
+                $refundRate = (float) ($refund->exchange_rate_used ?: 1);
+                $usdVal = (float) $refund->total_refunded;
+                $amount = $currency === 'VES' ? round($usdVal * $refundRate, 2) : $usdVal;
+                if ($amount <= 0) {
+                    continue;
+                }
+
+                $field = self::METHOD_MAP[$refund->refund_method][$currency] ?? null;
+                if ($field === null) {
+                    $unmapped[$refund->refund_method] = true;
+                    $field = $currency === 'VES' ? 'other_bs' : 'other_usd';
+                }
+
+                $fields[$field] -= $amount;
+                $refundsTotalUsd += $usdVal;
+            }
+        }
+
         foreach ($fields as $key => $value) {
             $fields[$key] = round($value, 2);
         }
@@ -170,6 +204,7 @@ class DailyReportPosSummaryService
                 'credits_issued' => $creditsIssued,
                 // Cuánto de lo cobrado ese día (ya sumado a `fields`) viene de gift cards vendidas, en dólares.
                 'gift_card_sales' => round($giftCardSales, 2),
+                'refunds_total' => round($refundsTotalUsd, 2),
             ],
         ];
     }

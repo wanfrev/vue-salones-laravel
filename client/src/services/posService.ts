@@ -244,6 +244,12 @@ export const recordDirectSale = async (params: {
   clientPhoneInput?: string | null
   paidDate?: string | null
   cashea?: CasheaPayload
+  subtotalAmount?: number
+  discountType?: 'percent' | 'fixed' | null
+  discountValue?: number
+  discountAmount?: number
+  taxRate?: number
+  taxAmount?: number
 }): Promise<{ id: string, receipt_code?: string }> => {
   const productsPayload = params.products.map(p => ({
     product_id: p.productId,
@@ -267,6 +273,12 @@ export const recordDirectSale = async (params: {
     branch_id: params.branchId || null,
     paid_date: params.paidDate || undefined,
     ...(params.cashea ? { cashea: params.cashea } : {}),
+    ...(params.subtotalAmount !== undefined ? { subtotal_amount: params.subtotalAmount } : {}),
+    ...(params.discountType ? { discount_type: params.discountType } : {}),
+    ...(params.discountValue !== undefined ? { discount_value: params.discountValue } : {}),
+    ...(params.discountAmount !== undefined ? { discount_amount: params.discountAmount } : {}),
+    ...(params.taxRate !== undefined ? { tax_rate: params.taxRate } : {}),
+    ...(params.taxAmount !== undefined ? { tax_amount: params.taxAmount } : {}),
   })
 
   return response

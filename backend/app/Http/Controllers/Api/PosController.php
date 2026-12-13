@@ -137,6 +137,12 @@ class PosController
                 createdBy: $request->user()->id,
                 paidDate: $data['paid_date'] ?? null,
                 cashea: $data['cashea'] ?? null,
+                subtotalAmount: isset($data['subtotal_amount']) ? (float) $data['subtotal_amount'] : null,
+                discountType: $data['discount_type'] ?? null,
+                discountValue: (float) ($data['discount_value'] ?? 0),
+                discountAmount: (float) ($data['discount_amount'] ?? 0),
+                taxRate: (float) ($data['tax_rate'] ?? 0),
+                taxAmount: (float) ($data['tax_amount'] ?? 0),
             );
 
             EntityChanged::safe($businessId, 'transaction', 'created', $txId);

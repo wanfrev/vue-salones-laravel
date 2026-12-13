@@ -525,6 +525,12 @@ class PosService
         string $createdBy,
         ?string $paidDate = null,
         ?array $cashea = null,
+        ?float $subtotalAmount = null,
+        ?string $discountType = null,
+        float $discountValue = 0,
+        float $discountAmount = 0,
+        float $taxRate = 0,
+        float $taxAmount = 0,
     ): string {
         if (empty($products)) {
             throw new RuntimeException('La venta directa requiere al menos un producto.');
@@ -533,6 +539,24 @@ class PosService
         // El descuento por % es de los servicios (baja lo cobrado, no la comisión): una venta de productos no lo lleva.
         if (\App\Support\SaleDiscount::fromBreakdown($paymentsBreakdown) !== null) {
             throw new RuntimeException('Los descuentos solo aplican a servicios.');
+        }
+
+        $business = \App\Models\Business::find($businessId);
+        if ($taxAmount > 0 || $taxRate > 0) {
+            if (!$business || !NicheRegistry::hasCapability($business->niche_type, 'commerce.tax') || !($business->tax_enabled ?? false)) {
+                throw new RuntimeException('El impuesto (IVA) no está habilitado para este negocio.');
+            }
+        }
+
+        if ($subtotalAmount !== null && ($discountAmount > 0 || $taxAmount > 0)) {
+            if ($discountAmount > $subtotalAmount + 0.01) {
+                throw new RuntimeException('El descuento no puede superar el subtotal de la venta.');
+            }
+            $expected = round($subtotalAmount - $discountAmount + $taxAmount, 2);
+            $isCashea = CasheaService::applies($method, $cashea);
+            if ($isCashea ? ($totalAmount < $expected - 0.05) : (abs($totalAmount - $expected) > 0.05)) {
+                throw new RuntimeException('El total no coincide con subtotal − descuento + impuesto.');
+            }
         }
 
         // Venta con Cashea: entra por el neto (monto − % de Cashea). Ver CasheaService.
@@ -571,7 +595,8 @@ class PosService
         return DB::transaction(function () use (
             $totalAmount, $method, $products, $notes, $rate,
             $paymentsBreakdown, $clientId, $businessId, $branchId, $createdBy, $clientInfoStr, $clientName,
-            $paidAt, $paidDate
+            $paidAt, $paidDate,
+            $subtotalAmount, $discountType, $discountValue, $discountAmount, $taxRate, $taxAmount
         ) {
             $receiptCode = null;
             $business = \App\Models\Business::find($businessId);
@@ -591,7 +616,7 @@ class PosService
                 }
             }
 
-            $tx = Transaction::create([
+            $txPayload = [
                 'id' => Str::uuid()->toString(),
                 'business_id' => $businessId,
                 'branch_id' => $branchId,
@@ -611,7 +636,16 @@ class PosService
                 'notes' => $notes ?? ($clientInfoStr ? "Venta directa — {$clientInfoStr}" : 'Venta directa'),
                 'tip_amount' => 0,
                 'paid_at' => $paidAt ?? now(),
-            ]);
+            ];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('transactions', 'subtotal_amount')) {
+                $txPayload['subtotal_amount'] = $subtotalAmount;
+                $txPayload['discount_type'] = $discountAmount > 0 ? $discountType : null;
+                $txPayload['discount_value'] = $discountAmount > 0 ? round($discountValue, 2) : 0;
+                $txPayload['discount_amount'] = round($discountAmount, 2);
+                $txPayload['tax_rate'] = $taxRate > 0 ? round($taxRate, 2) : 0;
+                $txPayload['tax_amount'] = round($taxAmount, 2);
+            }
+            $tx = Transaction::create($txPayload);
 
             if (is_array($paymentsBreakdown)) {
                 foreach ($paymentsBreakdown as $split) {

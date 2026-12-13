@@ -7,6 +7,7 @@ use App\Models\ProductCategory;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -31,7 +32,7 @@ class ProductService
     public function store(array $data, string $businessId): Product
     {
         try {
-            return Product::create([
+            $payload = [
                 'id' => Str::uuid()->toString(),
                 'business_id' => $businessId,
                 'branch_id' => $data['branch_id'] ?? null,
@@ -50,7 +51,11 @@ class ProductService
                 'metadata' => $data['metadata'] ?? [],
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]);
+            ];
+            if (Schema::hasColumn('products', 'tax_exempt')) {
+                $payload['tax_exempt'] = (bool) ($data['tax_exempt'] ?? false);
+            }
+            return Product::create($payload);
         } catch (UniqueConstraintViolationException $e) {
             throw new HttpException(422, $this->duplicateMessage($e));
         }
@@ -59,6 +64,10 @@ class ProductService
     public function update(string $id, array $data, string $businessId): Product
     {
         $product = $this->findForBusiness($id, $businessId);
+
+        if (!Schema::hasColumn('products', 'tax_exempt')) {
+            unset($data['tax_exempt']);
+        }
 
         try {
             $product->update($data + ['updated_at' => now()]);

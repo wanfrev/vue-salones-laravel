@@ -38,6 +38,8 @@ export interface Business {
   employee_ves_rate: number | null
   product_price1_markup?: number
   product_price2_markup?: number
+  tax_enabled?: boolean
+  tax_rate?: number
   niche_type: string
   theme_config: ThemeConfig
   terminology: Terminology
@@ -320,6 +322,7 @@ export interface Product {
   reorder_point: number
   active: boolean
   is_sellable: boolean
+  tax_exempt?: boolean
   metadata: Record<string, unknown>
   created_at: string
   updated_at: string

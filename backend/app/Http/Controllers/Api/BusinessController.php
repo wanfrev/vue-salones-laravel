@@ -7,6 +7,7 @@ use App\Http\Resources\BusinessResource;
 use App\Services\BusinessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class BusinessController
 {
@@ -49,6 +50,8 @@ class BusinessController
             'ves_exchange_rate' => ['nullable', 'numeric', 'min:0'],
             'product_price1_markup' => ['nullable', 'numeric', 'min:0'],
             'product_price2_markup' => ['nullable', 'numeric', 'min:0'],
+            'tax_enabled' => ['sometimes', 'boolean'],
+            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'job_titles' => ['nullable', 'array'],
             'service_categories' => ['nullable', 'array'],
             'terminology' => ['nullable', 'array'],
@@ -62,6 +65,13 @@ class BusinessController
         // via PUT /admin/businesses/{id} and are not restricted further here — an admin/encargado
         // toggling their own tenant's flags is expected, legitimate behaviour, not the hole
         // being closed (that hole was the total absence of a role check on this endpoint).
+
+        if (!Schema::hasColumn('businesses', 'tax_enabled')) {
+            unset($data['tax_enabled']);
+        }
+        if (!Schema::hasColumn('businesses', 'tax_rate')) {
+            unset($data['tax_rate']);
+        }
 
         $business = $this->businessService->update($id, $data, $profileBusinessId);
         $this->dispatchChange($profileBusinessId, 'business', 'updated', $id);

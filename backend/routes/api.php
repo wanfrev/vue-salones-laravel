@@ -57,6 +57,7 @@ use App\Http\Controllers\Api\ProductVariantController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PurchaseInvoiceController;
 use App\Http\Controllers\Api\QzController;
+use App\Http\Controllers\Api\RefundController;
 use App\Http\Controllers\Api\RequirementController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\ServiceHistoryController;
@@ -713,6 +714,8 @@ Route::middleware(['auth:sanctum', 'business-context'])->group(function () {
         Route::post('/pos/sale', [PosController::class, 'recordSale']);
         Route::post('/pos/direct-sale', [PosController::class, 'directSale']);
         Route::post('/pos/direct-service-sale', [PosController::class, 'directServiceSale']);
+        Route::get('/pos/transactions/{id}/refunds', [RefundController::class, 'index']);
+        Route::post('/pos/transactions/{id}/refunds', [RefundController::class, 'store']);
 
         Route::middleware(['capability:pos.standalone_tips'])->group(function () {
             Route::post('/pos/standalone-tip', [PosController::class, 'standaloneTip']);

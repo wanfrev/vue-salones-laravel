@@ -20,6 +20,7 @@ export const mapProductToProducto = (
   reorderPoint: Number(product.reorder_point),
   status: product.active ? 'Activo' : 'Inactivo',
   isSellable: product.is_sellable ?? true,
+  taxExempt: Boolean(product.tax_exempt ?? false),
   stockTotal,
   createdAt: product.created_at,
 })
@@ -41,6 +42,7 @@ export const mapProductoFormToProductInsert = (
   reorder_point: Number(data.reorderPoint),
   active: data.active === 'Activo',
   is_sellable: data.isSellable,
+  tax_exempt: Boolean(data.taxExempt ?? false),
 })
 
 export const mapCategoryToOption = (cat: ProductCategory) => ({
