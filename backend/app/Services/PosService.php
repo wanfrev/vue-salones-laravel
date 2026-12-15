@@ -55,6 +55,31 @@ class PosService
 
         $pending = $query->get();
 
+        // Auto-sanación: si una cita llegó aquí con payment_status != 'paid' pero ya tiene cobros
+        // que cubren su precio (o un cobro por cortesía/Cashea), marcarla como pagada y sacarla de pendientes
+        // para que nunca quede atascada en un bucle entre POS ("pendiente") y Recibo ("pagada").
+        $stalePaidIds = [];
+        $pending = $pending->filter(function (Appointment $appt) use (&$stalePaidIds) {
+            $txs = $appt->transactions ?? collect();
+            if ($txs->isEmpty()) {
+                return true;
+            }
+            $effectivePrice = (float) ($appt->price_override ?? $appt->service?->price ?? 0);
+            $paidSoFar = (float) $txs->sum('total_amount');
+            $hasFullMethod = $txs->contains(fn ($tx) => in_array($tx->method, ['cortesia', 'cashea'], true));
+            if ($hasFullMethod || ($paidSoFar > 0 && $paidSoFar >= $effectivePrice - 0.005)) {
+                $stalePaidIds[] = $appt->id;
+                return false;
+            }
+            return true;
+        })->values();
+
+        if (!empty($stalePaidIds)) {
+            Appointment::where('business_id', $businessId)
+                ->whereIn('id', $stalePaidIds)
+                ->update(['payment_status' => 'paid', 'updated_at' => now()]);
+        }
+
         // Consultorio con programas de sesiones: las citas de cada programa salen juntas como un solo cobro.
         // El resto de los nichos no tiene la capability y sigue exactamente igual.
         $nicheType = \App\Models\Business::find($businessId)?->niche_type;
@@ -208,11 +233,13 @@ class PosService
             $localPct = 0;
         }
 
-        return DB::transaction(function () use (
+        $alreadyPaid = false;
+
+        $txId = DB::transaction(function () use (
             $appointment, $appointmentId, $serviceAmount, $method, $products,
             $notes, $rate, $paymentsBreakdown, $tip, $businessId, $createdBy,
             $employeePct, $localPct, $assistantPct, $effectivePrice, $productsAmount, $service,
-            $tipCurrency, $paidAt, $paidDate, $isCashea
+            $tipCurrency, $paidAt, $paidDate, $isCashea, &$alreadyPaid
         ) {
             // Una cita ya cobrada por completo no se vuelve a cobrar: dos toques seguidos, dos pantallas o una lista
             // vieja duplicaban el cobro (y con él la comisión y el ingreso). Se bloquea la cita para que dos cobros
@@ -220,7 +247,13 @@ class PosService
             Appointment::where('id', $appointmentId)->lockForUpdate()->first(['id']);
             $alreadyCharged = (float) Transaction::where('appointment_id', $appointmentId)->sum('total_amount');
             if ($serviceAmount > 0 && $alreadyCharged > 0 && $alreadyCharged >= (float) $effectivePrice - 0.005) {
-                throw new RuntimeException(self::ALREADY_CHARGED);
+                // Si el cobro ya existía pero payment_status quedó desincronizado, sanarlo antes de avisar
+                // para que la cita no quede atrapada como pendiente para siempre.
+                if ($appointment->payment_status !== 'paid') {
+                    $appointment->update(['payment_status' => 'paid']);
+                }
+                $alreadyPaid = true;
+                return '';
             }
 
             $totalAmount = $serviceAmount + $productsAmount;
@@ -473,13 +506,14 @@ class PosService
                 );
             }
 
-            $paidSoFar = Transaction::where('appointment_id', $appointmentId)
+            $paidSoFar = (float) Transaction::where('appointment_id', $appointmentId)
                 ->sum('total_amount');
 
-            // Con Cashea la venta queda pagada por completo aunque el neto sea menor que el precio de lista.
+            // Con Cashea o Cortesía la venta queda pagada por completo aunque el neto/monto sea menor que el precio de lista.
+            $isCourtesy = $method === 'cortesia';
             $paymentStatus = match (true) {
-                $isCashea => 'paid',
-                $paidSoFar >= $effectivePrice => 'paid',
+                $isCashea || $isCourtesy => 'paid',
+                $paidSoFar >= (float) $effectivePrice - 0.005 => 'paid',
                 $paidSoFar > 0 => 'partial',
                 default => 'unpaid',
             };
@@ -504,6 +538,12 @@ class PosService
 
             return $tx->id;
         });
+
+        if ($alreadyPaid) {
+            throw new RuntimeException(self::ALREADY_CHARGED);
+        }
+
+        return $txId;
     }
 
     /**

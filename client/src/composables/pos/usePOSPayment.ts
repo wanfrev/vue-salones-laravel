@@ -273,12 +273,15 @@ export function usePOSPayment() {
       invalidateQueries()
     },
     onError: (err, _vars, context) => {
-      if (context?.previousQueries) {
+      const msg = (err as any)?.message ?? 'Error al procesar el pago'
+      if (msg === ALREADY_CHARGED_MESSAGE || String(msg).includes(ALREADY_CHARGED_HINT)) {
+        invalidateQueries()
+      } else if (context?.previousQueries) {
         for (const [key, data] of context.previousQueries) {
           queryClient.setQueryData(key, data)
         }
       }
-      showError((err as any)?.message ?? 'Error al procesar el pago')
+      showError(msg)
     },
   })
 

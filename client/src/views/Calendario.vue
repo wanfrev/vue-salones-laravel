@@ -1,27 +1,29 @@
 <template>
-  <div v-if="isPatientNiche" class="mb-3 flex justify-end">
-    <button
-      @click="quickCitaModalRef?.open()"
-      class="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary transition-theme hover:bg-primary/10"
-      title="Buscar por nombre, teléfono o cédula y agendar en segundos"
-    >
-      <BoltIcon class="h-4 w-4" />
-      Cita rápida
-    </button>
-  </div>
+  <div class="flex h-[calc(100dvh-120px)] max-md:h-[calc(100dvh-160px)] min-h-[500px] flex-col">
+    <div v-if="isPatientNiche" class="mb-3 flex shrink-0 justify-end">
+      <button
+        @click="quickCitaModalRef?.open()"
+        class="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary transition-theme hover:bg-primary/10"
+        title="Buscar por nombre, teléfono o cédula y agendar en segundos"
+      >
+        <BoltIcon class="h-4 w-4" />
+        Cita rápida
+      </button>
+    </div>
 
-  <section class="h-[calc(100dvh-120px)] max-md:h-[calc(100dvh-160px)] min-h-[500px]">
-    <AgendaCalendar
-      :initial-date="initialDate"
-      @event-click="handleEventClick"
-      @status-change="handleStatusChange"
-      @event-change="handleEventChange"
-      @slot-select="handleSlotSelect"
-      @checkout="handleCheckout"
-      @delete="handleDeleteCita"
-      @check-in-toggle="handleCheckInToggle"
-    />
-  </section>
+    <section class="min-h-0 flex-1">
+      <AgendaCalendar
+        :initial-date="initialDate"
+        @event-click="handleEventClick"
+        @status-change="handleStatusChange"
+        @event-change="handleEventChange"
+        @slot-select="handleSlotSelect"
+        @checkout="handleCheckout"
+        @delete="handleDeleteCita"
+        @check-in-toggle="handleCheckInToggle"
+      />
+    </section>
+  </div>
 
   <CitaFormModal
     ref="citaModalRef"
