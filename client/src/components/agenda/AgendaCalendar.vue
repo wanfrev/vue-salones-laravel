@@ -29,8 +29,8 @@
                 v.shortLabel }}</button>
           </div>
           <FreeSlotFinder :employees="employees ?? []" @select="onFinderSelect" />
-          <div class="relative">
-            <button @click="occupancyOpen = !occupancyOpen"
+          <div ref="occupancyDropdownRef" class="relative">
+            <button @click="occupancyOpen = !occupancyOpen; if (occupancyOpen) empDropdownOpen = false"
               class="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary hover:border-border-strong"
               :class="{ 'border-primary/40 text-primary bg-primary-light/40': occupancyOpen }">
               <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -73,8 +73,8 @@
       <div class="flex flex-col gap-2 border-t border-border-subtle px-3 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
       <div class="flex min-w-0 items-center gap-1.5">
         <div v-if="isAdmin" class="flex max-w-[46%] items-center gap-2 sm:max-w-none">
-          <div class="relative flex-1 min-w-0 sm:flex-none">
-            <button @click="empDropdownOpen = !empDropdownOpen"
+          <div ref="empDropdownRef" class="relative flex-1 min-w-0 sm:flex-none">
+            <button @click="empDropdownOpen = !empDropdownOpen; if (empDropdownOpen) occupancyOpen = false"
               class="flex items-center gap-2 w-full rounded-xl border border-border bg-surface pl-2.5 pr-3 py-1.5 text-sm font-medium text-text outline-none transition-all hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/15 sm:w-auto"
               :disabled="loadingEmployees">
               <div class="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary flex-shrink-0">
@@ -218,19 +218,21 @@
     <!-- ============================================================
          DAY / WEEK — Time Grid
          ============================================================ -->
-    <div v-else class="flex-1 overflow-hidden rounded-lg border border-border bg-surface sm:rounded-xl" :style="gridMinWidth ? { overflowX: 'auto' } : {}">
-  <div class="h-full overflow-auto" :class="isCompact ? 'snap-x snap-proximity' : ''" ref="gridContainer"
-    @touchstart.passive="onSwipeStart" @touchend.passive="onSwipeEnd" @scroll.passive="hoverHide()">
-         <div class="relative" :style="{ minHeight: `${totalGridHeight}px`, minWidth: gridMinWidth ? `${gridMinWidth}px` : undefined }">
+    <div v-else class="flex-1 min-h-0 overflow-hidden rounded-lg border border-border bg-surface sm:rounded-xl">
+      <div class="relative h-full overflow-auto" :class="isCompact ? 'snap-x snap-proximity' : ''" ref="gridContainer"
+        @touchstart.passive="onSwipeStart" @touchend.passive="onSwipeEnd" @scroll.passive="hoverHide()">
+        <div class="relative" :style="{ minWidth: gridMinWidth ? `${gridMinWidth}px` : undefined }">
           <!-- Sticky header -->
-          <div class="sticky top-0 z-20 flex border-b border-border bg-surface"
-            :style="{ paddingLeft: `${TIME_COL_WIDTH}px` }">
+          <div class="sticky top-0 z-30 flex border-b border-border bg-surface">
+            <!-- Esquina fija superior izquierda (tapa encabezados y horas al hacer scroll) -->
+            <div class="sticky left-0 z-40 flex-shrink-0 border-r border-border-subtle bg-surface"
+              :style="{ width: `${timeColWidth}px` }" />
             <div v-for="col in gridColumns" :key="col.key"
-              class="flex scroll-ml-10 snap-start flex-col items-center justify-center gap-0.5 border-r border-border-subtle px-1 py-2 last:border-r-0 sm:px-2"
-              :class="col.isToday ? 'bg-primary-light/40' : ''" :style="{ width: `${col.widthPercent}%` }">
+              class="flex min-w-0 scroll-ml-10 snap-start flex-col items-center justify-center gap-0.5 border-r border-border-subtle px-1.5 py-2 last:border-r-0 sm:px-2"
+              :class="col.isToday ? 'bg-primary-light/50' : ''" :style="{ width: `${col.widthPercent}%` }">
               <template v-if="col.number !== undefined">
                 <span
-                  class="text-[8px] font-medium text-text-muted uppercase tracking-wide leading-none sm:text-[11px]">{{
+                  class="text-[9px] font-medium text-text-muted uppercase tracking-wide leading-none sm:text-[11px]">{{
                   col.label }}</span>
                 <span class="text-xs font-bold leading-none sm:text-sm"
                   :class="col.isToday ? 'text-primary' : 'text-text'">{{ col.number }}</span>
@@ -239,94 +241,116 @@
                 <div v-if="col.avatar"
                   class="flex h-5 w-5 items-center justify-center rounded-full text-[8px] font-bold text-white shrink-0 sm:h-7 sm:w-7 sm:text-xs"
                   style="background: var(--color-primary)">{{ col.avatar }}</div>
-                <span class="text-[11px] font-semibold text-text truncate sm:text-xs">{{ col.label }}</span>
+                <span class="max-w-full text-[11px] font-semibold text-text truncate sm:text-xs">{{ col.label }}</span>
               </template>
             </div>
           </div>
 
           <!-- Grid body -->
-          <div class="flex">
+          <div class="flex" :style="{ minHeight: `${totalGridHeight}px` }">
             <!-- Time labels -->
-            <div class="sticky left-0 z-20 flex-shrink-0 border-r border-border-subtle bg-surface" :style="{ width: `${TIME_COL_WIDTH}px` }">
-              <div v-for="hourIdx in totalHours" :key="'t' + hourIdx" class="flex items-start justify-end pr-2"
+            <div class="sticky left-0 z-20 flex-shrink-0 border-r border-border-subtle bg-surface" :style="{ width: `${timeColWidth}px` }">
+              <div v-for="hourIdx in totalHours" :key="'t' + hourIdx" class="flex items-start justify-end pr-2 sm:pr-2.5"
                 :style="{ height: `${HOUR_HEIGHT}px` }">
-                <span class="text-[9px] font-medium text-text-muted -mt-2 leading-none tabular-nums sm:text-[11px]">{{
+                <span
+                  class="whitespace-nowrap text-[9px] font-medium text-text-muted leading-none tabular-nums sm:text-[11px]"
+                  :class="hourIdx === 1 ? 'mt-1' : '-mt-1.5'">{{
                   hourSlots[hourIdx - 1] }}</span>
               </div>
             </div>
 
             <!-- Columns -->
             <div class="flex flex-1 relative">
+              <!-- Línea de «ahora» continua en vista Día (detrás de las tarjetas opacas para no rayar el texto) -->
+              <div v-if="viewMode === 'day' && isToday && nowLineTop >= 0"
+                class="pointer-events-none absolute left-0 right-0 z-[1]"
+                :style="{ top: `${nowLineTop}px` }">
+                <div class="absolute -left-[5px] -top-[4px] z-[15] h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-surface" />
+                <div class="h-[1.5px] w-full bg-primary/65" />
+              </div>
+
               <div v-for="col in gridColumns" :key="col.key"
                 class="relative border-r border-border-subtle last:border-r-0"
+                :class="col.isToday ? 'bg-primary/[0.025]' : ''"
                 :style="{ width: `${col.widthPercent}%` }" @click="onColumnClick(col, $event)">
                 <!-- Hour lines -->
-                <div v-for="h in totalHours" :key="'r' + h" class="border-b border-border-subtle/60"
+                <div v-for="h in totalHours" :key="'r' + h" class="border-b border-border/50"
                   :style="{ height: `${HOUR_HEIGHT}px` }" />
                 <!-- Half-hour lines -->
                 <div v-for="h in totalHours" :key="'m' + h"
-                  class="absolute left-0 right-0 border-b border-dashed border-border-subtle/30"
+                  class="pointer-events-none absolute left-0 right-0 border-b border-dashed border-border-subtle/70"
                   :style="{ top: `${(h - 1) * HOUR_HEIGHT + HOUR_HEIGHT / 2}px` }" />
-                <!-- Now line -->
-                <div v-if="isToday && nowLineTop >= 0" class="absolute left-0 right-0 z-20 pointer-events-none"
+                <!-- Línea de «ahora» en vista Semana: solo en la columna de hoy -->
+                <div v-if="viewMode === 'week' && col.isToday && nowLineTop >= 0"
+                  class="pointer-events-none absolute left-0 right-0 z-[1]"
                   :style="{ top: `${nowLineTop}px` }">
-                  <div
-                    class="absolute -left-1.5 -top-[3px] h-2 w-2 rounded-full bg-primary ring-2 ring-surface dark:ring-zinc-900 shadow-sm shadow-primary/40" />
-                  <div
-                    class="absolute left-0 right-0 top-[5px] h-px bg-gradient-to-r from-transparent via-primary/60 to-primary/60" />
+                  <div class="absolute -left-[4px] -top-[3.5px] h-2 w-2 rounded-full bg-primary ring-2 ring-surface" />
+                  <div class="h-[1.5px] w-full bg-primary/70" />
                 </div>
                 <!-- Cards -->
                 <div v-for="appt in col.appointments" :key="appt.id"
-                  v-memo="[appt.id, appt.status, appt.segKey, appt.top, appt.height, appt.left, appt.width, dragState?.apptId === appt.id ? dragState.previewTop : null]"
-                  class="absolute rounded-md overflow-hidden hover:z-10 group"
-                  :class="[cardBgClass(appt.status), dragState?.apptId === appt.id && dragState.moved ? 'ring-2 ring-primary shadow-2xl z-30 cursor-grabbing' : 'transition-colors duration-150 hover:brightness-95', isDraggable(appt) ? (dragState?.apptId === appt.id ? '' : 'cursor-grab') : 'cursor-pointer']"
-                  :style="{ top: `${dragState?.apptId === appt.id ? dragState.previewTop : appt.top}px`, height: `${Math.max(appt.height - 2, 44)}px`, left: `calc(${appt.left}% + 2px)`, width: `calc(${appt.width}% - 4px)` }"
+                  v-memo="[appt.id, appt.status, appt.clientName, appt.service, appt.petName, appt.employeeName, appt.time, appt.segKey, appt.top, appt.height, appt.left, appt.width, dragState?.apptId === appt.id && dragState.moved, dragState?.apptId === appt.id ? dragState.previewTop : null]"
+                  data-testid="calendar-card"
+                  class="group absolute z-[2] select-none overflow-hidden rounded-md hover:z-[12]"
+                  :class="[cardBgClass(appt.status), dragState?.apptId === appt.id && dragState.moved ? 'ring-2 ring-primary shadow-xl z-[25] cursor-grabbing' : 'transition-shadow duration-150 hover:shadow-md', isDraggable(appt) ? (dragState?.apptId === appt.id ? '' : 'cursor-grab') : 'cursor-pointer']"
+                  :style="{ top: `${dragState?.apptId === appt.id ? dragState.previewTop : appt.top}px`, height: `${Math.max(Math.round(appt.height) - 2, MIN_CARD_HEIGHT)}px`, left: `calc(${appt.left}% + 2px)`, width: `calc(${appt.width}% - 4px)` }"
                   @pointerenter="hoverEnter(appt.id, () => appt, $event.currentTarget as Element)"
                   @pointerleave="hoverLeave()"
                   @pointerdown="onCardPointerDown(appt, col, $event)"
                   @click.stop="showDetailPopup(appt, $event)"
                   @contextmenu.prevent="toggleStatusMenu(appt, $event)">
-                  <div class="absolute left-0 top-0 bottom-0 w-[3px] sm:w-[4px]"
+                  <div class="absolute left-0 top-0 bottom-0 w-[3px]"
                     :class="statusStripeClass(appt.status)" />
-                  <template v-for="sg in appt.segments" :key="'end-' + sg.name + sg.endMs">
-                    <div v-if="sg.endMs < appt.endMs" class="pointer-events-none absolute left-0 right-0 border-t border-dashed border-text-muted/40"
-                      :style="{ top: `${((sg.endMs - appt.startMs) / 3600000) * HOUR_HEIGHT}px` }" :title="`${sg.name} termina ${sg.endLabel}`" />
-                  </template>
-                  <div v-if="appt.height < 62" class="flex h-full items-center gap-1.5 px-2 text-xs">
-                    <span class="text-[11px] font-semibold tabular-nums whitespace-nowrap text-text-muted sm:text-xs">{{
+                  <!-- Ultra-compacta (< 42px, ej. 15–20 min): 1 renglón limpio -->
+                  <div v-if="appt.height < 42" class="flex h-full items-center gap-1.5 pl-2.5 pr-1.5 text-[11px] leading-none">
+                    <span class="shrink-0 font-semibold tabular-nums whitespace-nowrap text-text-secondary">{{
                       dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : appt.time }}</span>
-                    <span class="h-2 w-2 flex-shrink-0 rounded-full" :class="statusDotClass(appt.status)" />
-                    <span class="min-w-0 flex-1 truncate font-bold text-text">{{ appt.clientName }}</span>
+                    <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full" :class="statusDotClass(appt.status)" />
+                    <span class="min-w-0 flex-1 truncate font-bold text-text"
+                      :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</span>
                     <span v-if="appt.employeeInitials"
-                      class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-black/5"
+                      class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-black/10"
                       :style="{ background: appt.employeeColor }">{{ appt.employeeInitials }}</span>
                   </div>
-                  <div v-else-if="appt.height < CARD_FULL_MIN_HEIGHT" class="flex h-full flex-col justify-center gap-0.5 px-2 text-xs leading-tight">
-                    <div class="flex min-w-0 items-center gap-1.5">
-                      <span class="text-[11px] font-semibold tabular-nums whitespace-nowrap text-text-muted sm:text-xs">{{
-                        dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : appt.time }}</span>
-                      <span class="h-2 w-2 flex-shrink-0 rounded-full" :class="statusDotClass(appt.status)" />
-                      <span v-if="appt.employeeInitials"
-                        class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-black/5"
-                        :style="{ background: appt.employeeColor }">{{ appt.employeeInitials }}</span>
-                    </div>
-                    <div class="truncate text-[12px] font-bold text-text sm:text-[13px]">{{ appt.clientName }}</div>
-                    <div class="truncate text-[10px] text-text-secondary sm:text-xs">{{ appt.groupServices?.length ? appt.groupServices.join(' + ') : appt.service }}</div>
-                  </div>
-                  <div v-else class="flex flex-col h-full px-2 py-1.5 sm:px-2.5 sm:py-2 text-xs leading-tight">
-                    <div class="flex items-center justify-between gap-1 min-w-0">
-                      <div class="flex items-center gap-1.5 min-w-0">
-                        <span
-                          class="text-[11px] font-semibold text-text-muted tabular-nums whitespace-nowrap sm:text-xs">{{
+                  <!-- Compacta (42px–61px, ej. 30 min): 2 renglones con hora, cliente y servicio -->
+                  <div v-else-if="appt.height < 62" class="flex h-full flex-col justify-center gap-0.5 pl-2.5 pr-1.5 py-0.5 text-xs leading-tight">
+                    <div class="flex min-w-0 items-center justify-between gap-1">
+                      <div class="flex min-w-0 items-center gap-1.5">
+                        <span class="text-[11px] font-semibold tabular-nums whitespace-nowrap text-text-secondary">{{
                           dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : appt.time }}</span>
-                        <span class="h-2 w-2 rounded-full flex-shrink-0"
-                          :class="statusDotClass(appt.status)" />
+                        <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full" :class="statusDotClass(appt.status)" />
                         <span v-if="appt.employeeInitials"
-                          class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-black/5"
+                          class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-black/10"
                           :style="{ background: appt.employeeColor }">{{ appt.employeeInitials }}</span>
                       </div>
-                      <button v-if="appt.status !== 'paid' && appt.status !== 'cancelled'"
-                        class="flex h-5 w-5 items-center justify-center rounded transition-all hover:scale-110 flex-shrink-0"
+                      <button v-if="appt.status !== 'paid' && !isInactiveStatus(appt.status)"
+                        class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded transition-colors"
+                        :class="checkoutBtnClass(appt.status)" title="Cobrar" @click.stop="emitCheckout(appt.raw.id)">
+                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                          stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="flex min-w-0 items-baseline gap-1">
+                      <span class="truncate text-[12px] font-bold text-text"
+                        :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</span>
+                      <span class="truncate text-[10px] text-text-secondary">· {{ appt.groupServices?.length ? appt.groupServices.join(' + ') : appt.service }}</span>
+                    </div>
+                  </div>
+                  <!-- Media (62px–87px, ej. 45 min): 3 renglones con botón cobrar -->
+                  <div v-else-if="appt.height < CARD_FULL_MIN_HEIGHT" class="flex h-full flex-col justify-center gap-0.5 pl-2.5 pr-1.5 py-1 text-xs leading-tight">
+                    <div class="flex min-w-0 items-center justify-between gap-1">
+                      <div class="flex min-w-0 items-center gap-1.5">
+                        <span class="text-[11px] font-semibold tabular-nums whitespace-nowrap text-text-secondary">{{
+                          dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : appt.time }}</span>
+                        <span class="h-2 w-2 flex-shrink-0 rounded-full" :class="statusDotClass(appt.status)" />
+                        <span v-if="appt.employeeInitials"
+                          class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-black/10"
+                          :style="{ background: appt.employeeColor }">{{ appt.employeeInitials }}</span>
+                      </div>
+                      <button v-if="appt.status !== 'paid' && !isInactiveStatus(appt.status)"
+                        class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded transition-colors"
                         :class="checkoutBtnClass(appt.status)" title="Cobrar" @click.stop="emitCheckout(appt.raw.id)">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
                           stroke-linecap="round" stroke-linejoin="round">
@@ -334,16 +358,43 @@
                         </svg>
                       </button>
                     </div>
-                    <div class="font-bold text-text line-clamp-2 break-words text-[12px] sm:line-clamp-1 sm:text-[13px] leading-tight mt-1">{{ appt.clientName }}</div>
-                    <div v-if="appt.petName" class="text-[10px] text-primary/80 font-medium truncate sm:text-[11px] leading-tight mt-0.5">{{ appt.petName }}</div>
+                    <div class="truncate text-[12px] font-bold text-text sm:text-[13px]"
+                      :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</div>
+                    <div class="truncate text-[11px] text-text-secondary">{{ appt.groupServices?.length ? appt.groupServices.join(' + ') : appt.service }}</div>
+                  </div>
+                  <!-- Completa (>= 88px, ej. 60 min+): cabecera + cliente + mascota/servicios + profesional -->
+                  <div v-else class="flex h-full flex-col pl-2.5 pr-2 py-1.5 text-xs leading-tight sm:pl-3 sm:pr-2.5">
+                    <div class="flex items-center justify-between gap-1 min-w-0">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span
+                          class="text-[11px] font-semibold text-text-secondary tabular-nums whitespace-nowrap">{{
+                          dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : appt.time }}</span>
+                        <span class="h-2 w-2 rounded-full flex-shrink-0"
+                          :class="statusDotClass(appt.status)" />
+                        <span v-if="appt.employeeInitials"
+                          class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-black/10"
+                          :style="{ background: appt.employeeColor }">{{ appt.employeeInitials }}</span>
+                      </div>
+                      <button v-if="appt.status !== 'paid' && !isInactiveStatus(appt.status)"
+                        class="flex h-5 w-5 items-center justify-center rounded transition-colors flex-shrink-0"
+                        :class="checkoutBtnClass(appt.status)" title="Cobrar" @click.stop="emitCheckout(appt.raw.id)">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                          stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="mt-0.5 truncate text-[12px] font-bold text-text sm:text-[13px] leading-snug"
+                      :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</div>
+                    <div v-if="appt.petName" class="text-[10px] text-primary font-medium truncate sm:text-[11px] leading-tight">{{ appt.petName }}</div>
                     <template v-if="appt.segments.length > 1">
-                      <div v-for="sg in appt.segments.slice(0, 3)" :key="sg.name + sg.endMs"
-                        class="text-[10px] text-text-secondary truncate sm:text-xs leading-tight mt-0.5">{{ sg.name }} <span class="text-text-muted tabular-nums">· {{ sg.minutes }} min<template v-if="sg.endMs < appt.endMs"> · hasta {{ sg.endLabel }}</template></span></div>
-                      <div v-if="appt.segments.length > 3" class="text-[10px] text-text-muted leading-tight mt-0.5">+{{ appt.segments.length - 3 }} más</div>
-                      <div v-if="appt.totalPrice != null" class="text-[10px] font-semibold text-text tabular-nums sm:text-xs leading-tight mt-0.5">Total ${{ appt.totalPrice.toFixed(2) }} · {{ appt.totalMinutes }} min</div>
+                      <div v-for="sg in appt.segments.slice(0, appt.height >= 140 ? 3 : 2)" :key="sg.name + sg.endMs"
+                        class="mt-0.5 truncate text-[10px] text-text-secondary sm:text-[11px] leading-tight">{{ sg.name }} <span class="text-text-muted tabular-nums">· {{ sg.minutes }}m</span></div>
+                      <div v-if="appt.segments.length > (appt.height >= 140 ? 3 : 2)" class="text-[10px] text-text-muted leading-tight">+{{ appt.segments.length - (appt.height >= 140 ? 3 : 2) }} más</div>
+                      <div v-if="appt.totalPrice != null && appt.height >= 120" class="mt-0.5 text-[10px] font-semibold text-text tabular-nums sm:text-[11px] leading-tight">${{ appt.totalPrice.toFixed(2) }} · {{ appt.totalMinutes }} min</div>
                     </template>
-                    <div v-else class="text-[10px] text-text-secondary truncate sm:text-xs leading-tight mt-0.5">{{ appt.service }}</div>
-                    <div v-if="appt.employeeName" class="text-[10px] text-text-muted truncate sm:text-xs leading-tight mt-0.5">{{ appt.employeeName }}</div>
+                    <div v-else class="mt-0.5 truncate text-[11px] text-text-secondary leading-tight">{{ appt.service }}</div>
+                    <div v-if="appt.employeeName && appt.height >= 110" class="mt-auto pt-0.5 truncate text-[10px] text-text-muted leading-tight">{{ appt.employeeName }}</div>
                   </div>
                 </div>
               </div>
@@ -355,8 +406,8 @@
 
     <!-- Status Dropdown -->
     <Teleport to="body">
-      <div v-if="statusMenu"
-        class="fixed z-[100] rounded-lg border border-border bg-surface shadow-xl p-1 min-w-[130px] animate-in fade-in zoom-in-95 duration-100"
+      <div v-if="statusMenu" ref="statusMenuRef"
+        class="fixed z-[100] rounded-lg border border-border bg-surface shadow-xl p-1 min-w-[140px] animate-in fade-in zoom-in-95 duration-100"
         :style="{ top: `${statusMenu.y}px`, left: `${statusMenu.x}px` }" @click.stop>
         <button v-for="opt in STATUS_OPTIONS" :key="opt.value"
           @click="changeStatus(statusMenu.appointmentId, opt.value)"
@@ -387,7 +438,7 @@
     <Teleport to="body">
       <div v-if="detailPopup" class="fixed inset-0 z-[90]" @click="detailPopup = null"></div>
       <div v-if="detailPopup"
-        class="fixed z-[100] rounded-xl border border-border bg-surface shadow-2xl p-4 w-[min(18rem,calc(100vw-2rem))] animate-in fade-in zoom-in-95 duration-100"
+        class="fixed z-[100] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-xl border border-border bg-surface shadow-2xl p-4 w-[min(18rem,calc(100vw-2rem))] animate-in fade-in zoom-in-95 duration-100"
         :style="{ top: `${detailPopup.y}px`, left: `${detailPopup.x}px` }" @click.stop>
         <div class="flex items-center gap-3 mb-3">
           <div
@@ -482,7 +533,7 @@ import AgendaYearView from './AgendaYearView.vue'
 import AgendaWeekBoard from './AgendaWeekBoard.vue'
 import AppointmentHoverCard from './AppointmentHoverCard.vue'
 import { useHoverCard } from './useHoverCard'
-import { layoutOverlaps, buildDisplayAppointments, buildGroupMemberMap } from './gridLayout'
+import { layoutOverlaps, buildDisplayAppointments, buildGroupMemberMap, clickYToSlot, clampToViewport } from './gridLayout'
 import { computeOccupancyRows, teamOccupancy } from './occupancy'
 import AgendaPeriodSummary from './AgendaPeriodSummary.vue'
 import { summarizePeriod } from './periodSummary'
@@ -592,9 +643,11 @@ const globalSearchRows = computed(() => {
 const DEFAULT_START_HOUR = 7
 const DEFAULT_END_HOUR = 21
 const HOUR_HEIGHT = 96
-// Por debajo de esta altura (px) la tarjeta no cabe completa (hora, nombre, servicio y profesional): se resume en tres renglones.
-const CARD_FULL_MIN_HEIGHT = 100
-const TIME_COL_WIDTH = 40
+// Por debajo de 88px la tarjeta no cabe completa; con 88px toda cita de 1 hora (96px) sí muestra la vista completa.
+const CARD_FULL_MIN_HEIGHT = 88
+// 24px = 15 min a HOUR_HEIGHT=96: evita que citas cortas seguidas se solapen visualmente.
+const MIN_CARD_HEIGHT = 24
+const MIN_VISUAL_DURATION_MS = 15 * 60_000
 
 // La grilla arrancaba fija a las 7am: cualquier cita antes de esa hora quedaba con
 // `top: Math.max(0, ...)` clampeado a 0 en mapAppt(), así que dos citas tempranas (ej. 5am y
@@ -671,6 +724,9 @@ function onBoardHover(appt: DisplayAppointment, el: Element) { hoverEnter(appt.i
 function onMonthHover(a: Parameters<typeof monthApptSource>[0] & { id: string }, el: Element) { hoverEnter(a.id, () => monthApptSource(a), el) }
 const statusMenu = ref<{ appointmentId: string; currentStatus: string; clientId: string; checkedIn: boolean; x: number; y: number } | null>(null)
 const empDropdownOpen = ref(false)
+const empDropdownRef = ref<HTMLElement | null>(null)
+const occupancyDropdownRef = ref<HTMLElement | null>(null)
+const statusMenuRef = ref<HTMLElement | null>(null)
 
 // ---- Drag to reschedule (vertical only — same day/employee column, just changes the time) ----
 interface DragState {
@@ -697,6 +753,7 @@ onMounted(() => window.addEventListener('resize', onResize))
 onUnmounted(() => window.removeEventListener('resize', onResize))
 
 const isCompact = computed(() => windowWidth.value < 640)
+const timeColWidth = computed(() => (isCompact.value ? 44 : 64))
 
 // Cuántas columnas caben a la vez en el celular: 2 profesionales en el día, 3 días en la semana.
 const visibleColumns = computed(() => (viewMode.value === 'week' ? 3 : 2))
@@ -706,11 +763,11 @@ const gridMinWidth = computed(() => {
     const cols = gridColumns.value.length
     if (cols <= visibleColumns.value) return 0
     // 32 px de margen de la página. Antes eran columnas de 90–120 px donde el nombre de la clienta se cortaba.
-    const colWidth = Math.floor((windowWidth.value - TIME_COL_WIDTH - 32) / visibleColumns.value)
-    return TIME_COL_WIDTH + cols * colWidth
+    const colWidth = Math.floor((windowWidth.value - timeColWidth.value - 32) / visibleColumns.value)
+    return timeColWidth.value + cols * colWidth
   }
-  if (viewMode.value === 'week') return Math.max(640, gridColumns.value.length * 90)
-  if (viewMode.value === 'day' && gridColumns.value.length > 3) return Math.max(640, gridColumns.value.length * 120)
+  if (viewMode.value === 'week') return Math.max(760, timeColWidth.value + gridColumns.value.length * 110)
+  if (viewMode.value === 'day' && gridColumns.value.length > 3) return Math.max(640, timeColWidth.value + gridColumns.value.length * 168)
   return 0
 })
 
@@ -748,8 +805,8 @@ const titleText = computed(() => {
 })
 
 const nowLineTop = computed(() => {
-  if (!isToday.value) return -1
-  const m = new Date().getHours() * 60 + new Date().getMinutes()
+  const now = new Date(nowMs.value)
+  const m = now.getHours() * 60 + now.getMinutes()
   if (m < START_HOUR.value * 60 || m > END_HOUR.value * 60) return -1
   return ((m - START_HOUR.value * 60) / 60) * HOUR_HEIGHT
 })
@@ -907,7 +964,7 @@ const gridColumns = computed<GridColumn[]>(() => {
       const iso = toISODate(d)
       const dayAppts = layoutOverlaps(appts
         .filter(a => isoDateByAppt.get(a) === iso && (empId === 'all' || a.employee_id === empId) && (!q || ((a.client?.full_name || a.clients?.full_name) || '').toLowerCase().includes(q)))
-        .map(a => mapAppt(a, svcMap, empMap.get(a.employee_id)?.full_name || '', groupMemberMap, colorMap)))
+        .map(a => mapAppt(a, svcMap, empMap.get(a.employee_id)?.full_name || '', groupMemberMap, colorMap)), MIN_VISUAL_DURATION_MS)
       const isT = iso === todayIso.value
       return { key: iso, label: dayNames[d.getDay()], number: d.getDate(), isToday: isT, widthPercent: 100 / 7, appointments: dayAppts }
     })
@@ -938,7 +995,7 @@ const gridColumns = computed<GridColumn[]>(() => {
   return cols.map(c => {
     const cAppts = layoutOverlaps(appts
       .filter(a => (c.id === '__default__' || (isoDateByAppt.get(a) === selectedDate.value && a.employee_id === c.id)) && (!q || ((a.client?.full_name || a.clients?.full_name) || '').toLowerCase().includes(q)))
-      .map(a => mapAppt(a, svcMap, c.name, groupMemberMap, colorMap)))
+      .map(a => mapAppt(a, svcMap, c.name, groupMemberMap, colorMap)), MIN_VISUAL_DURATION_MS)
      return { key: c.id, label: c.id === '__default__' ? businessStore.terminology.appointmentPlural : c.name.split(' ')[0], avatar: c.id === '__default__' ? undefined : getInitials(c.name), widthPercent: 100 / cols.length, appointments: cAppts }
   })
 })
@@ -972,35 +1029,60 @@ const periodOccupancy = computed(() => {
   return teamOccupancy(rows)
 })
 
-// ---- Card styling ----
+// ---- Card styling (tokens semánticos opacos para que las líneas de la grilla no se transparenten) ----
+const isInactiveStatus = (s: string) => s === 'cancelled' || s === 'no_show'
 const statusColors: Record<string, { bg: string; dot: string; stripe: string; checkout: string }> = {
-  confirmed: { bg: 'bg-amber-50/80 dark:bg-amber-950/30', dot: 'bg-warning', stripe: 'bg-warning', checkout: 'bg-amber-100 text-amber-600 hover:bg-amber-600 hover:text-white dark:bg-amber-900/40 dark:text-amber-400 dark:hover:bg-amber-500 dark:hover:text-white' },
-  pending: { bg: 'bg-red-50/70 dark:bg-red-950/30', dot: 'bg-danger', stripe: 'bg-danger', checkout: 'bg-red-100 text-red-600 hover:bg-red-600 hover:text-white dark:bg-red-900/40 dark:text-red-400 dark:hover:bg-red-500 dark:hover:text-white' },
-  paid: { bg: 'bg-green-50/70 dark:bg-green-950/25', dot: 'bg-success', stripe: 'bg-success', checkout: 'bg-transparent text-transparent' },
-  cancelled: { bg: 'bg-red-50/50 dark:bg-red-950/15 opacity-60', dot: 'bg-danger', stripe: 'bg-danger', checkout: 'bg-transparent text-transparent' },
-  no_show: { bg: 'bg-red-50/50 dark:bg-red-950/15 opacity-60', dot: 'bg-danger', stripe: 'bg-danger', checkout: 'bg-transparent text-transparent' },
+  confirmed: {
+    bg: 'bg-warning-light border border-warning/30 shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
+    dot: 'bg-warning',
+    stripe: 'bg-warning',
+    checkout: 'bg-warning/15 text-warning hover:bg-warning hover:text-text-inverse',
+  },
+  pending: {
+    bg: 'bg-danger-light border border-danger/30 shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
+    dot: 'bg-danger',
+    stripe: 'bg-danger',
+    checkout: 'bg-danger/15 text-danger hover:bg-danger hover:text-text-inverse',
+  },
+  paid: {
+    bg: 'bg-success-light border border-success/30 shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
+    dot: 'bg-success',
+    stripe: 'bg-success',
+    checkout: 'bg-transparent text-transparent',
+  },
+  cancelled: {
+    bg: 'bg-surface-muted border border-border text-text-muted',
+    dot: 'bg-danger/60',
+    stripe: 'bg-danger/50',
+    checkout: 'bg-transparent text-transparent',
+  },
+  no_show: {
+    bg: 'bg-surface-muted border border-border text-text-muted',
+    dot: 'bg-danger/60',
+    stripe: 'bg-danger/50',
+    checkout: 'bg-transparent text-transparent',
+  },
 }
-const cardBgClass = (s: string) => statusColors[s]?.bg || 'bg-zinc-50/70 dark:bg-zinc-900/30'
+const cardBgClass = (s: string) => statusColors[s]?.bg || 'bg-surface-elevated border border-border'
 const statusDotClass = (s: string) => statusColors[s]?.dot || 'bg-primary'
 const statusStripeClass = (s: string) => statusColors[s]?.stripe || 'bg-primary'
 const checkoutBtnClass = (s: string) => statusColors[s]?.checkout || ''
 
 // ---- Interactions ----
 function onColumnClick(col: GridColumn, e: MouseEvent) {
-  const c = gridContainer.value; if (!c) return
-  const clickY = e.clientY - c.getBoundingClientRect().top + c.scrollTop
-  const mins = (clickY / HOUR_HEIGHT) * 60
-  const hour = START_HOUR.value + Math.floor(mins / 60)
-  const minute = Math.floor((mins % 60) / 15) * 15
-  if (hour >= END_HOUR.value || hour < START_HOUR.value) return
+  const colEl = e.currentTarget as HTMLElement | null
+  if (!colEl) return
+  const clickY = e.clientY - colEl.getBoundingClientRect().top
+  const slot = clickYToSlot(clickY, HOUR_HEIGHT, START_HOUR.value, END_HOUR.value)
+  if (!slot) return
   const dateStr = viewMode.value === 'week' ? col.key : selectedDate.value
-  const start = new Date(dateStr + 'T12:00:00'); start.setHours(hour, minute, 0, 0)
+  const start = new Date(dateStr + 'T12:00:00'); start.setHours(slot.hour, slot.minute, 0, 0)
   const end = new Date(start); end.setMinutes(end.getMinutes() + 30)
   emit('slotSelect', { start, end, employeeId: col.key !== '__default__' && viewMode.value !== 'week' ? col.key : undefined })
 }
 
 function isDraggable(appt: DisplayAppointment): boolean {
-  return appt.status !== 'paid' && appt.status !== 'cancelled' && !appt.isGroup
+  return appt.status !== 'paid' && !isInactiveStatus(appt.status) && !appt.isGroup
 }
 
 function onCardPointerDown(appt: DisplayAppointment, col: GridColumn, e: PointerEvent) {
@@ -1023,6 +1105,7 @@ function onCardPointerDown(appt: DisplayAppointment, col: GridColumn, e: Pointer
   }
   window.addEventListener('pointermove', onDragPointerMove)
   window.addEventListener('pointerup', onDragPointerEnd, { once: true })
+  window.addEventListener('pointercancel', onDragPointerCancel, { once: true })
 }
 
 function onDragPointerMove(e: PointerEvent) {
@@ -1043,8 +1126,19 @@ function onDragPointerMove(e: PointerEvent) {
   ds.snappedStartMs = newStart.getTime()
 }
 
-function onDragPointerEnd() {
+function cleanupDragListeners() {
   window.removeEventListener('pointermove', onDragPointerMove)
+  window.removeEventListener('pointerup', onDragPointerEnd)
+  window.removeEventListener('pointercancel', onDragPointerCancel)
+}
+
+function onDragPointerCancel() {
+  cleanupDragListeners()
+  dragState.value = null
+}
+
+function onDragPointerEnd() {
+  cleanupDragListeners()
   const ds = dragState.value
   if (!ds) return
   if (ds.moved) {
@@ -1093,14 +1187,21 @@ function handleSessionNoteClick() {
 // ---- Status menu ----
 function toggleStatusMenu(appt: DisplayAppointment, e: MouseEvent) {
   if (statusMenu.value?.appointmentId === appt.id) { statusMenu.value = null; return }
-  const r = (e.target as HTMLElement).getBoundingClientRect()
+  const pos = clampToViewport(
+    e.clientX,
+    e.clientY + 4,
+    160,
+    isDental.value ? 180 : 120,
+    window.innerWidth,
+    window.innerHeight,
+  )
   statusMenu.value = {
     appointmentId: appt.id,
     currentStatus: appt.status,
     clientId: appt.raw?.client_id,
     checkedIn: !!appt.raw?.checked_in_at,
-    x: r.left - 8,
-    y: r.bottom + 4,
+    x: pos.x,
+    y: pos.y,
   }
 }
 
@@ -1117,12 +1218,16 @@ function toggleCheckIn() {
   statusMenu.value = null
 }
 
-function onDocClick(e: MouseEvent) { if (statusMenu.value && !(e.target as HTMLElement)?.closest('.fixed')) statusMenu.value = null; if (empDropdownOpen.value && !(e.target as HTMLElement)?.closest('.relative')) empDropdownOpen.value = false; if (occupancyOpen.value && !(e.target as HTMLElement)?.closest('.relative')) occupancyOpen.value = false }
+function onDocClick(e: MouseEvent) {
+  const target = e.target as Node | null
+  if (statusMenu.value && !statusMenuRef.value?.contains(target)) statusMenu.value = null
+  if (empDropdownOpen.value && !empDropdownRef.value?.contains(target)) empDropdownOpen.value = false
+  if (occupancyOpen.value && !occupancyDropdownRef.value?.contains(target)) occupancyOpen.value = false
+}
 onMounted(() => document.addEventListener('click', onDocClick))
 onUnmounted(() => {
   document.removeEventListener('click', onDocClick)
-  window.removeEventListener('pointermove', onDragPointerMove)
-  window.removeEventListener('pointerup', onDragPointerEnd)
+  cleanupDragListeners()
 })
 
 // ---- Detail Popup ----

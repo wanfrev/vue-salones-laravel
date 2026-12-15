@@ -2,8 +2,15 @@
  * Reparte las citas que se solapan una al lado de la otra (como Google Calendar) en lugar de apilarlas.
  * Agrupa las citas en grupos de rangos que se pisan entre sí y empaca cada grupo en el menor número de columnas,
  * dividiendo el ancho por igual entre las columnas que terminó usando.
+ *
+ * `minDurationMs` evita que citas muy cortas (p. ej. 5–10 min, dibujadas con una altura mínima) se tapen
+ * visualmente con la cita inmediatamente siguiente.
  */
-export function layoutOverlaps<T extends { startMs: number; endMs: number; left: number; width: number }>(appts: T[]): T[] {
+export function layoutOverlaps<T extends { startMs: number; endMs: number; left: number; width: number }>(
+  appts: T[],
+  minDurationMs = 0,
+): T[] {
+  const effectiveEnd = (a: T) => Math.max(a.endMs, a.startMs + minDurationMs)
   const sorted = [...appts].sort((a, b) => a.startMs - b.startMs)
   const clusters: T[][] = []
   let current: T[] = []
@@ -15,7 +22,7 @@ export function layoutOverlaps<T extends { startMs: number; endMs: number; left:
       clusterEnd = -Infinity
     }
     current.push(appt)
-    clusterEnd = Math.max(clusterEnd, appt.endMs)
+    clusterEnd = Math.max(clusterEnd, effectiveEnd(appt))
   }
   if (current.length) clusters.push(current)
 
@@ -27,14 +34,14 @@ export function layoutOverlaps<T extends { startMs: number; endMs: number; left:
       let placed = false
       for (let c = 0; c < columnEnds.length; c++) {
         if (columnEnds[c] <= appt.startMs) {
-          columnEnds[c] = appt.endMs
+          columnEnds[c] = effectiveEnd(appt)
           columnOf.set(appt, c)
           placed = true
           break
         }
       }
       if (!placed) {
-        columnEnds.push(appt.endMs)
+        columnEnds.push(effectiveEnd(appt))
         columnOf.set(appt, columnEnds.length - 1)
       }
     }
@@ -45,6 +52,36 @@ export function layoutOverlaps<T extends { startMs: number; endMs: number; left:
     }
   }
   return result
+}
+
+/** Convierte una coordenada Y relativa al inicio de la columna de horas en { hour, minute } redondeado a 15 min. */
+export function clickYToSlot(
+  clickY: number,
+  hourHeight: number,
+  startHour: number,
+  endHour: number,
+): { hour: number; minute: number } | null {
+  if (clickY < 0 || hourHeight <= 0) return null
+  const mins = (clickY / hourHeight) * 60
+  const hour = startHour + Math.floor(mins / 60)
+  const minute = Math.floor((mins % 60) / 15) * 15
+  if (hour >= endHour || hour < startHour) return null
+  return { hour, minute }
+}
+
+/** Mantiene un menú o popover flotante dentro del viewport con un margen mínimo. */
+export function clampToViewport(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  vw: number,
+  vh: number,
+  margin = 8,
+): { x: number; y: number } {
+  const clampedX = Math.max(margin, Math.min(x, vw - width - margin))
+  const clampedY = Math.max(margin, Math.min(y, vh - height - margin))
+  return { x: clampedX, y: clampedY }
 }
 
 /**

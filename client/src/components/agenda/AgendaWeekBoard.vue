@@ -24,8 +24,8 @@
     </ul>
 
     <!-- Tablet y PC: siete columnas con las citas del día en orden, separadas por hora -->
-    <div v-else class="min-w-[640px]">
-      <div class="sticky top-0 z-10 grid grid-cols-7 border-b border-border bg-surface">
+    <div v-else class="flex min-h-full min-w-[720px] flex-col">
+      <div class="sticky top-0 z-10 grid shrink-0 grid-cols-7 border-b border-border bg-surface">
         <button v-for="d in days" :key="d.col.key" type="button" data-testid="board-day"
           class="flex flex-col items-center gap-0.5 border-l border-border-subtle px-1 py-2 transition-colors first:border-l-0 hover:bg-bg-secondary/50"
           @click="emit('goDay', d.col.key)">
@@ -37,9 +37,9 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-7 items-start">
-        <div v-for="d in days" :key="d.col.key" class="min-w-0 space-y-0.5 border-l border-border-subtle p-1.5 first:border-l-0"
-          :class="d.col.isToday ? 'bg-primary/[0.04]' : ''">
+      <div class="grid flex-1 grid-cols-7">
+        <div v-for="d in days" :key="d.col.key" class="min-w-0 space-y-1 border-l border-border-subtle p-1.5 first:border-l-0"
+          :class="d.col.isToday ? 'bg-primary/[0.035]' : ''">
           <p v-if="!d.items.length" class="py-8 text-center text-xs text-text-muted">Sin citas</p>
           <template v-for="it in d.items" :key="it.key">
             <div v-if="it.kind === 'hour'" class="flex items-center gap-1.5 px-1 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wide text-text-muted first:pt-0.5">
@@ -49,17 +49,16 @@
               <span class="h-1.5 w-1.5 rounded-full bg-danger" /><span class="h-0.5 flex-1 bg-danger" />
             </div>
             <button v-else type="button" data-testid="board-row"
-              class="flex h-7 w-full items-center gap-1.5 rounded border-l-[3px] pl-1.5 pr-1 text-left text-xs transition-colors hover:brightness-95"
+              class="flex h-7 w-full items-center gap-1.5 rounded border border-l-[3px] pl-1.5 pr-1 text-left text-xs transition-shadow hover:shadow-sm"
               :class="rowClass(it.appt.status)"
               @click="emit('select', it.appt, $event)"
               @pointerenter="emit('hover', it.appt, $event.currentTarget as Element)"
               @pointerleave="emit('leave')">
-              <span class="shrink-0 text-[10px] tabular-nums text-text-secondary">
-                <span class="hidden lg:inline">{{ hour12(it.appt.startMs) }}:{{ minutes(it.appt.startMs) }}</span>
-                <!-- En tablet el encabezado de la hora ya dice la hora: solo se marcan los minutos distintos de «en punto» -->
-                <span class="lg:hidden">{{ minutes(it.appt.startMs) === '00' ? '' : `:${minutes(it.appt.startMs)}` }}</span>
-              </span>
-              <span class="min-w-0 flex-1 truncate font-semibold text-text">{{ it.appt.clientName }}</span>
+              <span class="hidden shrink-0 text-[10px] tabular-nums text-text-secondary lg:inline">{{ hour12(it.appt.startMs) }}:{{ minutes(it.appt.startMs) }}</span>
+              <!-- En tablet el encabezado de la hora ya dice la hora: solo se marcan los minutos distintos de «en punto» -->
+              <span v-if="minutes(it.appt.startMs) !== '00'" class="shrink-0 text-[10px] tabular-nums text-text-secondary lg:hidden">:{{ minutes(it.appt.startMs) }}</span>
+              <span class="min-w-0 flex-1 truncate font-semibold text-text"
+                :class="it.appt.status === 'cancelled' || it.appt.status === 'no_show' ? 'line-through text-text-muted' : ''">{{ it.appt.clientName }}</span>
               <span v-if="it.appt.employeeInitials" class="hidden h-4 w-4 shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white lg:flex"
                 :style="{ background: it.appt.employeeColor }">{{ it.appt.employeeInitials }}</span>
             </button>
@@ -112,13 +111,13 @@ const days = computed(() => {
 })
 
 const ROW: Record<string, string> = {
-  confirmed: 'border-warning bg-amber-50/80 dark:bg-amber-950/30',
-  pending: 'border-danger bg-red-50/70 dark:bg-red-950/30',
-  paid: 'border-success bg-green-50/70 dark:bg-green-950/25',
-  cancelled: 'border-danger bg-red-50/50 opacity-60 dark:bg-red-950/15',
-  no_show: 'border-danger bg-red-50/50 opacity-60 dark:bg-red-950/15',
+  confirmed: 'border-warning/25 border-l-warning bg-warning-light',
+  pending: 'border-danger/25 border-l-danger bg-danger-light',
+  paid: 'border-success/25 border-l-success bg-success-light',
+  cancelled: 'border-border border-l-danger/50 bg-surface-muted text-text-muted',
+  no_show: 'border-border border-l-danger/50 bg-surface-muted text-text-muted',
 }
-const rowClass = (status: string) => ROW[status] ?? 'border-primary bg-zinc-50/70 dark:bg-zinc-900/30'
+const rowClass = (status: string) => ROW[status] ?? 'border-border border-l-primary bg-surface-elevated'
 const hour12 = (ms: number) => String(new Date(ms).getHours() % 12 || 12)
 const minutes = (ms: number) => String(new Date(ms).getMinutes()).padStart(2, '0')
 </script>

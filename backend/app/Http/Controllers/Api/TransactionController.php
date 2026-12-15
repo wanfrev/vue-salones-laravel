@@ -237,9 +237,14 @@ class TransactionController
         }
 
         $paid = (float) Transaction::where('appointment_id', $appointmentId)->sum('total_amount');
+        $hasFullMethod = Transaction::where('appointment_id', $appointmentId)
+            ->whereIn('method', ['cortesia', 'cashea'])
+            ->exists();
         $price = (float) ($appointment->price_override ?? $appointment->service?->price ?? 0);
 
-        $status = $paid <= 0 ? 'unpaid' : ($paid >= $price - 0.005 ? 'paid' : 'partial');
+        $status = $hasFullMethod
+            ? 'paid'
+            : ($paid <= 0 ? 'unpaid' : ($paid >= $price - 0.005 ? 'paid' : 'partial'));
 
         $appointment->update(['payment_status' => $status, 'updated_at' => now()]);
     }

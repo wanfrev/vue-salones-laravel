@@ -33,7 +33,7 @@
           <!-- Una profesional: sus citas con nombre -->
           <div v-else-if="showChips" class="mt-1 space-y-0.5">
             <button v-for="a in cell.appointments.slice(0, maxChips)" :key="a.id" type="button" data-testid="month-chip"
-              class="flex w-full items-center gap-1 truncate rounded border-l-[3px] px-1 py-0.5 text-left text-[11px] transition-colors hover:brightness-95"
+              class="flex w-full items-center gap-1 truncate rounded border border-l-[3px] px-1 py-0.5 text-left text-[11px] transition-shadow hover:shadow-sm"
               :class="CHIP[a.status] ?? CHIP.other"
               @click.stop="emit('eventClick', a.raw)"
               @pointerenter="emit('hover', a, $event.currentTarget as Element)" @pointerleave="emit('leave')">
@@ -109,10 +109,10 @@ const AGENDA_ROWS = 6
 
 const SEG: Record<StatusKey, string> = { paid: 'bg-success', confirmed: 'bg-warning', pending: 'bg-danger', other: 'bg-text-muted/50' }
 const CHIP: Record<string, string> = {
-  confirmed: 'border-warning bg-amber-50/80 dark:bg-amber-950/30',
-  pending: 'border-danger bg-red-50/70 dark:bg-red-950/30',
-  paid: 'border-success bg-green-50/70 dark:bg-green-950/25',
-  other: 'border-text-muted/50 bg-zinc-50/70 opacity-70 dark:bg-zinc-900/30',
+  confirmed: 'border-warning/25 border-l-warning bg-warning-light',
+  pending: 'border-danger/25 border-l-danger bg-danger-light',
+  paid: 'border-success/25 border-l-success bg-success-light',
+  other: 'border-border border-l-text-muted/50 bg-surface-muted text-text-muted',
 }
 const segKey = (status: string): StatusKey => (status === 'paid' || status === 'confirmed' || status === 'pending' ? status : 'other')
 

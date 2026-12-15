@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildDisplayAppointments, buildGroupMemberMap, layoutOverlaps } from './gridLayout'
+import { buildDisplayAppointments, buildGroupMemberMap, layoutOverlaps, clickYToSlot, clampToViewport } from './gridLayout'
 
 const slot = (id: string, startH: number, endH: number) => ({ id, startMs: startH * 3600_000, endMs: endH * 3600_000, left: 0, width: 100 })
 const byId = (xs: ReturnType<typeof layoutOverlaps<ReturnType<typeof slot>>>) => Object.fromEntries(xs.map(x => [x.id, [x.left, x.width]]))
@@ -35,6 +35,40 @@ describe('layoutOverlaps', () => {
 
     expect(a).toMatchObject({ left: 0, width: 100 })
     expect(layoutOverlaps([])).toEqual([])
+  })
+
+  it('con minDurationMs separa citas muy cortas consecutivas para que no se tapen visualmente', () => {
+    const min15 = 15 * 60_000
+    const a = { id: 'a', startMs: 9 * 3600_000, endMs: 9 * 3600_000 + 5 * 60_000, left: 0, width: 100 }
+    const b = { id: 'b', startMs: 9 * 3600_000 + 5 * 60_000, endMs: 9 * 3600_000 + 20 * 60_000, left: 0, width: 100 }
+    const c = { id: 'c', startMs: 9 * 3600_000 + 20 * 60_000, endMs: 9 * 3600_000 + 35 * 60_000, left: 0, width: 100 }
+
+    const res = byId(layoutOverlaps([a, b, c], min15))
+    expect(res.a).toEqual([0, 50])
+    expect(res.b).toEqual([50, 50])
+    expect(res.c).toEqual([0, 100])
+  })
+})
+
+describe('clickYToSlot', () => {
+  it('calcula hora y minuto redondeado a 15 min desde la parte superior de la columna', () => {
+    expect(clickYToSlot(0, 96, 7, 21)).toEqual({ hour: 7, minute: 0 })
+    expect(clickYToSlot(24, 96, 7, 21)).toEqual({ hour: 7, minute: 15 })
+    expect(clickYToSlot(48, 96, 7, 21)).toEqual({ hour: 7, minute: 30 })
+    expect(clickYToSlot(96 * 2 + 72, 96, 7, 21)).toEqual({ hour: 9, minute: 45 })
+  })
+
+  it('devuelve null fuera del rango horario', () => {
+    expect(clickYToSlot(-5, 96, 7, 21)).toBeNull()
+    expect(clickYToSlot(96 * 14, 96, 7, 21)).toBeNull()
+  })
+})
+
+describe('clampToViewport', () => {
+  it('mantiene el menú dentro del viewport en bordes derecho, inferior y superior izquierdo', () => {
+    expect(clampToViewport(950, 750, 160, 180, 1000, 800)).toEqual({ x: 832, y: 612 })
+    expect(clampToViewport(-20, -10, 160, 180, 1000, 800)).toEqual({ x: 8, y: 8 })
+    expect(clampToViewport(200, 300, 160, 180, 1000, 800)).toEqual({ x: 200, y: 300 })
   })
 })
 

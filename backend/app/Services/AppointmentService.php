@@ -223,12 +223,16 @@ class AppointmentService
 
         $targetIds = [$id];
         if ($includeGroup && !empty($appointment->group_id)) {
-            $groupIds = Appointment::where('business_id', $businessId)
-                ->where('group_id', $appointment->group_id)
-                ->pluck('id')
-                ->all();
+            $groupQuery = Appointment::where('business_id', $businessId)
+                ->where('group_id', $appointment->group_id);
+            // Si la cita a borrar NO está pagada, no arrastrar otras citas del mismo grupo que ya fueron
+            // cobradas (ni sus transacciones ni las de otra profesional ya pagada).
+            if ($appointment->payment_status !== 'paid') {
+                $groupQuery->where('payment_status', '!=', 'paid');
+            }
+            $groupIds = $groupQuery->pluck('id')->all();
             if (!empty($groupIds)) {
-                $targetIds = $groupIds;
+                $targetIds = array_values(array_unique(array_merge([$id], $groupIds)));
             }
         }
 
