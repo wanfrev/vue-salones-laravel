@@ -25,32 +25,32 @@
 
     <!-- Tablet y PC: siete columnas con las citas del día en orden, separadas por hora -->
     <div v-else class="flex min-h-full min-w-[720px] flex-col">
-      <div class="sticky top-0 z-10 grid shrink-0 grid-cols-7 border-b border-border/80 bg-surface/85 backdrop-blur-xl">
+      <div class="sticky top-0 z-10 grid shrink-0 grid-cols-7 border-b border-border bg-surface">
         <button v-for="d in days" :key="d.col.key" type="button" data-testid="board-day"
-          class="flex flex-col items-center gap-0.5 border-l border-border-subtle/80 px-1 py-2.5 transition-colors first:border-l-0 hover:bg-primary/[0.05]"
-          :class="d.col.isToday ? 'bg-primary/[0.06]' : ''"
+          class="flex flex-col items-center gap-0.5 border-l border-border-subtle px-1 py-2.5 transition-colors first:border-l-0 hover:bg-bg-secondary/50"
+          :class="d.col.isToday ? 'bg-primary/[0.05]' : ''"
           @click="emit('goDay', d.col.key)">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-text-muted">{{ d.col.label }}</span>
-          <span class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold tabular-nums"
-            :class="d.col.isToday ? 'bg-primary text-text-inverse shadow-sm shadow-primary/35' : 'text-text'">{{ d.col.number }}</span>
-          <span class="text-[11px] font-medium text-text-secondary">{{ d.total }} {{ d.total === 1 ? 'cita' : 'citas' }}</span>
-          <span class="h-3.5 text-[10.5px] font-semibold text-danger">{{ d.pending ? pendingLabel(d.pending) : '' }}</span>
+          <span class="text-[10px] font-medium uppercase tracking-wider text-text-muted">{{ d.col.label }}</span>
+          <span class="flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums"
+            :class="d.col.isToday ? 'bg-primary text-text-inverse' : 'text-text'">{{ d.col.number }}</span>
+          <span class="text-[11px] text-text-secondary">{{ d.total }} {{ d.total === 1 ? 'cita' : 'citas' }}</span>
+          <span class="h-3.5 text-[10.5px] font-medium text-danger">{{ d.pending ? pendingLabel(d.pending) : '' }}</span>
         </button>
       </div>
 
       <div class="grid flex-1 grid-cols-7">
-        <div v-for="d in days" :key="d.col.key" class="min-w-0 space-y-1 border-l border-border-subtle/80 p-1.5 first:border-l-0"
-          :class="d.col.isToday ? 'bg-primary/[0.03]' : ''">
+        <div v-for="d in days" :key="d.col.key" class="min-w-0 space-y-1 border-l border-border-subtle p-1.5 first:border-l-0"
+          :class="d.col.isToday ? 'bg-primary/[0.025]' : ''">
           <p v-if="!d.items.length" class="py-10 text-center text-xs text-text-muted/75">Sin citas</p>
           <template v-for="it in d.items" :key="it.key">
-            <div v-if="it.kind === 'hour'" class="flex items-center gap-1.5 px-1 pb-0.5 pt-2.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted/80 first:pt-0.5">
+            <div v-if="it.kind === 'hour'" class="flex items-center gap-1.5 px-1 pb-0.5 pt-2.5 text-[10px] font-medium uppercase tracking-wider text-text-muted/80 first:pt-0.5">
               <span>{{ hourLabel(it.hour) }}</span><span class="h-px flex-1 bg-border/60" /><span class="tabular-nums">{{ it.count }}</span>
             </div>
             <div v-else-if="it.kind === 'now'" class="flex items-center gap-1 px-0.5 py-0.5" aria-label="Ahora">
-              <span class="h-2 w-2 rounded-full bg-danger ring-2 ring-danger/20" /><span class="h-[1.5px] flex-1 bg-danger/80" />
+              <span class="h-1.5 w-1.5 rounded-full bg-danger" /><span class="h-px flex-1 bg-danger/80" />
             </div>
             <button v-else type="button" data-testid="board-row"
-              class="flex h-7 w-full items-center gap-1.5 rounded-lg border border-l-[3px] pl-2 pr-1.5 text-left text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all hover:-translate-y-[0.5px] hover:shadow-sm"
+              class="flex h-7 w-full items-center gap-1.5 rounded-lg border px-2 text-left text-xs transition-colors"
               :class="rowClass(it.appt.status)"
               @click="emit('select', it.appt, $event)"
               @pointerenter="emit('hover', it.appt, $event.currentTarget as Element)"
@@ -112,13 +112,13 @@ const days = computed(() => {
 })
 
 const ROW: Record<string, string> = {
-  confirmed: 'border-warning/25 border-l-warning bg-warning-light',
-  pending: 'border-danger/25 border-l-danger bg-danger-light',
-  paid: 'border-success/25 border-l-success bg-success-light',
-  cancelled: 'border-border border-l-danger/50 bg-surface-muted text-text-muted',
-  no_show: 'border-border border-l-danger/50 bg-surface-muted text-text-muted',
+  confirmed: 'border-warning/20 bg-warning-light hover:border-warning/40',
+  pending: 'border-danger/20 bg-danger-light hover:border-danger/40',
+  paid: 'border-success/20 bg-success-light hover:border-success/40',
+  cancelled: 'border-border bg-surface-muted text-text-muted',
+  no_show: 'border-border bg-surface-muted text-text-muted',
 }
-const rowClass = (status: string) => ROW[status] ?? 'border-border border-l-primary bg-surface-elevated'
+const rowClass = (status: string) => ROW[status] ?? 'border-border bg-surface-elevated'
 const hour12 = (ms: number) => String(new Date(ms).getHours() % 12 || 12)
 const minutes = (ms: number) => String(new Date(ms).getMinutes()).padStart(2, '0')
 </script>

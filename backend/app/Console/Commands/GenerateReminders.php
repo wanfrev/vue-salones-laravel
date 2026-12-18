@@ -361,15 +361,25 @@ class GenerateReminders extends Command
         // toca ahora se decide con la visita COMPLETA (abajo), no con las citas sueltas que caen en
         // la ventana: antes, cada servicio de una visita entraba a la ventana por su cuenta (sus
         // horas de fin/inicio difieren) y la clienta recibía un mensaje por cada uno, uno tras otro.
+        //
+        // Para `appointment_reminder`, también buscamos citas futuras que ya pasaron su ventana normal
+        // (`[$now, $windowEnd]`) para rescatar visitas agendadas con MENOS de `offset_hours` de
+        // anticipación (ej.: agendada ayer a las 4:30 PM para hoy a las 10:30 AM con plantilla de 24h).
+        $queryStart = $isFollowUp ? $windowStart : $now;
         $candidates = Appointment::with(['client', 'service'])
             ->where('business_id', $business->id)
             ->whereNotIn('status', ['cancelled', 'no_show'])
-            ->whereBetween($dateColumn, [$windowStart, $windowEnd])
+            ->whereBetween($dateColumn, [$queryStart, $windowEnd])
             ->get();
 
         if ($candidates->isEmpty()) {
             return;
         }
+
+        $hasActiveConfirmationTemplate = !$isFollowUp && MessageTemplate::where('business_id', $business->id)
+            ->where('type', 'appointment_confirmation')
+            ->where('is_active', true)
+            ->exists();
 
         $visits = $this->visitsOf($business->id, $candidates, $business->timezone ?: 'America/Caracas');
         $laterByClient = $isFollowUp ? $this->laterAppointments($business->id, $visits) : [];
@@ -386,11 +396,21 @@ class GenerateReminders extends Command
             }
 
             // Hora de referencia de la VISITA: el recordatorio cuenta desde que EMPIEZA su primera
-            // cita; el seguimiento, desde que TERMINA la última. Mientras esa hora no caiga en la
-            // ventana no se manda ni se marca nada.
+            // cita; el seguimiento, desde que TERMINA la última.
             $anchorAt = $isFollowUp ? $visit->max('end_time') : $visit->min('start_time');
-            if ($anchorAt->lt($windowStart) || $anchorAt->gt($windowEnd)) {
-                continue;
+            $inNormalWindow = $anchorAt->gte($windowStart) && $anchorAt->lte($windowEnd);
+
+            if (!$inNormalWindow) {
+                if ($isFollowUp || !$this->isLateBookingCatchUpEligible(
+                    $visit,
+                    $anchorAt,
+                    $now,
+                    $offsetHours,
+                    $toleranceMinutes,
+                    $hasActiveConfirmationTemplate,
+                )) {
+                    continue;
+                }
             }
 
             // Seguimiento («¿te gustaría agendar tu próxima cita?»): no aplica si la clienta ya
@@ -421,6 +441,62 @@ class GenerateReminders extends Command
             // ellas vuelva a disparar el mensaje más tarde.
             $this->markVisit($visit, $sentMarker);
         }
+    }
+
+    /**
+     * Determina si una visita agendada con MENOS de `offset_hours` de anticipación debe recibir su
+     * recordatorio/confirmación de todos modos (p. ej. agendada ayer a las 4:30 PM para hoy a las
+     * 10:30 AM con plantilla de 24h: cuando se creó ya había pasado la marca de las 24h previas).
+     *
+     * @param  \Illuminate\Support\Collection<int, Appointment>  $visit
+     */
+    private function isLateBookingCatchUpEligible(
+        $visit,
+        $anchorAt,
+        $now,
+        float $offsetHours,
+        int $toleranceMinutes,
+        bool $hasActiveConfirmationTemplate,
+    ): bool {
+        if ($offsetHours <= 0 || !$anchorAt->gt($now)) {
+            return false;
+        }
+
+        $createdAt = $visit->pluck('created_at')->filter()->min();
+        if (!$createdAt) {
+            return false;
+        }
+
+        // Solo aplica si la cita se agendó DESPUÉS de que ya había pasado el punto ideal del recordatorio.
+        $normalReminderAt = $anchorAt->copy()->subMinutes((int) round($offsetHours * 60));
+        if ($createdAt->lte($normalReminderAt)) {
+            return false;
+        }
+
+        // No enviar si la cita está prácticamente comenzando (walk-in o último minuto).
+        $minLeadMinutes = $offsetHours >= 2 ? 30 : 5;
+        if ($anchorAt->lt($now->copy()->addMinutes($minLeadMinutes))) {
+            return false;
+        }
+
+        // Si el negocio YA tiene plantilla de confirmación inmediata al agendar, esperar 2h tras el
+        // agendado para no mandar dos mensajes seguidos, y solo si todavía faltan ≥3h para la cita.
+        if ($hasActiveConfirmationTemplate) {
+            if ($createdAt->gt($now->copy()->subHours(2)) || $anchorAt->lt($now->copy()->addHours(3))) {
+                return false;
+            }
+            $deadline = $createdAt->copy()->addMinutes(max($toleranceMinutes, 120) + 120);
+            return $now->lte($deadline);
+        }
+
+        // Sin confirmación inmediata: esperar 1 min para que terminen de guardarse todos los servicios
+        // de una visita grupal, y enviar en la siguiente corrida del cron (con margen de reintento).
+        if ($createdAt->gt($now->copy()->subMinute())) {
+            return false;
+        }
+
+        $deadline = $createdAt->copy()->addMinutes(max($toleranceMinutes, 180));
+        return $now->lte($deadline);
     }
 
     /** @param  \Illuminate\Support\Collection<int, Appointment>  $visit */

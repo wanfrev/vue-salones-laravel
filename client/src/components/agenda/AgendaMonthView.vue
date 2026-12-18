@@ -1,25 +1,25 @@
 <template>
-  <div class="flex-1 overflow-hidden rounded-2xl border border-border/80 bg-surface/90 shadow-sm" data-testid="month-view"
+  <div class="flex-1 overflow-hidden rounded-2xl border border-border bg-surface" data-testid="month-view"
     @scroll.capture.passive="emit('leave')">
     <div class="scroll-thin flex h-full flex-col overflow-auto">
-      <div class="sticky top-0 z-10 grid shrink-0 grid-cols-7 border-b border-border/80 bg-surface/85 text-center text-[10.5px] font-semibold uppercase tracking-wider text-text-muted backdrop-blur-xl">
+      <div class="sticky top-0 z-10 grid shrink-0 grid-cols-7 border-b border-border bg-surface text-center text-[10.5px] font-medium uppercase tracking-wider text-text-muted">
         <div v-for="n in dayNames" :key="n" class="py-2.5">{{ compact ? n[0] : n }}</div>
       </div>
 
       <div class="grid flex-1 grid-cols-7" :style="{ gridAutoRows: compact ? 'minmax(3.5rem, 1fr)' : 'minmax(6.25rem, 1fr)' }">
         <div v-for="(cell, idx) in cells" :key="cell.iso" data-testid="month-cell" role="button" tabindex="0"
-          class="min-w-0 cursor-pointer overflow-hidden border-b border-border-subtle/80 p-1.5 transition-colors hover:bg-primary/[0.04] focus-visible:bg-primary/[0.06] focus-visible:outline-none sm:p-2"
+          class="min-w-0 cursor-pointer overflow-hidden border-b border-border-subtle p-1.5 transition-colors hover:bg-bg-secondary/40 focus-visible:bg-bg-secondary/50 focus-visible:outline-none sm:p-2"
           :class="[
             idx % 7 !== 6 ? 'border-r' : '',
-            cell.iso === todayIso ? 'bg-primary/[0.06]' : '',
+            cell.iso === todayIso ? 'bg-primary/[0.05]' : '',
             !cell.isCurrentMonth ? 'opacity-40' : '',
             compact && cell.iso === pickedIso ? 'ring-2 ring-inset ring-primary' : '',
           ]"
           @click="onCellClick(cell.iso)" @keydown.enter.prevent="onCellClick(cell.iso)">
           <div class="flex items-center justify-between sm:px-0.5" :class="compact ? 'flex-col gap-0.5' : ''">
-            <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold tabular-nums"
-              :class="cell.iso === todayIso ? 'bg-primary text-text-inverse shadow-sm shadow-primary/35' : 'text-text'">{{ cell.number }}</span>
-            <span v-if="!compact && cell.counts.total && !showChips" class="rounded-md bg-bg-secondary/80 px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums text-text-secondary">{{ cell.counts.total }}</span>
+            <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums"
+              :class="cell.iso === todayIso ? 'bg-primary text-text-inverse' : 'text-text'">{{ cell.number }}</span>
+            <span v-if="!compact && cell.counts.total && !showChips" class="text-xs font-medium tabular-nums text-text-muted">{{ cell.counts.total }}</span>
           </div>
 
           <!-- Celular: puntos por estado; el detalle va abajo -->
@@ -33,7 +33,7 @@
           <!-- Una profesional: sus citas con nombre -->
           <div v-else-if="showChips" class="mt-1 space-y-0.5">
             <button v-for="a in cell.appointments.slice(0, maxChips)" :key="a.id" type="button" data-testid="month-chip"
-              class="flex w-full items-center gap-1 truncate rounded-md border border-l-[3px] px-1.5 py-0.5 text-left text-[11px] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all hover:shadow-sm"
+              class="flex w-full items-center gap-1 truncate rounded-md border px-1.5 py-0.5 text-left text-[11px] transition-colors"
               :class="CHIP[a.status] ?? CHIP.other"
               @click.stop="emit('eventClick', a.raw)"
               @pointerenter="emit('hover', a, $event.currentTarget as Element)" @pointerleave="emit('leave')">
@@ -109,10 +109,10 @@ const AGENDA_ROWS = 6
 
 const SEG: Record<StatusKey, string> = { paid: 'bg-success', confirmed: 'bg-warning', pending: 'bg-danger', other: 'bg-text-muted/50' }
 const CHIP: Record<string, string> = {
-  confirmed: 'border-warning/25 border-l-warning bg-warning-light',
-  pending: 'border-danger/25 border-l-danger bg-danger-light',
-  paid: 'border-success/25 border-l-success bg-success-light',
-  other: 'border-border border-l-text-muted/50 bg-surface-muted text-text-muted',
+  confirmed: 'border-warning/20 bg-warning-light hover:border-warning/40',
+  pending: 'border-danger/20 bg-danger-light hover:border-danger/40',
+  paid: 'border-success/20 bg-success-light hover:border-success/40',
+  other: 'border-border bg-surface-muted text-text-muted',
 }
 const segKey = (status: string): StatusKey => (status === 'paid' || status === 'confirmed' || status === 'pending' ? status : 'other')
 

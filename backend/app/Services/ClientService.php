@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Models\Client;
 use App\Models\Pet;
+use App\Support\PhoneNormalizer;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -29,6 +31,16 @@ class ClientService
 
     public function store(array $data, string $businessId): Client
     {
+        $branchId = $data['branch_id'] ?? null;
+        if (isset($data['phone'])) {
+            $data['phone'] = PhoneNormalizer::toStorage((string) $data['phone']);
+            $existing = $this->findByEquivalentPhone($businessId, $data['phone'], $branchId);
+            if ($existing) {
+                $name = $existing->full_name ? " ({$existing->full_name})" : '';
+                throw new \Symfony\Component\HttpKernel\Exception\HttpException(422, "Ya existe un cliente registrado con este teléfono{$name}");
+            }
+        }
+
         try {
             return DB::transaction(function () use ($data, $businessId) {
                 $client = Client::create([
@@ -71,6 +83,27 @@ class ClientService
             $data['client_code'] = $this->normalizeCode($data['client_code']);
         }
 
+        if (array_key_exists('phone', $data) && $data['phone'] !== null) {
+            $data['phone'] = PhoneNormalizer::toStorage((string) $data['phone']);
+            $targetBranchId = array_key_exists('branch_id', $data) ? $data['branch_id'] : $client->branch_id;
+            $conflict = $this->findByEquivalentPhone($businessId, $data['phone'], $targetBranchId, $client->id);
+
+            if ($conflict) {
+                $samePersonNumber = PhoneNormalizer::canonical((string) $client->phone) !== ''
+                    && PhoneNormalizer::canonical((string) $client->phone) === PhoneNormalizer::canonical($data['phone']);
+
+                // Caso clásico: la misma clienta existía duplicada (una sin +58 y otra con +58).
+                // Al intentar agregarle +58 a la ficha sin prefijo, en vez de bloquear al usuario con
+                // "ya existe", consolidamos ambas fichas preservando todas sus citas e historial.
+                if ($samePersonNumber) {
+                    return $this->mergeDuplicateInto($client, $conflict, $data, $businessId);
+                }
+
+                $name = $conflict->full_name ? " ({$conflict->full_name})" : '';
+                throw new \Symfony\Component\HttpKernel\Exception\HttpException(422, "Ya existe un cliente registrado con este teléfono{$name}");
+            }
+        }
+
         try {
             DB::transaction(function () use ($client, $data, $businessId) {
                 $client->update(array_filter($data, fn($k) => in_array($k, [
@@ -89,6 +122,119 @@ class ClientService
         return $client->fresh();
     }
 
+    private function findByEquivalentPhone(
+        string $businessId,
+        string $phone,
+        ?string $branchId = null,
+        ?string $ignoreId = null
+    ): ?Client {
+        $variants = PhoneNormalizer::equivalentVariants($phone);
+        if (empty($variants)) {
+            return null;
+        }
+
+        $query = Client::where('business_id', $businessId)
+            ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId));
+
+        if ($branchId !== null) {
+            $query->where('branch_id', $branchId);
+        } else {
+            $query->whereNull('branch_id');
+        }
+
+        $exact = (clone $query)->whereIn('phone', $variants)->first();
+        if ($exact) {
+            return $exact;
+        }
+
+        // Respaldo para números guardados con espacios o guiones (ej. "+58 412-123-4567").
+        $canonical = PhoneNormalizer::canonical($phone);
+        if ($canonical === '') {
+            return null;
+        }
+
+        $suffix = substr($canonical, -7);
+        if (strlen($suffix) < 7) {
+            return null;
+        }
+
+        return $query->where('phone', 'like', "%{$suffix}%")
+            ->get()
+            ->first(fn(Client $c) => PhoneNormalizer::canonical((string) $c->phone) === $canonical);
+    }
+
+    /**
+     * Fusiona una ficha duplicada `$source` (ej. guardada como `0412...`) dentro de `$target`
+     * (ej. ya existente como `+58412...`), reasignando citas y registros relacionados.
+     */
+    private function mergeDuplicateInto(Client $source, Client $target, array $data, string $businessId): Client
+    {
+        return DB::transaction(function () use ($source, $target, $data, $businessId) {
+            $relatedTables = [
+                'appointments',
+                'pets',
+                'credits',
+                'inventory_movements',
+                'pos_held_sales',
+                'dental_charts',
+                'dental_clinical_histories',
+                'dental_endo_annexes',
+                'dental_perio_annexes',
+                'dental_periodontograms',
+                'dental_consents',
+                'dental_biofilm_records',
+                'dental_budgets',
+                'clinical_intakes',
+                'clinical_session_notes',
+                'clinical_treatment_plans',
+                'clinical_informed_consents',
+                'clinical_assessments',
+                'clinical_access_logs',
+                'clinical_attachments',
+                'clinical_diagrams',
+                'clinical_enrollments',
+                'clinical_case_clients',
+            ];
+
+            foreach ($relatedTables as $table) {
+                if (Schema::hasTable($table) && Schema::hasColumn($table, 'client_id')) {
+                    DB::table($table)
+                        ->where('client_id', $source->id)
+                        ->update(['client_id' => $target->id]);
+                }
+            }
+
+            $updates = [
+                'phone' => $data['phone'] ?? PhoneNormalizer::toStorage((string) $target->phone),
+                'updated_at' => now(),
+            ];
+
+            foreach ([
+                'full_name', 'email', 'notes', 'birthday', 'middle_name', 'last_name',
+                'second_last_name', 'document_id', 'medical_insurance', 'emergency_phone',
+            ] as $field) {
+                if (empty($target->{$field}) && !empty($data[$field])) {
+                    $updates[$field] = $data[$field];
+                } elseif (empty($target->{$field}) && !empty($source->{$field})) {
+                    $updates[$field] = $source->{$field};
+                }
+            }
+
+            if (empty($target->client_code) && !empty($data['client_code'])) {
+                $updates['client_code'] = $data['client_code'];
+            }
+
+            $source->delete();
+            $target->update($updates);
+
+            if (array_key_exists('pets', $data)) {
+                $this->syncPets($target, $data['pets'], $businessId);
+            }
+
+            return $target->fresh();
+        });
+    }
+
     private function normalizeCode(?string $code): ?string
     {
         $trimmed = trim((string) $code);
@@ -105,8 +251,9 @@ class ClientService
             return 'Ya existe un cliente con ese código de identificación. Prueba con otro.';
         }
         if ($businessId && $phone) {
+            $variants = PhoneNormalizer::equivalentVariants($phone);
             $existing = Client::where('business_id', $businessId)
-                ->where('phone', trim($phone))
+                ->whereIn('phone', $variants ?: [trim($phone)])
                 ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
                 ->first();
             if ($existing && $existing->full_name) {
@@ -234,9 +381,14 @@ class ClientService
 
     public function findOrCreateByPhone(string $businessId, string $phone, array $extra = []): Client
     {
-        $client = Client::where('business_id', $businessId)
-            ->where('phone', $phone)
-            ->first();
+        $branchId = $extra['branch_id'] ?? null;
+        $normalized = PhoneNormalizer::toStorage($phone);
+
+        // Buscar primero en la misma sucursal (y luego global) por cualquier variante equivalente (+58, 0412, 412...).
+        $client = $this->findByEquivalentPhone($businessId, $normalized, $branchId);
+        if (!$client && $branchId !== null) {
+            $client = $this->findByEquivalentPhone($businessId, $normalized, null);
+        }
 
         if ($client) {
             return $client;
@@ -245,9 +397,9 @@ class ClientService
         return Client::create([
             'id' => Str::uuid()->toString(),
             'business_id' => $businessId,
-            'branch_id' => $extra['branch_id'] ?? null,
+            'branch_id' => $branchId,
             'full_name' => $extra['full_name'] ?? 'Cliente sin nombre',
-            'phone' => $phone,
+            'phone' => $normalized,
             'email' => $extra['email'] ?? null,
             'notes' => $extra['notes'] ?? null,
             'metadata' => $extra['metadata'] ?? [],

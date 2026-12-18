@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Business;
 use App\Models\MessageTemplate;
 use App\Models\WhatsAppInstance;
+use App\Support\PhoneNormalizer;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -485,11 +486,10 @@ class WhatsAppService
     }
 
     /**
-     * Sanitize a phone number for WhatsApp (remove +, spaces, etc).
+     * Sanitize a phone number for WhatsApp (remove +, spaces, etc., and normalize VE local numbers to 58...).
      */
     private function sanitizePhone(string $phone): string
     {
-        $digits = preg_replace('/\D/', '', $phone);
-        return $digits;
+        return PhoneNormalizer::canonical($phone);
     }
 }
