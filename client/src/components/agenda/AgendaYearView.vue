@@ -1,19 +1,19 @@
 <template>
-  <div class="flex-1 overflow-hidden rounded-lg border border-border bg-surface sm:rounded-xl" data-testid="year-view">
-    <div class="h-full overflow-auto">
+  <div class="flex-1 overflow-hidden rounded-2xl border border-border/80 bg-surface/90 shadow-sm" data-testid="year-view">
+    <div class="scroll-thin h-full overflow-auto">
       <div class="grid grid-cols-2 gap-3 p-3 min-[500px]:grid-cols-3 lg:grid-cols-4 sm:gap-4 sm:p-4">
         <section v-for="m in months" :key="m.month" data-testid="year-month"
-          class="rounded-lg border bg-bg p-2.5 transition-colors sm:p-3" :class="m.isCurrent ? 'border-primary/60' : 'border-border'">
-          <button type="button" class="mb-2 flex w-full items-baseline justify-between gap-2 rounded text-left hover:text-primary" @click="emit('goToMonth', m.month, m.year)">
-            <span class="text-sm font-semibold capitalize text-text">{{ m.label }}</span>
-            <span class="text-[11px] tabular-nums text-text-muted">{{ m.count }} {{ m.count === 1 ? 'cita' : 'citas' }}</span>
+          class="rounded-xl border bg-bg/70 p-3 backdrop-blur-sm transition-all hover:border-primary/40 hover:shadow-sm" :class="m.isCurrent ? 'border-primary/60 ring-1 ring-primary/15' : 'border-border/70'">
+          <button type="button" class="mb-2 flex w-full items-baseline justify-between gap-2 rounded text-left transition-colors hover:text-primary" @click="emit('goToMonth', m.month, m.year)">
+            <span class="text-sm font-bold capitalize tracking-tight text-text">{{ m.label }}</span>
+            <span class="text-[11px] font-medium tabular-nums text-text-muted">{{ m.count }} {{ m.count === 1 ? 'cita' : 'citas' }}</span>
           </button>
           <div class="grid grid-cols-7 gap-0.5">
-            <span v-for="(dn, i) in miniDayNames" :key="i" class="pb-0.5 text-center text-[9px] font-medium uppercase text-text-muted">{{ dn }}</span>
+            <span v-for="(dn, i) in miniDayNames" :key="i" class="pb-1 text-center text-[9px] font-semibold uppercase text-text-muted/80">{{ dn }}</span>
             <template v-for="(day, di) in m.days" :key="di">
               <button v-if="day" type="button" data-testid="year-day"
-                class="flex aspect-square items-center justify-center rounded-sm text-[9px] tabular-nums text-text transition-colors hover:ring-1 hover:ring-primary sm:text-[10px]"
-                :class="[HEAT[day.level], day.isToday ? 'font-bold ring-2 ring-primary' : '']"
+                class="flex aspect-square items-center justify-center rounded-md text-[9px] font-medium tabular-nums text-text transition-all hover:ring-1 hover:ring-primary sm:text-[10px]"
+                :class="[HEAT[day.level], day.isToday ? 'font-bold ring-2 ring-primary shadow-sm' : '']"
                 :title="`${day.number} de ${m.label} · ${day.count} ${day.count === 1 ? 'cita' : 'citas'}`"
                 @click="emit('goToDate', day.iso)">{{ day.number }}</button>
               <span v-else />
@@ -22,9 +22,9 @@
         </section>
       </div>
 
-      <div class="flex items-center gap-2 px-4 pb-4 text-[11px] text-text-muted">
+      <div class="flex items-center gap-2 px-4 pb-4 text-[11px] font-medium text-text-muted">
         Menos
-        <span v-for="l in 5" :key="l" class="h-3 w-5 rounded-sm" :class="HEAT[l - 1]" />
+        <span v-for="l in 5" :key="l" class="h-3 w-5 rounded-md border border-border/40" :class="HEAT[l - 1]" />
         Más
       </div>
     </div>
