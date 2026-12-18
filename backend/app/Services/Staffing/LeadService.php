@@ -6,6 +6,7 @@ use App\Models\Lead;
 use App\Models\Profile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -68,12 +69,18 @@ class LeadService
      */
     public function vendedoraRoster(string $businessId): array
     {
+        $hasRecruiterFlag = Schema::hasColumn('profiles', 'is_recruiter');
+
         $vendedoras = Profile::query()
             ->where('business_id', $businessId)
             ->whereIn('role', ['empleado', 'encargado'])
-            ->where(function ($q) use ($businessId) {
-                $q->whereDoesntHave('staffingCompanyEmployees')
-                    ->orWhereIn('id', Lead::where('business_id', $businessId)->select('owner_id'));
+            ->where(function ($q) use ($businessId, $hasRecruiterFlag) {
+                $q->where(function ($inner) use ($hasRecruiterFlag) {
+                    $inner->whereDoesntHave('staffingCompanyEmployees');
+                    if ($hasRecruiterFlag) {
+                        $inner->where('is_recruiter', false);
+                    }
+                })->orWhereIn('id', Lead::where('business_id', $businessId)->select('owner_id'));
             })
             ->orderBy('full_name')
             ->get(['id', 'full_name', 'phone', 'email']);

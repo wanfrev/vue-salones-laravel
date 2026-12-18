@@ -14,6 +14,13 @@
       <StaffingHoursPanel :business-id="businessId" :initial-company-id="initialCompanyId" :initial-week-start="initialWeekStart" :initial-project-id="initialProjectId" />
     </section>
 
+    <RecruiterCommissionsPanel
+      class="mt-4"
+      :business-id="businessId"
+      :companies="companies ?? []"
+      :initial-week-start="initialWeekStart"
+    />
+
     <section v-if="businessStore.features.staffing_approval_stamp" class="mt-4 rounded-2xl border border-border bg-surface p-4 shadow-sm lg:p-6">
       <div class="mb-5">
         <h2 class="text-sm font-semibold text-text">{{ t('nomina.approvers.title') }}</h2>
@@ -111,6 +118,7 @@ import { FeatureGate } from '../components/common'
 import { useI18n } from '../i18n'
 import FilterSelect from '../components/common/FilterSelect.vue'
 import StaffingHoursPanel from '../components/staffing/StaffingHoursPanel.vue'
+import RecruiterCommissionsPanel from '../components/staffing/RecruiterCommissionsPanel.vue'
 import ApprovalCodeVerifier from '../components/staffing/ApprovalCodeVerifier.vue'
 import ApproversPanel from '../components/staffing/ApproversPanel.vue'
 import { getStaffingDepositList, listStaffingCompanies, staffingCompanyKeys } from '../services/staffing/staffingService'

@@ -74,10 +74,20 @@ export function useTimesheets(
     ) ?? null
 
   const invalidate = () =>
-    queryClient.invalidateQueries({
-      queryKey: ['staffing-timesheets', businessId.value, companyId.value],
-      exact: false,
-    })
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: ['staffing-timesheets', businessId.value, companyId.value],
+        exact: false,
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ['staffing-recruiter-commissions'],
+        exact: false,
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ['staffing-my-recruiter-commissions'],
+        exact: false,
+      }),
+    ])
 
   const saveMutation = useMutation({
     mutationFn: (input: { weekStart: string; weekEnd: string; entries: TimesheetEntryInput[] }) =>

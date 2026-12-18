@@ -70,6 +70,8 @@ use App\Http\Controllers\Api\Staffing\StaffingCompanyRateController;
 use App\Http\Controllers\Api\Staffing\StaffingInvoiceController;
 use App\Http\Controllers\Api\Staffing\StaffingManualIncomeController;
 use App\Http\Controllers\Api\Staffing\EmployeeAssetController;
+use App\Http\Controllers\Api\Staffing\StaffingRecruiterCommissionController;
+use App\Http\Controllers\Api\Staffing\StaffingRecruitmentController;
 use App\Http\Controllers\Api\Staffing\StaffingReportController;
 use App\Http\Controllers\Api\Staffing\StaffingIncidentController;
 use App\Http\Controllers\Api\Staffing\StaffingSpreadsheetController;
@@ -633,6 +635,24 @@ Route::middleware(['auth:sanctum', 'business-context'])->group(function () {
         Route::delete('/leads/{id}', [LeadController::class, 'destroy']);
         // Admin-only sidebar roster — checked inside the controller, same pattern as index().
         Route::get('/leads/vendedoras', [LeadController::class, 'vendedoras']);
+
+        // Staffing CRM — Recruiters & recruited employees. Same access pattern as /leads:
+        // logged-in recruiters see/register only their own recruits; admin sees/manages all.
+        Route::get('/staffing-recruitments', [StaffingRecruitmentController::class, 'index']);
+        Route::get('/staffing-recruitments/recruiters', [StaffingRecruitmentController::class, 'recruiters']);
+        Route::get('/staffing-recruitments/workers', [StaffingRecruitmentController::class, 'workers']);
+        Route::get('/staffing-recruitments/companies', [StaffingRecruitmentController::class, 'companies']);
+        Route::get('/staffing-recruitments/my-commissions', [StaffingRecruitmentController::class, 'myCommissions']);
+        Route::post('/staffing-recruitments', [StaffingRecruitmentController::class, 'store']);
+        Route::put('/staffing-recruitments/{id}', [StaffingRecruitmentController::class, 'update']);
+        Route::delete('/staffing-recruitments/{id}', [StaffingRecruitmentController::class, 'destroy']);
+    });
+
+    // Staffing Nómina — weekly recruiter commission calculations & payout tracking (admin-only).
+    Route::middleware(['capability:staffing.timesheets', 'admin-panel'])->group(function () {
+        Route::get('/staffing-recruiter-commissions', [StaffingRecruiterCommissionController::class, 'index']);
+        Route::post('/staffing-recruiter-commissions/mark-paid', [StaffingRecruiterCommissionController::class, 'markPaid']);
+        Route::delete('/staffing-recruiter-commissions/payouts/{id}', [StaffingRecruiterCommissionController::class, 'undoPayout']);
     });
 
     // Staffing Spreadsheet — a vendedora with can_access_spreadsheet generates a client-facing

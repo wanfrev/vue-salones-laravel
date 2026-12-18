@@ -116,6 +116,10 @@ class ProfileController
             'can_access_finanzas' => 'boolean',
             'can_access_requirements' => 'boolean',
             'can_access_spreadsheet' => 'boolean',
+            'is_recruiter' => 'boolean',
+            'recruiter_commission_type' => 'nullable|in:flat_per_hour,percentage',
+            'recruiter_commission_value' => 'nullable|numeric|min:0|max:10000',
+            'recruiter_commission_basis' => 'nullable|in:gross,invoice,margin,payout',
             'branch_id' => 'nullable|uuid',
             'schedules' => 'nullable|array',
             'schedules.*.branch_id' => 'nullable|uuid',
@@ -125,6 +129,12 @@ class ProfileController
             'schedules.*.break_start' => 'nullable|date_format:H:i',
             'schedules.*.break_end' => 'nullable|date_format:H:i',
         ], $this->staffingFieldRules()));
+
+        if (($data['recruiter_commission_type'] ?? null) === 'percentage'
+            && isset($data['recruiter_commission_value'])
+            && (float) $data['recruiter_commission_value'] > 100) {
+            return response()->json(['error' => ['message' => 'El porcentaje de comisión no puede superar 100%.']], 422);
+        }
 
         try {
             $profile = $this->profileService->store($data, $businessId);
@@ -170,6 +180,10 @@ class ProfileController
             'can_access_finanzas' => 'boolean',
             'can_access_requirements' => 'boolean',
             'can_access_spreadsheet' => 'boolean',
+            'is_recruiter' => 'boolean',
+            'recruiter_commission_type' => 'nullable|in:flat_per_hour,percentage',
+            'recruiter_commission_value' => 'nullable|numeric|min:0|max:10000',
+            'recruiter_commission_basis' => 'nullable|in:gross,invoice,margin,payout',
             'active' => 'boolean',
             'branch_id' => 'nullable|uuid',
             'schedules' => 'nullable|array',
@@ -180,6 +194,12 @@ class ProfileController
             'schedules.*.break_start' => 'nullable|date_format:H:i',
             'schedules.*.break_end' => 'nullable|date_format:H:i',
         ], $this->staffingFieldRules()));
+
+        if (($data['recruiter_commission_type'] ?? null) === 'percentage'
+            && isset($data['recruiter_commission_value'])
+            && (float) $data['recruiter_commission_value'] > 100) {
+            return response()->json(['error' => ['message' => 'El porcentaje de comisión no puede superar 100%.']], 422);
+        }
 
         try {
             $profile = $this->profileService->update($id, $data, $businessId);

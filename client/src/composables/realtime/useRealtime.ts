@@ -34,7 +34,10 @@ export function useRealtime() {
     if (!businessId || payload.businessId !== businessId) return
 
     const queryKeyMap: Record<string, string[]> = {
-      profile: ['equipo', 'profiles', 'appointments', 'employee-payments', 'employee-earnings', 'finanzas-transactions', 'staffing-company-employees', 'staffing-companies'],
+      profile: ['equipo', 'profiles', 'appointments', 'employee-payments', 'employee-earnings', 'finanzas-transactions', 'staffing-company-employees', 'staffing-companies', 'staffing-recruiters', 'staffing-recruitment-workers', 'staffing-recruiter-commissions'],
+      staffing_timesheet: ['staffing-timesheets', 'staffing-recruiter-commissions', 'staffing-my-recruiter-commissions'],
+      staffing_recruitment: ['staffing-recruitments', 'staffing-recruiters', 'staffing-recruitment-workers', 'staffing-recruiter-commissions', 'staffing-my-recruiter-commissions'],
+      staffing_recruiter_payout: ['staffing-recruiter-commissions', 'staffing-my-recruiter-commissions'],
       employee_payment: ['employee-payments', 'employee-earnings', 'finanzas-transactions', 'financial-summary', 'inventario-movements'],
       branch: ['branches'],
       business: ['businesses'],

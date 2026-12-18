@@ -28,6 +28,10 @@ export interface EmployeeInput {
   can_access_requirements?: boolean
   can_add_purchase_invoice?: boolean
   can_access_spreadsheet?: boolean
+  is_recruiter?: boolean
+  recruiter_commission_type?: 'flat_per_hour' | 'percentage' | null
+  recruiter_commission_value?: number | null
+  recruiter_commission_basis?: 'gross' | 'invoice' | 'margin' | 'payout' | null
   active?: boolean
   /** A staffing worker can be assigned to more than one client company at once, each with its own role. */
   staffing_assignments?: { company_id: string; role: string; shift?: string | null }[]
@@ -82,6 +86,10 @@ export const adminCreateEmployee = async (input: EmployeeInput): Promise<{ id: s
       can_access_finanzas: input.can_access_finanzas ?? false,
       can_access_requirements: input.can_access_requirements ?? false,
       can_add_purchase_invoice: input.can_add_purchase_invoice ?? false,
+      ...(input.is_recruiter !== undefined ? { is_recruiter: input.is_recruiter } : {}),
+      ...(input.recruiter_commission_type !== undefined ? { recruiter_commission_type: input.recruiter_commission_type } : {}),
+      ...(input.recruiter_commission_value !== undefined ? { recruiter_commission_value: input.recruiter_commission_value } : {}),
+      ...(input.recruiter_commission_basis !== undefined ? { recruiter_commission_basis: input.recruiter_commission_basis } : {}),
       staffing_assignments: input.staffing_assignments ?? [],
       staffing_tax_rate: input.staffing_tax_rate ?? null,
       address: input.address || null,
