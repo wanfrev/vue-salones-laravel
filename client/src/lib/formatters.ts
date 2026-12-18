@@ -165,7 +165,21 @@ export function toISODate(date: string | Date): string {
 }
 
 export function sanitizePhone(phone: string): string {
-  return phone.replace(/[^\d]/g, '')
+  const digits = phone.replace(/[^\d]/g, '')
+  if (!digits) return ''
+  // Normaliza números locales venezolanos sin +58 (0412..., 412..., 0212..., 580412...) para enlaces wa.me
+  if (digits.length === 11 && digits.startsWith('0')) {
+    const rest = digits.slice(1)
+    if (/^(412|414|416|422|424|426|2\d{2})\d{7}$/.test(rest)) return `58${rest}`
+  }
+  if (digits.length === 10 && /^(412|414|416|422|424|426)\d{7}$/.test(digits)) {
+    return `58${digits}`
+  }
+  if (digits.length === 13 && digits.startsWith('580')) {
+    const rest = digits.slice(3)
+    if (/^(412|414|416|422|424|426|2\d{2})\d{7}$/.test(rest)) return `58${rest}`
+  }
+  return digits
 }
 
 export function minutesToHHmm(minutes: number): string {

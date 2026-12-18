@@ -1,9 +1,9 @@
 <template>
-  <div class="flex-1 overflow-hidden rounded-2xl border border-border/80 bg-surface/90 shadow-sm" data-testid="year-view">
+  <div class="flex-1 overflow-hidden rounded-2xl border border-border bg-surface" data-testid="year-view">
     <div class="scroll-thin h-full overflow-auto">
       <div class="grid grid-cols-2 gap-3 p-3 min-[500px]:grid-cols-3 lg:grid-cols-4 sm:gap-4 sm:p-4">
         <section v-for="m in months" :key="m.month" data-testid="year-month"
-          class="rounded-xl border bg-bg/70 p-3 backdrop-blur-sm transition-all hover:border-primary/40 hover:shadow-sm" :class="m.isCurrent ? 'border-primary/60 ring-1 ring-primary/15' : 'border-border/70'">
+          class="rounded-xl border bg-bg p-3 transition-colors hover:border-primary/40" :class="m.isCurrent ? 'border-primary/60' : 'border-border'">
           <button type="button" class="mb-2 flex w-full items-baseline justify-between gap-2 rounded text-left transition-colors hover:text-primary" @click="emit('goToMonth', m.month, m.year)">
             <span class="text-sm font-bold capitalize tracking-tight text-text">{{ m.label }}</span>
             <span class="text-[11px] font-medium tabular-nums text-text-muted">{{ m.count }} {{ m.count === 1 ? 'cita' : 'citas' }}</span>

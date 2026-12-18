@@ -60,6 +60,12 @@ class FollowUpWhatsAppTest extends TestCase
             $t->text('reminders_sent')->nullable();
             $t->timestamps();
         });
+        Schema::create('message_templates', function ($t) {
+            $t->string('id')->primary();
+            $t->string('business_id');
+            $t->string('type');
+            $t->boolean('is_active')->default(true);
+        });
 
         DB::table('businesses')->insert(['id' => self::BIZ, 'active' => true]);
         DB::table('services')->insert(['id' => 's1', 'name' => 'Manicure']);
@@ -246,5 +252,31 @@ class FollowUpWhatsAppTest extends TestCase
         $this->run432();
 
         $this->assertSame([], $this->sentTo);
+    }
+
+    public function test_reminder_24h_catches_up_when_appointment_was_booked_less_than_24h_before(): void
+    {
+        // Caso reportado: agendada ayer 4:30 PM (20:30 UTC) para hoy 10:30 AM (14:30 UTC) — 18h antes.
+        // Sin rescate, la ventana de 24h (±2.4h) ya había cerrado y nunca recibía confirmación.
+        Carbon::setTestNow('2026-10-24 20:35:00'); // 4:35 PM Caracas (5 min después de agendar)
+        DB::table('appointments')->insert([
+            'id' => 'tarde-18h',
+            'business_id' => self::BIZ,
+            'client_id' => 'c-no-volvio',
+            'service_id' => 's1',
+            'start_time' => '2026-10-25 14:30:00', // 10:30 AM Caracas de mañana
+            'end_time' => '2026-10-25 15:30:00',
+            'status' => 'confirmed',
+            'created_at' => '2026-10-24 20:30:00',
+            'updated_at' => '2026-10-24 20:30:00',
+        ]);
+
+        $this->run432(24, 'appointment_reminder');
+        $this->assertSame(['tarde-18h'], $this->sentTo);
+
+        // Segunda corrida: ya se envió, no se repite.
+        Carbon::setTestNow('2026-10-24 20:40:00');
+        $this->run432(24, 'appointment_reminder');
+        $this->assertSame(['tarde-18h'], $this->sentTo);
     }
 }

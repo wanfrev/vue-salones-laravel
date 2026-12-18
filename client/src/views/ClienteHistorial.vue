@@ -194,14 +194,22 @@ const saveClientMutation = useMutation({
     if (!authStore.businessId) throw new Error('No hay negocio activo')
     return saveCliente(authStore.businessId, formData, businessStore.currentBranchId)
   },
-  onSuccess: async () => {
+  onSuccess: async (saved) => {
     clienteModalRef.value?.close()
-    success(`${businessStore.terminology.client || 'Cliente'} guardado correctamente`)
+    const merged = saved?.id && saved.id !== clienteId.value
+    success(
+      merged
+        ? `${businessStore.terminology.client || 'Cliente'} unificado y guardado correctamente`
+        : `${businessStore.terminology.client || 'Cliente'} guardado correctamente`
+    )
     await Promise.allSettled([
-      queryClient.invalidateQueries({ queryKey: ['cliente', clienteId.value], exact: false }),
+      queryClient.invalidateQueries({ queryKey: ['cliente'], exact: false }),
       queryClient.invalidateQueries({ queryKey: clientesKeys.all(authStore.businessId, businessStore.currentBranchId), exact: false }),
       queryClient.invalidateQueries({ queryKey: ['appointments'], exact: false }),
     ])
+    if (merged) {
+      router.replace(`/admin/clientes/${saved.id}`)
+    }
   },
   onError: (err) => {
     showError(translateError(err))
