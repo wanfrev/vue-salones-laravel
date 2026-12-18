@@ -48,7 +48,7 @@
         <span class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted">
           {{ t('recruiters.payroll.recruiter') }}
         </span>
-        <div class="w-48">
+        <div class="w-56">
           <FilterSelect v-model="recruiterId" :options="recruiterOptions" :aria-label="t('recruiters.payroll.recruiter')" default-value="" />
         </div>
       </div>

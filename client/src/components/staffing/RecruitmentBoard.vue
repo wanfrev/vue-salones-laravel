@@ -39,7 +39,7 @@
 
       <!-- Search + status filter -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-3 py-2.5 sm:px-4">
-        <div class="relative min-w-0 flex-1 sm:max-w-xs">
+        <div class="relative min-w-0 flex-1 sm:max-w-sm">
           <MagnifierIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <input v-model="search" type="text" :placeholder="t('recruiters.search')" :aria-label="t('recruiters.search')"
             class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />

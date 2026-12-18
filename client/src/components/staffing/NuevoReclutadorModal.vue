@@ -1,13 +1,13 @@
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6" @click.self="emit('close')">
-      <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl">
-        <div class="mb-5">
+      <form class="flex w-full max-w-md max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl" @submit.prevent="submit">
+        <div class="shrink-0 border-b border-border-subtle px-6 py-4">
           <h2 class="text-lg font-semibold text-text">{{ t('recruiters.modal.newTitle') }}</h2>
           <p class="text-sm text-text-muted">{{ t('recruiters.modal.newIntro') }}</p>
         </div>
 
-        <form class="space-y-3" @submit.prevent="submit">
+        <div class="scroll-thin flex-1 space-y-3 overflow-y-auto px-6 py-4">
           <div>
             <label class="mb-1 block text-sm font-medium text-text" for="rec-name">{{ t('crm.seller.name') }}</label>
             <input id="rec-name" v-model="form.name" type="text" required :class="inputClass" />
@@ -67,20 +67,20 @@
           </div>
 
           <p v-if="error" class="text-sm text-danger">{{ error }}</p>
+        </div>
 
-          <div class="flex items-center justify-end gap-3 pt-2">
-            <button type="button"
-              class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-              @click="emit('close')">
-              {{ t('common.cancel') }}
-            </button>
-            <button type="submit" :disabled="saving"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-              {{ saving ? t('common.saving') : t('common.save') }}
-            </button>
-          </div>
-        </form>
-      </div>
+        <div class="flex shrink-0 items-center justify-end gap-3 border-t border-border-subtle bg-surface px-6 py-4">
+          <button type="button"
+            class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
+            @click="emit('close')">
+            {{ t('common.cancel') }}
+          </button>
+          <button type="submit" :disabled="saving"
+            class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+            {{ saving ? t('common.saving') : t('common.save') }}
+          </button>
+        </div>
+      </form>
     </div>
   </Teleport>
 </template>
