@@ -1,14 +1,14 @@
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6" @click.self="emit('close')">
-      <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl">
-        <div class="mb-5">
+      <form class="flex w-full max-w-lg max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl" @submit.prevent="handleSubmit">
+        <div class="shrink-0 border-b border-border-subtle px-6 py-4">
           <h2 class="text-lg font-semibold text-text">
             {{ editing ? t('recruiters.form.editTitle') : t('recruiters.form.newTitle') }}
           </h2>
         </div>
 
-        <form class="space-y-4" @submit.prevent="handleSubmit">
+        <div class="scroll-thin flex-1 space-y-4 overflow-y-auto px-6 py-4">
           <!-- Admin-only recruiter selector -->
           <div v-if="isAdmin">
             <label class="mb-1 block text-sm font-medium text-text" for="rec-owner">{{ t('recruiters.form.recruiter') }}</label>
@@ -123,20 +123,20 @@
             <label class="mb-1 block text-sm font-medium text-text" for="rec-notes">{{ t('recruiters.form.notes') }}</label>
             <textarea id="rec-notes" v-model="form.notes" rows="2" :placeholder="t('recruiters.form.notesPlaceholder')" :class="inputClass" />
           </div>
+        </div>
 
-          <div class="flex items-center justify-end gap-3 pt-2">
-            <button type="button"
-              class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-              @click="emit('close')">
-              {{ t('common.cancel') }}
-            </button>
-            <button type="submit" :disabled="isSaving || !canSubmit"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-              {{ isSaving ? t('common.saving') : t('common.save') }}
-            </button>
-          </div>
-        </form>
-      </div>
+        <div class="flex shrink-0 items-center justify-end gap-3 border-t border-border-subtle bg-surface px-6 py-4">
+          <button type="button"
+            class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
+            @click="emit('close')">
+            {{ t('common.cancel') }}
+          </button>
+          <button type="submit" :disabled="isSaving || !canSubmit"
+            class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+            {{ isSaving ? t('common.saving') : t('common.save') }}
+          </button>
+        </div>
+      </form>
     </div>
   </Teleport>
 </template>
