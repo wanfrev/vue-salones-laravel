@@ -113,7 +113,7 @@ class ProfileService
                 'password' => $password,
             ]);
 
-            Profile::create([
+            $profilePayload = [
                 'id' => $user->id,
                 'business_id' => $businessId,
                 'branch_id' => $data['branch_id'] ?? null,
@@ -155,7 +155,13 @@ class ProfileService
                 'bank_account_number' => $data['bank_account_number'] ?? null,
                 'payroll_card_number' => $data['payroll_card_number'] ?? null,
                 'active' => true,
-            ]);
+            ];
+            foreach (['is_recruiter', 'recruiter_commission_type', 'recruiter_commission_value', 'recruiter_commission_basis'] as $recruiterField) {
+                if (array_key_exists($recruiterField, $data)) {
+                    $profilePayload[$recruiterField] = $data[$recruiterField];
+                }
+            }
+            Profile::create($profilePayload);
 
             $this->syncSchedules($user->id, $data['schedules'] ?? []);
 
@@ -255,6 +261,11 @@ class ProfileService
             }
             if (array_key_exists('can_access_spreadsheet', $data)) {
                 $profileFields['can_access_spreadsheet'] = $data['can_access_spreadsheet'];
+            }
+            foreach (['is_recruiter', 'recruiter_commission_type', 'recruiter_commission_value', 'recruiter_commission_basis'] as $recruiterField) {
+                if (array_key_exists($recruiterField, $data)) {
+                    $profileFields[$recruiterField] = $data[$recruiterField];
+                }
             }
             foreach ([
                 'staffing_tax_rate', 'ssn', 'address',

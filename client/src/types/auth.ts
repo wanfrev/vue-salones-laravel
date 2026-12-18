@@ -28,6 +28,10 @@ export interface AuthProfile {
   can_access_requirements?: boolean
   can_add_purchase_invoice?: boolean
   can_access_spreadsheet?: boolean
+  is_recruiter?: boolean
+  recruiter_commission_type?: 'flat_per_hour' | 'percentage' | null
+  recruiter_commission_value?: number | null
+  recruiter_commission_basis?: 'gross' | 'invoice' | 'margin' | 'payout' | null
   /** Solo presentes en /admin/businesses/{id}/admins (panel de superadmin) — ver BusinessSwitcher. */
   owner_group_id?: string | null
   linked_businesses?: { user_id: string; business_name: string }[]

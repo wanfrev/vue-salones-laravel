@@ -74,7 +74,7 @@ export const useAuthStore = defineStore('auth', () => {
   const loadProfile = async (userId: string, userRole?: string | null) => {
     const { data, error } = await db
       .from('profiles')
-      .select('id, business_id, branch_id, full_name, role, phone, avatar_url, active, pay_type, pay_percentage, base_salary, salary_frequency, disable_agenda, disable_inventory_edit, employee_ves_rate, can_create_appointments, can_create_clients, can_access_consultorio, can_access_dental_clinical, gabinete_mode, can_access_inventory, can_access_pos, can_access_suppliers, can_access_finanzas, can_access_requirements, can_add_purchase_invoice, can_access_spreadsheet')
+      .select('id, business_id, branch_id, full_name, role, phone, avatar_url, active, pay_type, pay_percentage, base_salary, salary_frequency, disable_agenda, disable_inventory_edit, employee_ves_rate, can_create_appointments, can_create_clients, can_access_consultorio, can_access_dental_clinical, gabinete_mode, can_access_inventory, can_access_pos, can_access_suppliers, can_access_finanzas, can_access_requirements, can_add_purchase_invoice, can_access_spreadsheet, is_recruiter, recruiter_commission_type, recruiter_commission_value, recruiter_commission_basis')
       .eq('id', userId)
       .maybeSingle()
 
@@ -142,6 +142,10 @@ export const useAuthStore = defineStore('auth', () => {
       can_access_requirements: (authProfile as any).can_access_requirements ?? false,
       can_add_purchase_invoice: (authProfile as any).can_add_purchase_invoice ?? false,
       can_access_spreadsheet: (authProfile as any).can_access_spreadsheet ?? false,
+      is_recruiter: (authProfile as any).is_recruiter ?? false,
+      recruiter_commission_type: (authProfile as any).recruiter_commission_type ?? null,
+      recruiter_commission_value: (authProfile as any).recruiter_commission_value ?? null,
+      recruiter_commission_basis: (authProfile as any).recruiter_commission_basis ?? null,
     }
   }
 

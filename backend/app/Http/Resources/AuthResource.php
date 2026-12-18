@@ -28,6 +28,10 @@ class AuthResource extends JsonResource
                 'pay_percentage' => $profile->pay_percentage,
                 'base_salary' => $profile->base_salary,
                 'disable_agenda' => $profile->disable_agenda,
+                'is_recruiter' => (bool) ($profile->is_recruiter ?? false),
+                'recruiter_commission_type' => $profile->recruiter_commission_type ?? null,
+                'recruiter_commission_value' => $profile->recruiter_commission_value !== null ? (float) $profile->recruiter_commission_value : null,
+                'recruiter_commission_basis' => $profile->recruiter_commission_basis ?? null,
             ] : null,
         ];
     }

@@ -16,6 +16,7 @@ import { taxes } from './messages/taxes'
 import { incidents } from './messages/incidents'
 import { spreadsheet } from './messages/spreadsheet'
 import { crm } from './messages/crm'
+import { recruiters } from './messages/recruiters'
 import { equipo } from './messages/equipo'
 import { staffForm } from './messages/staffForm'
 import { finance } from './messages/finance'
@@ -27,7 +28,7 @@ import { recibo } from './messages/recibo'
  * guarantees (at compile time) that Spanish and English have the same keys, and MessageKey is built
  * from this list, so a mistyped key in a component fails the type check.
  */
-const AREAS = [nav, settings, nomina, approvals, common, empresas, companyDetail, hours, reports, taxes, incidents, spreadsheet, crm, equipo, staffForm, finance, errorMessages, validation, recibo] as const
+const AREAS = [nav, settings, nomina, approvals, common, empresas, companyDetail, hours, reports, taxes, incidents, spreadsheet, crm, recruiters, equipo, staffForm, finance, errorMessages, validation, recibo] as const
 
 type KeysOf<A> = A extends { es: infer E } ? keyof E : never
 export type MessageKey = KeysOf<(typeof AREAS)[number]>
