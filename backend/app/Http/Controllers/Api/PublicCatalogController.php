@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\Business;
 use App\Models\Product;
 use App\Services\CatalogOrderService;
 use Illuminate\Http\JsonResponse;
@@ -71,6 +72,31 @@ class PublicCatalogController
         $mime = Storage::disk('local')->mimeType($product->image_path) ?: 'image/jpeg';
 
         return Storage::disk('local')->response($product->image_path, null, [
+            'Content-Type' => $mime,
+            'Cache-Control' => 'public, max-age=604800',
+        ]);
+    }
+
+    /**
+     * Sirve el logo o portada (banner) público de una tienda desde disco local.
+     */
+    public function catalogMedia(string $slug, string $type): StreamedResponse|JsonResponse
+    {
+        if (!in_array($type, ['logo', 'banner'], true)) {
+            return response()->json(['message' => 'Recurso no encontrado.'], 404);
+        }
+
+        $business = Business::where('slug', $slug)->where('active', true)->first();
+        $cfg = is_array($business?->catalog_config) ? $business->catalog_config : [];
+        $path = $cfg["{$type}_path"] ?? null;
+
+        if (!$business || empty($path) || !Storage::disk('local')->exists($path)) {
+            return response()->json(['message' => 'Imagen no encontrada.'], 404);
+        }
+
+        $mime = Storage::disk('local')->mimeType($path) ?: 'image/jpeg';
+
+        return Storage::disk('local')->response($path, null, [
             'Content-Type' => $mime,
             'Cache-Control' => 'public, max-age=604800',
         ]);

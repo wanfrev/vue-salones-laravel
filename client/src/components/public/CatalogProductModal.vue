@@ -3,11 +3,12 @@
     <div
       v-if="product"
       class="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      :style="themeStyle"
       @click.self="$emit('close')"
     >
-      <div class="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-border bg-surface shadow-2xl sm:rounded-2xl">
+      <div class="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-[var(--sf-border)] bg-[var(--sf-surface)] text-[var(--sf-text)] shadow-2xl sm:rounded-2xl">
         <!-- Imagen -->
-        <div class="relative aspect-[16/10] w-full shrink-0 bg-bg-secondary/60">
+        <div class="relative aspect-[16/10] w-full shrink-0 bg-[var(--sf-surface-muted)]">
           <img
             v-if="resolvedImage"
             :src="resolvedImage"
@@ -21,7 +22,7 @@
           </div>
           <button
             type="button"
-            class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-text shadow-sm backdrop-blur-xs hover:bg-surface"
+            class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--sf-surface)]/90 text-[var(--sf-text)] shadow-sm backdrop-blur-xs"
             aria-label="Cerrar"
             @click="$emit('close')"
           >
@@ -34,25 +35,25 @@
         <!-- Contenido -->
         <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           <div>
-            <h2 class="text-lg font-bold text-text">{{ product.name }}</h2>
-            <p v-if="product.description" class="mt-1.5 text-sm leading-relaxed text-text-secondary">
+            <h2 class="text-lg font-bold text-[var(--sf-text)]">{{ product.name }}</h2>
+            <p v-if="product.description" class="mt-1.5 text-sm leading-relaxed text-[var(--sf-text-secondary)]">
               {{ product.description }}
             </p>
           </div>
 
           <div class="flex items-baseline gap-2.5">
-            <span class="text-2xl font-bold tabular-nums text-text">${{ activePrice.toFixed(2) }}</span>
-            <span v-if="showVes && vesRate > 0" class="text-sm tabular-nums text-text-muted">
+            <span class="text-2xl font-bold tabular-nums text-[var(--sf-text)]">${{ activePrice.toFixed(2) }}</span>
+            <span v-if="showVes && vesRate > 0" class="text-sm tabular-nums text-[var(--sf-text-muted)]">
               {{ formatVes(activePrice * vesRate) }} Bs
             </span>
-            <span v-if="product.tax_exempt" class="rounded-full bg-bg-secondary px-2 py-0.5 text-[11px] font-medium text-text-muted">
+            <span v-if="product.tax_exempt" class="rounded-full bg-[var(--sf-surface-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--sf-text-muted)]">
               Exento
             </span>
           </div>
 
           <!-- Variantes -->
           <div v-if="hasVariants" class="space-y-2">
-            <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Elige una opción</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--sf-text-muted)]">Elige una opción</p>
             <div class="flex flex-wrap gap-2">
               <button
                 v-for="v in product.variants"
@@ -62,12 +63,12 @@
                 class="rounded-xl border px-3 py-2 text-xs font-medium transition-all"
                 :class="[
                   selectedVariantId === v.id
-                    ? 'border-transparent text-white shadow-xs'
+                    ? 'border-transparent shadow-xs'
                     : v.in_stock
-                      ? 'border-border bg-bg-secondary/40 text-text hover:border-border-strong'
-                      : 'border-border/50 bg-bg-secondary/20 text-text-muted line-through opacity-50 cursor-not-allowed',
+                      ? 'border-[var(--sf-border)] bg-[var(--sf-surface-muted)] text-[var(--sf-text)]'
+                      : 'border-[var(--sf-border)] bg-[var(--sf-surface-muted)] text-[var(--sf-text-muted)] line-through opacity-50 cursor-not-allowed',
                 ]"
-                :style="selectedVariantId === v.id ? { backgroundColor: primaryColor } : {}"
+                :style="selectedVariantId === v.id ? { backgroundColor: brandColor, color: brandContrast } : {}"
                 @click="selectVariant(v)"
               >
                 {{ v.name }} · ${{ v.unit_price.toFixed(2) }}
@@ -76,26 +77,26 @@
             </div>
           </div>
 
-          <p v-if="activeAvailableLabel" class="text-xs text-text-muted">
+          <p v-if="activeAvailableLabel" class="text-xs text-[var(--sf-text-muted)]">
             {{ activeAvailableLabel }}
           </p>
         </div>
 
         <!-- Footer agregar -->
-        <div class="flex items-center gap-3 border-t border-border bg-bg-secondary/30 p-4">
-          <div class="flex items-center rounded-xl border border-border bg-surface">
+        <div class="flex items-center gap-3 border-t border-[var(--sf-border)] bg-[var(--sf-surface-muted)] p-4">
+          <div class="flex items-center rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface)]">
             <button
               type="button"
-              class="px-3 py-2 text-base font-bold text-text-secondary hover:text-text disabled:opacity-40"
+              class="px-3 py-2 text-base font-bold text-[var(--sf-text-secondary)] disabled:opacity-40"
               :disabled="quantity <= 1"
               @click="quantity = Math.max(1, quantity - 1)"
             >
               −
             </button>
-            <span class="w-8 text-center text-sm font-semibold tabular-nums text-text">{{ quantity }}</span>
+            <span class="w-8 text-center text-sm font-semibold tabular-nums text-[var(--sf-text)]">{{ quantity }}</span>
             <button
               type="button"
-              class="px-3 py-2 text-base font-bold text-text-secondary hover:text-text disabled:opacity-40"
+              class="px-3 py-2 text-base font-bold text-[var(--sf-text-secondary)] disabled:opacity-40"
               :disabled="quantity >= activeMaxQty"
               @click="quantity = Math.min(activeMaxQty, quantity + 1)"
             >
@@ -106,8 +107,8 @@
           <button
             type="button"
             :disabled="!canAdd"
-            class="flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
-            :style="{ backgroundColor: primaryColor }"
+            class="flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+            :style="{ backgroundColor: brandColor, color: brandContrast }"
             @click="handleAdd"
           >
             {{ canAdd ? `Agregar · $${(activePrice * quantity).toFixed(2)}` : 'Agotado' }}
@@ -127,7 +128,9 @@ const props = defineProps<{
   product: PublicCatalogProduct | null
   vesRate: number
   showVes: boolean
-  primaryColor: string
+  brandColor: string
+  brandContrast: string
+  themeStyle: Record<string, string>
 }>()
 
 const emit = defineEmits<{

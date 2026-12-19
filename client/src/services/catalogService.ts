@@ -1,5 +1,5 @@
-import { apiRequest } from '../lib/api'
-import type { CatalogConfig } from '../types/database'
+import { apiRequest, apiUpload } from '../lib/api'
+import type { Business, CatalogConfig } from '../types/database'
 
 export interface PublicCatalogVariant {
   id: string
@@ -48,7 +48,9 @@ export interface PublicCatalogResponse {
     ves_exchange_rate: number
     tax_enabled: boolean
     tax_rate: number
-    theme_config: { primaryColor?: string; logoUrl?: string | null } | null
+    logo_url: string | null
+    banner_url: string | null
+    theme_config: { primaryColor?: string; primary_color?: string; logoUrl?: string | null } | null
     multi_branch_enabled: boolean
     catalog_config: CatalogConfig
   }
@@ -167,4 +169,21 @@ export const cancelCatalogOrder = async (id: string, reason?: string | null): Pr
   return apiRequest<CatalogOrderRecord>('POST', `/catalog-orders/${id}/cancel`, {
     reason: reason || null,
   })
+}
+
+export const uploadBusinessCatalogMedia = async (
+  businessId: string,
+  type: 'logo' | 'banner',
+  file: File,
+): Promise<Business> => {
+  const fd = new FormData()
+  fd.append('image', file)
+  return apiUpload<Business>('POST', `/businesses/${businessId}/catalog-media/${type}`, fd)
+}
+
+export const deleteBusinessCatalogMedia = async (
+  businessId: string,
+  type: 'logo' | 'banner',
+): Promise<Business> => {
+  return apiRequest<Business>('DELETE', `/businesses/${businessId}/catalog-media/${type}`)
 }

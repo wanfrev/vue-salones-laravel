@@ -26,6 +26,8 @@ class BusinessResource extends JsonResource
             'tax_rate' => (float) ($this->tax_rate ?? 0),
             'catalog_enabled' => (bool) ($this->catalog_enabled ?? false),
             'catalog_config' => $this->catalog_config ?? null,
+            'catalog_logo_url' => $this->catalogMediaUrl('logo'),
+            'catalog_banner_url' => $this->catalogMediaUrl('banner'),
             'niche_type' => $this->niche_type,
             'theme_config' => $this->theme_config,
             'terminology' => $this->terminology,

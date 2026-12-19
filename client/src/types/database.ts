@@ -29,6 +29,11 @@ export type Terminology = Record<string, string>
 export interface CatalogConfig {
   welcome_message?: string | null
   whatsapp_phone?: string | null
+  instagram_handle?: string | null
+  business_hours?: string | null
+  brand_color?: string | null
+  theme_mode?: 'light' | 'dark' | 'auto'
+  layout_mode?: 'grid' | 'list'
   allow_pickup?: boolean
   allow_delivery?: boolean
   show_ves_prices?: boolean
@@ -51,6 +56,8 @@ export interface Business {
   tax_rate?: number
   catalog_enabled?: boolean
   catalog_config?: CatalogConfig | null
+  catalog_logo_url?: string | null
+  catalog_banner_url?: string | null
   niche_type: string
   theme_config: ThemeConfig
   terminology: Terminology

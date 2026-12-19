@@ -32,6 +32,11 @@ class CatalogOrderService
         return [
             'welcome_message' => null,
             'whatsapp_phone' => null,
+            'instagram_handle' => null,
+            'business_hours' => null,
+            'brand_color' => '#18181b',
+            'theme_mode' => 'light',
+            'layout_mode' => 'grid',
             'allow_pickup' => true,
             'allow_delivery' => true,
             'show_ves_prices' => true,
@@ -42,7 +47,10 @@ class CatalogOrderService
     public function resolvedCatalogConfig(Business $business): array
     {
         $stored = is_array($business->catalog_config) ? $business->catalog_config : [];
-        return array_merge($this->defaultCatalogConfig(), $stored);
+        $merged = array_merge($this->defaultCatalogConfig(), $stored);
+        // No exponer rutas internas del servidor en respuestas públicas.
+        unset($merged['logo_path'], $merged['logo_updated_at'], $merged['banner_path'], $merged['banner_updated_at']);
+        return $merged;
     }
 
     public function findEnabledBusinessBySlug(string $slug): Business
@@ -211,6 +219,8 @@ class CatalogOrderService
                 'ves_exchange_rate' => $effectiveRate,
                 'tax_enabled' => $taxActive,
                 'tax_rate' => $taxActive ? (float) $business->tax_rate : 0.0,
+                'logo_url' => $business->catalogMediaUrl('logo'),
+                'banner_url' => $business->catalogMediaUrl('banner'),
                 'theme_config' => $business->theme_config,
                 'multi_branch_enabled' => (bool) $business->multi_branch_enabled,
                 'catalog_config' => $config,
