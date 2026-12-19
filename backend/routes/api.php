@@ -118,6 +118,8 @@ Route::prefix('public')->group(function () {
     // Public Retail Catalog (tienda)
     Route::get('/catalog/{slug}', [PublicCatalogController::class, 'show']);
     Route::post('/catalog/{slug}/orders', [PublicCatalogController::class, 'storeOrder'])->middleware('throttle:30,1');
+    Route::get('/catalog/{slug}/media/{type}', [PublicCatalogController::class, 'catalogMedia'])
+        ->where('type', 'logo|banner');
     Route::get('/products/{id}/image', [PublicCatalogController::class, 'productImage']);
 });
 
@@ -140,6 +142,10 @@ Route::middleware(['auth:sanctum', 'business-context'])->group(function () {
     // Businesses
     Route::get('/businesses/{id}', [BusinessController::class, 'show']);
     Route::put('/businesses/{id}', [BusinessController::class, 'update']);
+    Route::post('/businesses/{id}/catalog-media/{type}', [BusinessController::class, 'uploadCatalogMedia'])
+        ->where('type', 'logo|banner');
+    Route::delete('/businesses/{id}/catalog-media/{type}', [BusinessController::class, 'deleteCatalogMedia'])
+        ->where('type', 'logo|banner');
 
     // Branches
     Route::get('/branches', [BranchController::class, 'index']);

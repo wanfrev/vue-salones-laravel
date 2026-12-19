@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Events\EntityChanged;
 use App\Http\Resources\BusinessResource;
+use App\Models\Business;
 use App\Services\BusinessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class BusinessController
 {
@@ -56,6 +59,11 @@ class BusinessController
             'catalog_config' => ['nullable', 'array'],
             'catalog_config.welcome_message' => ['nullable', 'string', 'max:300'],
             'catalog_config.whatsapp_phone' => ['nullable', 'string', 'max:40'],
+            'catalog_config.instagram_handle' => ['nullable', 'string', 'max:120'],
+            'catalog_config.business_hours' => ['nullable', 'string', 'max:160'],
+            'catalog_config.brand_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'catalog_config.theme_mode' => ['nullable', 'in:light,dark,auto'],
+            'catalog_config.layout_mode' => ['nullable', 'in:grid,list'],
             'catalog_config.allow_pickup' => ['sometimes', 'boolean'],
             'catalog_config.allow_delivery' => ['sometimes', 'boolean'],
             'catalog_config.show_ves_prices' => ['sometimes', 'boolean'],
@@ -85,10 +93,90 @@ class BusinessController
         }
         if (!Schema::hasColumn('businesses', 'catalog_config')) {
             unset($data['catalog_config']);
+        } elseif (isset($data['catalog_config']) && is_array($data['catalog_config'])) {
+            // Preservar rutas internas de logo/banner subidos desde el endpoint dedicado.
+            $existing = Business::find($id);
+            $prevCfg = is_array($existing?->catalog_config) ? $existing->catalog_config : [];
+            $preserved = array_intersect_key($prevCfg, array_flip([
+                'logo_path', 'logo_updated_at', 'banner_path', 'banner_updated_at',
+            ]));
+            $data['catalog_config'] = array_merge($preserved, $data['catalog_config']);
         }
 
         $business = $this->businessService->update($id, $data, $profileBusinessId);
         $this->dispatchChange($profileBusinessId, 'business', 'updated', $id);
         return response()->json(new BusinessResource($business));
+    }
+
+    public function uploadCatalogMedia(Request $request, string $id, string $type): JsonResponse
+    {
+        if (!in_array($type, ['logo', 'banner'], true)) {
+            abort(404);
+        }
+
+        $profile = $request->user()?->load('profile')?->profile;
+        if (!in_array($profile?->role, ['admin', 'superadmin', 'encargado'], true)) {
+            abort(403, 'No tienes permiso para modificar este negocio.');
+        }
+
+        $business = $this->businessService->show($id, $profile?->business_id);
+        if (!Schema::hasColumn('businesses', 'catalog_config')) {
+            return response()->json(['message' => 'Actualización de base de datos pendiente para catálogo.'], 422);
+        }
+
+        $request->validate([
+            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,heic,heif', 'max:5120'],
+        ]);
+
+        $file = $request->file('image');
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
+        $path = $file->storeAs("business-catalog/{$business->id}", "{$type}-" . Str::random(8) . ".{$ext}", 'local');
+
+        $cfg = is_array($business->catalog_config) ? $business->catalog_config : [];
+        $pathKey = "{$type}_path";
+        $verKey = "{$type}_updated_at";
+        $oldPath = $cfg[$pathKey] ?? null;
+
+        $cfg[$pathKey] = $path;
+        $cfg[$verKey] = time();
+
+        $business->update(['catalog_config' => $cfg]);
+
+        if ($oldPath && $oldPath !== $path) {
+            Storage::disk('local')->delete($oldPath);
+        }
+
+        $this->dispatchChange($profile?->business_id, 'business', 'updated', $id);
+        return response()->json(new BusinessResource($business->fresh()));
+    }
+
+    public function deleteCatalogMedia(Request $request, string $id, string $type): JsonResponse
+    {
+        if (!in_array($type, ['logo', 'banner'], true)) {
+            abort(404);
+        }
+
+        $profile = $request->user()?->load('profile')?->profile;
+        if (!in_array($profile?->role, ['admin', 'superadmin', 'encargado'], true)) {
+            abort(403, 'No tienes permiso para modificar este negocio.');
+        }
+
+        $business = $this->businessService->show($id, $profile?->business_id);
+        if (!Schema::hasColumn('businesses', 'catalog_config')) {
+            return response()->json(new BusinessResource($business));
+        }
+
+        $cfg = is_array($business->catalog_config) ? $business->catalog_config : [];
+        $pathKey = "{$type}_path";
+        $verKey = "{$type}_updated_at";
+
+        if (!empty($cfg[$pathKey])) {
+            Storage::disk('local')->delete($cfg[$pathKey]);
+        }
+        unset($cfg[$pathKey], $cfg[$verKey]);
+
+        $business->update(['catalog_config' => $cfg]);
+        $this->dispatchChange($profile?->business_id, 'business', 'updated', $id);
+        return response()->json(new BusinessResource($business->fresh()));
     }
 }

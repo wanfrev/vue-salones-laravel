@@ -341,6 +341,33 @@ class PublicCatalogAndOrdersTest extends TestCase
         $this->assertTrue($catalog['products'][0]['in_stock']);
     }
 
+    public function test_public_catalog_exposes_brand_urls_without_internal_paths(): void
+    {
+        $biz = Business::findOrFail(self::BIZ_TIENDA);
+        $biz->update([
+            'catalog_config' => [
+                'brand_color' => '#9a4d34',
+                'theme_mode' => 'dark',
+                'layout_mode' => 'list',
+                'instagram_handle' => '@mi_tienda',
+                'business_hours' => 'Lun-Sáb 9am-7pm',
+                'logo_path' => 'business-catalog/test/logo.png',
+                'logo_updated_at' => 1700000001,
+                'banner_path' => 'business-catalog/test/banner.jpg',
+                'banner_updated_at' => 1700000002,
+            ],
+        ]);
+
+        $catalog = app(CatalogOrderService::class)->getPublicCatalog('mi-tienda');
+
+        $this->assertSame('/public/catalog/mi-tienda/media/logo?v=1700000001', $catalog['business']['logo_url']);
+        $this->assertSame('/public/catalog/mi-tienda/media/banner?v=1700000002', $catalog['business']['banner_url']);
+        $this->assertSame('#9a4d34', $catalog['business']['catalog_config']['brand_color']);
+        $this->assertSame('list', $catalog['business']['catalog_config']['layout_mode']);
+        $this->assertArrayNotHasKey('logo_path', $catalog['business']['catalog_config']);
+        $this->assertArrayNotHasKey('banner_path', $catalog['business']['catalog_config']);
+    }
+
     public function test_order_lifecycle_reserves_on_confirm_releases_on_cancel_and_completes_on_pos(): void
     {
         $orders = app(CatalogOrderService::class);

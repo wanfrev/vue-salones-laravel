@@ -62,4 +62,16 @@ class Business extends Model
     {
         return $this->hasMany(WhatsAppInstance::class);
     }
+
+    public function catalogMediaUrl(string $type): ?string
+    {
+        $cfg = is_array($this->catalog_config) ? $this->catalog_config : [];
+        $pathKey = $type === 'banner' ? 'banner_path' : 'logo_path';
+        $verKey = $type === 'banner' ? 'banner_updated_at' : 'logo_updated_at';
+        if (empty($cfg[$pathKey]) || empty($this->slug)) {
+            return null;
+        }
+        $v = $cfg[$verKey] ?? ($this->updated_at ? $this->updated_at->timestamp : 1);
+        return "/public/catalog/{$this->slug}/media/{$type}?v={$v}";
+    }
 }
