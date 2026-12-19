@@ -31,6 +31,8 @@ export type Capability =
   | 'catalog.requirements'
   | 'scheduling.appointments'
   | 'commerce.pos'
+  | 'commerce.tax'
+  | 'commerce.catalog'
   | 'pos.standalone_tips'
   | 'staffing.timesheets'
   | 'staffing.billing'

@@ -51,6 +51,7 @@ export function useRealtime() {
       supplier: ['suppliers', 'proveedores'],
       supplier_payment: ['supplier-payments', 'suppliers', 'financial-summary'],
       credit: ['credits', 'finanzas-transactions', 'financial-summary', 'pos-pending'],
+      catalog_order: ['catalog-orders', 'catalog-orders-pending-count', 'inventario', 'pos-products'],
       inventory: ['inventario', 'productos', 'products', 'pos-products', 'inventario-movements'],
       inventory_stock: ['inventario', 'productos', 'products', 'pos-products', 'inventario-movements'],
       inventory_movement: ['inventario', 'finanzas-product-sales', 'productos', 'products', 'pos-products', 'client-visits', 'product-sales-history', 'client-item-matches', 'inventario-movements'],

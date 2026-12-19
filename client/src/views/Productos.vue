@@ -7,6 +7,17 @@
     </div>
     <div class="flex flex-wrap gap-2">
       <button
+        v-if="!disableInventoryEdit && hasCatalog"
+        @click="catalogSettingsModalRef?.open()"
+        class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text shadow-sm transition-theme hover:bg-bg-secondary sm:flex-none sm:px-4"
+        title="Configurar catálogo público y copiar link"
+      >
+        <svg class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <span>Catálogo online</span>
+      </button>
+      <button
         v-if="!disableInventoryEdit && isTienda"
         @click="safeOpenSettingsModal()"
         class="flex items-center justify-center rounded-xl border border-border bg-surface p-2.5 text-text transition-theme hover:bg-bg-secondary"
@@ -66,12 +77,15 @@
       :products="filteredProductos"
       :readonly="disableInventoryEdit"
       :show-transfer="canTransferStock"
+      :show-catalog-controls="hasCatalog"
+      :toggling-catalog-ids="togglingCatalogIds"
       @edit="safeOpenProductModal"
       @adjust="safeOpenAdjustModal"
       @deactivate="safeOpenDeleteModal"
       @delete="safeOpenPermanentDeleteModal"
       @variants="safeOpenVariantsModal"
       @transfer="safeOpenTransferModal"
+      @toggle-catalog="toggleCatalogVisibility"
     />
   </section>
 
@@ -138,6 +152,7 @@
   </ModalBase>
 
   <InventorySettingsModal ref="settingsModalRef" />
+  <CatalogSettingsModal v-if="hasCatalog" ref="catalogSettingsModalRef" />
   <PurchaseInvoiceModal ref="purchaseInvoiceModalRef" />
   <PurchaseInvoiceHistoryModal ref="historyModalRef" />
   <VariantesManagerModal ref="variantsModalRef" />
@@ -172,6 +187,7 @@ import InventoryMovements from '../components/productos/InventoryMovements.vue'
 import ProductSalesHistory from '../components/productos/ProductSalesHistory.vue'
 import InventoryToolbar from '../components/productos/InventoryToolbar.vue'
 import InventorySettingsModal from '../components/productos/InventorySettingsModal.vue'
+import CatalogSettingsModal from '../components/catalog/CatalogSettingsModal.vue'
 import PurchaseInvoiceModal from '../components/productos/PurchaseInvoiceModal.vue'
 import PurchaseInvoiceHistoryModal from '../components/productos/PurchaseInvoiceHistoryModal.vue'
 import VariantesManagerModal from '../components/modals/VariantesManagerModal.vue'
@@ -185,9 +201,11 @@ const businessStore = useBusinessStore()
 const disableInventoryEdit = computed(() => authStore.disableInventoryEdit)
 const canAddPurchaseInvoice = computed(() => authStore.canAddPurchaseInvoice)
 const isTienda = computed(() => hasRetailModule(businessStore.business?.niche_type || '', businessStore.features))
+const hasCatalog = computed(() => businessStore.hasCapability('commerce.catalog'))
 const canTransferStock = computed(() => businessStore.isMultiBranch && businessStore.branches.length > 1)
 
 const settingsModalRef = ref<InstanceType<typeof InventorySettingsModal> | null>(null)
+const catalogSettingsModalRef = ref<InstanceType<typeof CatalogSettingsModal> | null>(null)
 const purchaseInvoiceModalRef = ref<InstanceType<typeof PurchaseInvoiceModal> | null>(null)
 const historyModalRef = ref<InstanceType<typeof PurchaseInvoiceHistoryModal> | null>(null)
 const variantsModalRef = ref<InstanceType<typeof VariantesManagerModal> | null>(null)
@@ -251,6 +269,8 @@ const {
   openPermanentDeleteModal,
   closePermanentDeleteModal,
   confirmPermanentDelete,
+  toggleCatalogVisibility,
+  togglingCatalogIds,
 } = useProductCRUD()
 
 const {
@@ -296,11 +316,12 @@ const searchPlaceholder = computed(() =>
     : activeTab.value === 'movimientos' ? 'Buscar producto, nota, persona o quien lo registró...'
       : 'Buscar producto por nombre o SKU...')
 
-const tabs = [
+const tabs = computed(() => [
   { label: 'Todos', value: 'todos' },
   { label: 'Activos', value: 'activos' },
+  ...(hasCatalog.value ? [{ label: 'En catálogo', value: 'catalogo' }] : []),
   { label: 'Inactivos', value: 'inactivos' },
   { label: 'Movimientos', value: 'movimientos' },
   { label: 'Ventas', value: 'ventas' },
-]
+])
 </script>

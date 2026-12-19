@@ -57,9 +57,11 @@ async function showBrowserNotification(notification: NotificationRecord) {
     data: {
       id: notification.id,
       type: notification.type,
-      url: notification.appointment_id
-        ? `/admin?appointment=${notification.appointment_id}`
-        : '/admin',
+      url: notification.type === 'new_catalog_order'
+        ? '/admin/pedidos'
+        : notification.appointment_id
+          ? `/admin?appointment=${notification.appointment_id}`
+          : '/admin',
     },
   }
 
@@ -77,7 +79,9 @@ async function showBrowserNotification(notification: NotificationRecord) {
     const n = new Notification(notification.title, options)
     n.onclick = () => {
       window.focus()
-      if (notification.appointment_id) {
+      if (notification.type === 'new_catalog_order') {
+        router.push('/admin/pedidos')
+      } else if (notification.appointment_id) {
         router.push({ path: '/admin', query: { appointment: notification.appointment_id } })
       }
       n.close()
@@ -175,6 +179,11 @@ export function useNotifications() {
     router.push('/admin/inventario')
   }
 
+  const handleNavigateToOrders = (notification?: NotificationRecord) => {
+    if (notification) handleMarkAsRead(notification.id)
+    router.push('/admin/pedidos')
+  }
+
   return {
     notifications,
     unreadCount,
@@ -190,5 +199,6 @@ export function useNotifications() {
     handleSendWhatsApp,
     handleNavigateToAppointment,
     handleNavigateToInventory,
+    handleNavigateToOrders,
   }
 }

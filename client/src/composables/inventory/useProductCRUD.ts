@@ -3,7 +3,8 @@ import { useCrud } from '../empleados/useCrud'
 import { useAuth } from '../common/useAuth'
 import { useCurrency } from '../common/useCurrency'
 import { useBusinessStore } from '../../store/business'
-import { listProductos, productosKeys, saveProducto, deleteProducto, deleteProductoPermanently } from '../../services/productosService'
+import { listProductos, productosKeys, saveProducto, deleteProducto, deleteProductoPermanently, bulkUpdateCatalogVisibility } from '../../services/productosService'
+import { useNotification } from '../common/useNotification'
 import { posKeys } from '../../services/posService'
 import type { Producto, ProductoFormData } from '../../types/producto'
 
@@ -52,10 +53,33 @@ export function useProductCRUD() {
     return crud.items.value.filter(p => {
       if (tab === 'activos' && p.status !== 'Activo') return false
       if (tab === 'inactivos' && p.status !== 'Inactivo') return false
+      if (tab === 'catalogo' && !(p.status === 'Activo' && p.isSellable && p.showInPublicCatalog)) return false
       if (q && !p.name.toLowerCase().includes(q) && !(p.sku && p.sku.toLowerCase().includes(q))) return false
       return true
     })
   })
+
+  const togglingCatalogIds = ref<Set<string>>(new Set())
+  const toggleCatalogVisibility = async (producto: Producto) => {
+    if (togglingCatalogIds.value.has(producto.id)) return
+    const next = new Set(togglingCatalogIds.value)
+    next.add(producto.id)
+    togglingCatalogIds.value = next
+    const targetVisible = !producto.showInPublicCatalog
+    try {
+      await bulkUpdateCatalogVisibility([producto.id], targetVisible)
+      await crud.invalidateAll()
+      useNotification().success(
+        targetVisible ? `"${producto.name}" visible en catálogo público` : `"${producto.name}" oculto del catálogo público`,
+      )
+    } catch (err: any) {
+      useNotification().error(err?.message ?? 'No se pudo actualizar visibilidad en catálogo')
+    } finally {
+      const done = new Set(togglingCatalogIds.value)
+      done.delete(producto.id)
+      togglingCatalogIds.value = done
+    }
+  }
 
   const isDeleteModalOpen = ref(false)
   const productoToDelete = ref<Producto | null>(null)
@@ -129,6 +153,8 @@ export function useProductCRUD() {
     openPermanentDeleteModal,
     closePermanentDeleteModal,
     confirmPermanentDelete,
+    toggleCatalogVisibility,
+    togglingCatalogIds,
     formatUSD,
     formatVESInline,
   }

@@ -21,8 +21,10 @@ class Product extends Model
         'id', 'business_id', 'branch_id', 'category_id',
         'name', 'description', 'sku', 'barcode', 'unit',
         'unit_cost', 'unit_price', 'unit_price_2', 'reorder_point',
-        'active', 'is_sellable', 'tax_exempt', 'metadata',
+        'active', 'is_sellable', 'tax_exempt', 'show_in_public_catalog', 'image_path', 'metadata',
     ];
+
+    protected $appends = ['image_url'];
 
     protected function casts(): array
     {
@@ -30,12 +32,22 @@ class Product extends Model
             'active' => 'boolean',
             'is_sellable' => 'boolean',
             'tax_exempt' => 'boolean',
+            'show_in_public_catalog' => 'boolean',
             'unit_cost' => 'float',
             'unit_price' => 'float',
             'unit_price_2' => 'float',
             'reorder_point' => 'float',
             'metadata' => 'json',
         ];
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        if (empty($this->image_path)) {
+            return null;
+        }
+        $v = $this->updated_at ? $this->updated_at->timestamp : 1;
+        return "/public/products/{$this->id}/image?v={$v}";
     }
 
     public function category(): BelongsTo

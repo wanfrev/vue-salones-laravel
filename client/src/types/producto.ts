@@ -14,6 +14,8 @@ export interface Producto {
   status: 'Activo' | 'Inactivo'
   isSellable: boolean
   taxExempt?: boolean
+  showInPublicCatalog?: boolean
+  imageUrl?: string | null
   stockTotal: number
   createdAt: string
 }
@@ -32,6 +34,9 @@ export interface ProductoFormData {
   active: 'Activo' | 'Inactivo'
   isSellable: boolean
   taxExempt?: boolean
+  showInPublicCatalog?: boolean
+  imageFile?: File | null
+  removeImage?: boolean
   initialStock?: number
 }
 

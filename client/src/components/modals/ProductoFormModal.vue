@@ -127,6 +127,54 @@
         description="No aplica IVA a este producto en el POS"
       />
 
+      <FormToggle
+        v-if="businessStore.hasCapability('commerce.catalog')"
+        v-model="showInCatalogModel"
+        label="Mostrar en catálogo público"
+        description="Visible para que los clientes puedan pedirlo desde tu link de tienda online"
+      />
+
+      <!-- Foto principal del producto (catálogo público) -->
+      <div v-if="businessStore.hasCapability('commerce.catalog')" class="rounded-xl border border-border bg-bg-secondary/30 p-3.5">
+        <div class="flex items-center gap-3.5">
+          <div class="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
+            <img
+              v-if="imagePreviewUrl"
+              :src="imagePreviewUrl"
+              :alt="formData.name || 'Vista previa'"
+              class="h-full w-full object-cover"
+            />
+            <svg v-else class="h-6 w-6 text-text-muted/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <p class="text-xs font-semibold text-text">Foto del producto (opcional)</p>
+            <p class="text-[11px] text-text-muted">JPG, PNG o WebP · máximo 5 MB</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text transition-colors hover:bg-bg-secondary">
+                {{ imagePreviewUrl ? 'Cambiar foto' : 'Subir foto' }}
+                <input
+                  ref="imageInputRef"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                  class="hidden"
+                  @change="onImageSelected"
+                />
+              </label>
+              <button
+                v-if="imagePreviewUrl"
+                type="button"
+                class="rounded-lg px-2 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger/10"
+                @click="clearSelectedImage"
+              >
+                Quitar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <FormInput
           v-model.number="formData.unitCost"
@@ -171,8 +219,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { resolveApiUrl } from '../../lib/api'
 import { useModal } from '../../composables/common/useModal'
 import { useNotification } from '../../composables/common/useNotification'
 import { listProductCategories, createProductCategory, updateProductCategory, deleteProductCategory, productosKeys } from '../../services/productosService'
@@ -310,6 +359,7 @@ const defaultFormData: ProductoFormData = {
   active: 'Activo',
   isSellable: false,
   taxExempt: false,
+  showInPublicCatalog: false,
   initialStock: 0,
 }
 
@@ -318,6 +368,52 @@ const taxExemptModel = computed({
   get: () => Boolean(formData.value.taxExempt),
   set: (v: boolean) => { formData.value.taxExempt = v },
 })
+const showInCatalogModel = computed({
+  get: () => Boolean(formData.value.showInPublicCatalog),
+  set: (v: boolean) => { formData.value.showInPublicCatalog = v },
+})
+
+const imageInputRef = ref<HTMLInputElement | null>(null)
+const pendingImageFile = ref<File | null>(null)
+const removeExistingImage = ref(false)
+const existingImageUrl = ref<string | null>(null)
+const localObjectUrl = ref<string | null>(null)
+
+const revokeLocalPreview = () => {
+  if (localObjectUrl.value) {
+    URL.revokeObjectURL(localObjectUrl.value)
+    localObjectUrl.value = null
+  }
+}
+onBeforeUnmount(revokeLocalPreview)
+
+const imagePreviewUrl = computed(() => {
+  if (localObjectUrl.value) return localObjectUrl.value
+  if (removeExistingImage.value) return null
+  return resolveApiUrl(existingImageUrl.value)
+})
+
+const onImageSelected = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  if (file.size > 5 * 1024 * 1024) {
+    showError('La imagen supera el máximo permitido de 5 MB.')
+    input.value = ''
+    return
+  }
+  revokeLocalPreview()
+  pendingImageFile.value = file
+  removeExistingImage.value = false
+  localObjectUrl.value = URL.createObjectURL(file)
+}
+
+const clearSelectedImage = () => {
+  revokeLocalPreview()
+  pendingImageFile.value = null
+  removeExistingImage.value = true
+  if (imageInputRef.value) imageInputRef.value.value = ''
+}
 const { errors, isValid, validate, clearErrors, handleBlur } = useFormValidation(productoFormSchema as any, formData) as any as ReturnType<typeof useFormValidation>
 
 const isFormValid = computed(() => isValid.value && formData.value.name.trim().length >= 2 && formData.value.unit.trim().length > 0)
@@ -344,12 +440,21 @@ watch(
         active: producto.status,
         isSellable: producto.isSellable ?? true,
         taxExempt: Boolean(producto.taxExempt ?? false),
+        showInPublicCatalog: Boolean(producto.showInPublicCatalog ?? false),
         initialStock: 0,
       }
+      revokeLocalPreview()
+      pendingImageFile.value = null
+      removeExistingImage.value = false
+      existingImageUrl.value = producto.imageUrl ?? null
     } else {
       const ctx = modalData.value?.context
       const defaultSellable = ctx?.defaultSellable ?? false
-      formData.value = { ...defaultFormData, isSellable: defaultSellable, taxExempt: false }
+      formData.value = { ...defaultFormData, isSellable: defaultSellable, taxExempt: false, showInPublicCatalog: false }
+      revokeLocalPreview()
+      pendingImageFile.value = null
+      removeExistingImage.value = false
+      existingImageUrl.value = null
     }
     clearErrors()
     setTimeout(() => { isInternalUpdate = false }, 50)
@@ -405,6 +510,8 @@ const handleSubmit = async () => {
   const productoData: ProductoFormData & { id?: string } = {
     ...formData.value,
     categoryId,
+    imageFile: pendingImageFile.value,
+    removeImage: removeExistingImage.value,
   }
 
   if (modalData.value?.producto?.id) {

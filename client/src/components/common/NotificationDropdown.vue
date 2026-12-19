@@ -64,6 +64,18 @@
             </button>
           </template>
 
+          <template v-else-if="notif.type === 'new_catalog_order'">
+            <button @click="handleNavigateToOrders(notif); $emit('close')"
+              class="flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/20 sm:px-3">
+              <BagIcon :size="14" />
+              Ver pedidos
+            </button>
+            <button @click="handleDismiss(notif.id)"
+              class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-muted transition-colors hover:bg-bg-secondary hover:text-text-secondary sm:px-3">
+              Ignorar
+            </button>
+          </template>
+
           <template v-else-if="notif.type === 'low_stock'">
             <button @click="handleNavigateToInventory"
               class="flex items-center gap-1 rounded-lg bg-danger/10 px-2.5 py-1.5 text-xs font-medium text-danger transition-colors hover:bg-danger/20 sm:px-3">
@@ -94,12 +106,12 @@
 </template>
 
 <script setup lang="ts">
-import { BellIcon, ChatRoundDotsIcon, CalendarIcon, CheckCircleIcon, CalendarAddIcon, DangerTriangleIcon, BoxIcon, CupIcon } from '@solar-icons/vue/linear'
+import { BellIcon, ChatRoundDotsIcon, CalendarIcon, CheckCircleIcon, CalendarAddIcon, DangerTriangleIcon, BoxIcon, CupIcon, BagIcon } from '@solar-icons/vue/linear'
 import { useNotifications } from '../../composables/common/useNotifications'
 
 defineEmits<{ close: [] }>()
 
-const { notifications, unreadCount, handleMarkAllAsRead, handleDismiss, handleSendWhatsApp, handleNavigateToAppointment, handleNavigateToInventory } = useNotifications()
+const { notifications, unreadCount, handleMarkAllAsRead, handleDismiss, handleSendWhatsApp, handleNavigateToAppointment, handleNavigateToInventory, handleNavigateToOrders } = useNotifications()
 
 const typeStyle: Record<string, { icon: typeof BellIcon; bg: string; color: string }> = {
   reminder: { icon: BellIcon, bg: 'bg-primary/10', color: 'text-primary' },
@@ -108,6 +120,7 @@ const typeStyle: Record<string, { icon: typeof BellIcon; bg: string; color: stri
   unpaid_alert: { icon: DangerTriangleIcon, bg: 'bg-warning/10', color: 'text-warning' },
   low_stock: { icon: BoxIcon, bg: 'bg-danger/10', color: 'text-danger' },
   pet_birthday: { icon: CupIcon, bg: 'bg-pink-500/10', color: 'text-pink-500' },
+  new_catalog_order: { icon: BagIcon, bg: 'bg-primary/10', color: 'text-primary' },
 }
 
 const formatRelativeTime = (dateStr: string): string => {

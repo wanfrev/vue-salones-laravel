@@ -117,7 +117,7 @@ return [
         ],
         'tienda' => [
             'status' => 'creatable',
-            'capabilities' => ['catalog.products', 'commerce.pos', 'commerce.tax'],
+            'capabilities' => ['catalog.products', 'commerce.pos', 'commerce.tax', 'commerce.catalog'],
             'feature_defaults' => [
                 'agenda' => false,
                 'calendario' => false,

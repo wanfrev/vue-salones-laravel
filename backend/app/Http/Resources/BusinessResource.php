@@ -24,6 +24,8 @@ class BusinessResource extends JsonResource
             'product_price2_markup' => $this->product_price2_markup,
             'tax_enabled' => (bool) ($this->tax_enabled ?? false),
             'tax_rate' => (float) ($this->tax_rate ?? 0),
+            'catalog_enabled' => (bool) ($this->catalog_enabled ?? false),
+            'catalog_config' => $this->catalog_config ?? null,
             'niche_type' => $this->niche_type,
             'theme_config' => $this->theme_config,
             'terminology' => $this->terminology,

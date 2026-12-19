@@ -43,6 +43,7 @@ class DirectSaleRequest extends FormRequest
             'discount_amount' => 'nullable|numeric|min:0',
             'tax_rate' => 'nullable|numeric|min:0|max:100',
             'tax_amount' => 'nullable|numeric|min:0',
+            'catalog_order_id' => 'nullable|uuid',
         ]);
     }
 }

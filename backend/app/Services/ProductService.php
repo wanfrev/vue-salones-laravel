@@ -5,9 +5,11 @@ namespace App\Services;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -55,6 +57,9 @@ class ProductService
             if (Schema::hasColumn('products', 'tax_exempt')) {
                 $payload['tax_exempt'] = (bool) ($data['tax_exempt'] ?? false);
             }
+            if (Schema::hasColumn('products', 'show_in_public_catalog')) {
+                $payload['show_in_public_catalog'] = (bool) ($data['show_in_public_catalog'] ?? false);
+            }
             return Product::create($payload);
         } catch (UniqueConstraintViolationException $e) {
             throw new HttpException(422, $this->duplicateMessage($e));
@@ -67,6 +72,9 @@ class ProductService
 
         if (!Schema::hasColumn('products', 'tax_exempt')) {
             unset($data['tax_exempt']);
+        }
+        if (!Schema::hasColumn('products', 'show_in_public_catalog')) {
+            unset($data['show_in_public_catalog']);
         }
 
         try {
@@ -89,7 +97,66 @@ class ProductService
     public function destroy(string $id, string $businessId): void
     {
         $product = $this->findForBusiness($id, $businessId);
+        if (!empty($product->image_path)) {
+            Storage::disk('local')->delete($product->image_path);
+        }
         $product->delete();
+    }
+
+    public function uploadImage(string $id, string $businessId, UploadedFile $file): Product
+    {
+        $product = $this->findForBusiness($id, $businessId);
+
+        if (!Schema::hasColumn('products', 'image_path')) {
+            throw new HttpException(422, 'Actualización de base de datos pendiente para imágenes de productos.');
+        }
+
+        $oldPath = $product->image_path;
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
+        $path = $file->storeAs("product-images/{$businessId}", "{$product->id}-" . Str::random(8) . ".{$ext}", 'local');
+
+        $product->update([
+            'image_path' => $path,
+            'updated_at' => now(),
+        ]);
+
+        if ($oldPath && $oldPath !== $path) {
+            Storage::disk('local')->delete($oldPath);
+        }
+
+        return $product->fresh();
+    }
+
+    public function deleteImage(string $id, string $businessId): Product
+    {
+        $product = $this->findForBusiness($id, $businessId);
+
+        if (!empty($product->image_path)) {
+            Storage::disk('local')->delete($product->image_path);
+        }
+
+        if (Schema::hasColumn('products', 'image_path')) {
+            $product->update([
+                'image_path' => null,
+                'updated_at' => now(),
+            ]);
+        }
+
+        return $product->fresh();
+    }
+
+    public function bulkSetCatalogVisibility(string $businessId, array $productIds, bool $visible): int
+    {
+        if (empty($productIds) || !Schema::hasColumn('products', 'show_in_public_catalog')) {
+            return 0;
+        }
+
+        return Product::where('business_id', $businessId)
+            ->whereIn('id', $productIds)
+            ->update([
+                'show_in_public_catalog' => $visible,
+                'updated_at' => now(),
+            ]);
     }
 
     public function deactivate(string $id, string $businessId): Product

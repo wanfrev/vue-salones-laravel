@@ -250,6 +250,7 @@ export const recordDirectSale = async (params: {
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
+  catalogOrderId?: string | null
 }): Promise<{ id: string, receipt_code?: string }> => {
   const productsPayload = params.products.map(p => ({
     product_id: p.productId,
@@ -279,6 +280,7 @@ export const recordDirectSale = async (params: {
     ...(params.discountAmount !== undefined ? { discount_amount: params.discountAmount } : {}),
     ...(params.taxRate !== undefined ? { tax_rate: params.taxRate } : {}),
     ...(params.taxAmount !== undefined ? { tax_amount: params.taxAmount } : {}),
+    ...(params.catalogOrderId ? { catalog_order_id: params.catalogOrderId } : {}),
   })
 
   return response

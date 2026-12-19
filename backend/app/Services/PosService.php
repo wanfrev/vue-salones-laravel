@@ -571,6 +571,7 @@ class PosService
         float $discountAmount = 0,
         float $taxRate = 0,
         float $taxAmount = 0,
+        ?string $catalogOrderId = null,
     ): string {
         if (empty($products)) {
             throw new RuntimeException('La venta directa requiere al menos un producto.');
@@ -636,8 +637,29 @@ class PosService
             $totalAmount, $method, $products, $notes, $rate,
             $paymentsBreakdown, $clientId, $businessId, $branchId, $createdBy, $clientInfoStr, $clientName,
             $paidAt, $paidDate,
-            $subtotalAmount, $discountType, $discountValue, $discountAmount, $taxRate, $taxAmount
+            $subtotalAmount, $discountType, $discountValue, $discountAmount, $taxRate, $taxAmount,
+            $catalogOrderId
         ) {
+            $linkedCatalogOrder = null;
+            if ($catalogOrderId && \Illuminate\Support\Facades\Schema::hasTable('catalog_orders')) {
+                $linkedCatalogOrder = \App\Models\CatalogOrder::with('items')
+                    ->where('business_id', $businessId)
+                    ->lockForUpdate()
+                    ->find($catalogOrderId);
+
+                if (!$linkedCatalogOrder) {
+                    throw new RuntimeException('El pedido del catálogo no fue encontrado.');
+                }
+                if ($linkedCatalogOrder->status === 'completed') {
+                    throw new RuntimeException("El pedido {$linkedCatalogOrder->order_code} ya fue cobrado.");
+                }
+                if ($linkedCatalogOrder->status === 'cancelled') {
+                    throw new RuntimeException("El pedido {$linkedCatalogOrder->order_code} está cancelado.");
+                }
+                if ($linkedCatalogOrder->stock_reserved) {
+                    app(CatalogOrderService::class)->releaseStockForOrder($linkedCatalogOrder);
+                }
+            }
             $receiptCode = null;
             $business = \App\Models\Business::find($businessId);
             if ($business && NicheRegistry::hasRetailModule($business->niche_type, $business->features)) {
@@ -771,6 +793,16 @@ class PosService
                 $tx->id, $createdBy, $paidAt,
                 paymentsBreakdown: $paymentsBreakdown,
             );
+
+            if ($linkedCatalogOrder) {
+                $linkedCatalogOrder->update([
+                    'status' => 'completed',
+                    'stock_reserved' => false,
+                    'transaction_id' => $tx->id,
+                    'client_id' => $clientId,
+                    'completed_at' => now(),
+                ]);
+            }
 
             return $tx->id;
         });

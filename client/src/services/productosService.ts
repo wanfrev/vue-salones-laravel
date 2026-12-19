@@ -1,4 +1,4 @@
-import { db, apiRequest } from '../lib/api'
+import { db, apiRequest, apiUpload } from '../lib/api'
 import { ensureDefaultLocation, createInitialStock } from '../business/productWorkflow'
 import { useNotification } from '../composables/common/useNotification'
 import { mapProductToProducto, mapProductoFormToProductInsert } from '../mappers/productosMapper'
@@ -84,7 +84,7 @@ export const saveProducto = async (
   data: ProductoFormData & { id?: string },
   branchId?: string | null
 ): Promise<Producto> => {
-  const { initialStock, ...formData } = data
+  const { initialStock, imageFile, removeImage, ...formData } = data
   const payload = { ...mapProductoFormToProductInsert(businessId, formData), branch_id: branchId ?? null }
 
   const isNew = !data.id
@@ -95,6 +95,23 @@ export const saveProducto = async (
   const { data: saved, error } = await query
   if (error) throw error
   if (!saved) throw new Error('No se pudo guardar el producto')
+
+  let finalProduct = saved as Product
+
+  if (imageFile) {
+    try {
+      finalProduct = await uploadProductImage(finalProduct.id, imageFile)
+    } catch (err) {
+      console.error('[saveProducto] Error subiendo imagen:', err)
+      useNotification().warning('El producto se guardó, pero no se pudo subir la imagen. Intenta subirla de nuevo al editar.', 7000)
+    }
+  } else if (removeImage && !isNew) {
+    try {
+      finalProduct = await deleteProductImage(finalProduct.id)
+    } catch (err) {
+      console.error('[saveProducto] Error eliminando imagen:', err)
+    }
+  }
 
   if (isNew) {
     try {
@@ -114,7 +131,24 @@ export const saveProducto = async (
     }
   }
 
-  return mapProductToProducto(saved as Product)
+  return mapProductToProducto(finalProduct)
+}
+
+export const uploadProductImage = async (productId: string, file: File): Promise<Product> => {
+  const fd = new FormData()
+  fd.append('image', file)
+  return apiUpload<Product>('POST', `/products/${productId}/image`, fd)
+}
+
+export const deleteProductImage = async (productId: string): Promise<Product> => {
+  return apiRequest<Product>('DELETE', `/products/${productId}/image`)
+}
+
+export const bulkUpdateCatalogVisibility = async (productIds: string[], visible: boolean): Promise<{ updated: number }> => {
+  return apiRequest<{ updated: number }>('PATCH', '/products/catalog-visibility', {
+    product_ids: productIds,
+    show_in_public_catalog: visible,
+  })
 }
 
 export const createProductCategory = async (businessId: string, name: string, branchId?: string | null): Promise<ProductCategory> => {
