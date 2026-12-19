@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\BillingNoticeController;
 use App\Http\Controllers\Api\BusinessBillingController;
 use App\Http\Controllers\Api\BranchController;
 use App\Http\Controllers\Api\BusinessController;
+use App\Http\Controllers\Api\CatalogOrderController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ClientItemHistoryController;
 use App\Http\Controllers\Api\ClientVisitController;
@@ -48,6 +49,7 @@ use App\Http\Controllers\Api\PetController;
 use App\Http\Controllers\Api\PosController;
 use App\Http\Controllers\Api\PosHeldSaleController;
 use App\Http\Controllers\Api\PublicBookingController;
+use App\Http\Controllers\Api\PublicCatalogController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 
 use App\Http\Controllers\Api\ProductCategoryController;
@@ -112,6 +114,11 @@ Route::prefix('public')->group(function () {
     Route::get('/business/{slug}/services', [PublicBookingController::class, 'services']);
     Route::get('/business/{slug}/calendar/{employeeId}', [PublicBookingController::class, 'calendar']);
     Route::post('/business/{slug}/request', [PublicBookingController::class, 'request']);
+
+    // Public Retail Catalog (tienda)
+    Route::get('/catalog/{slug}', [PublicCatalogController::class, 'show']);
+    Route::post('/catalog/{slug}/orders', [PublicCatalogController::class, 'storeOrder'])->middleware('throttle:30,1');
+    Route::get('/products/{id}/image', [PublicCatalogController::class, 'productImage']);
 });
 
 // Protected routes
@@ -437,9 +444,12 @@ Route::middleware(['auth:sanctum', 'business-context'])->group(function () {
             Route::get('/product-categories', [ProductCategoryController::class, 'index']);
         });
         Route::middleware('perm:inventory-edit')->group(function () {
+            Route::patch('/products/catalog-visibility', [ProductController::class, 'bulkCatalogVisibility']);
             Route::post('/products', [ProductController::class, 'store']);
             Route::put('/products/{id}', [ProductController::class, 'update']);
             Route::delete('/products/{id}', [ProductController::class, 'destroy']);
+            Route::post('/products/{id}/image', [ProductController::class, 'uploadImage']);
+            Route::delete('/products/{id}/image', [ProductController::class, 'deleteImage']);
             Route::post('/products/categories', [ProductCategoryController::class, 'store']);
             Route::post('/product-categories', [ProductCategoryController::class, 'store']);
             Route::put('/products/categories/{id}', [ProductCategoryController::class, 'update']);
@@ -736,6 +746,15 @@ Route::middleware(['auth:sanctum', 'business-context'])->group(function () {
         Route::post('/pos/direct-service-sale', [PosController::class, 'directServiceSale']);
         Route::get('/pos/transactions/{id}/refunds', [RefundController::class, 'index']);
         Route::post('/pos/transactions/{id}/refunds', [RefundController::class, 'store']);
+
+        Route::middleware(['capability:commerce.catalog'])->group(function () {
+            Route::get('/catalog-orders', [CatalogOrderController::class, 'index']);
+            Route::get('/catalog-orders/pending-count', [CatalogOrderController::class, 'pendingCount']);
+            Route::get('/catalog-orders/{id}', [CatalogOrderController::class, 'show']);
+            Route::post('/catalog-orders/{id}/confirm', [CatalogOrderController::class, 'confirm']);
+            Route::post('/catalog-orders/{id}/ready', [CatalogOrderController::class, 'markReady']);
+            Route::post('/catalog-orders/{id}/cancel', [CatalogOrderController::class, 'cancel']);
+        });
 
         Route::middleware(['capability:pos.standalone_tips'])->group(function () {
             Route::post('/pos/standalone-tip', [PosController::class, 'standaloneTip']);

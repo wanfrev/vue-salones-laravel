@@ -24,19 +24,34 @@
         :class="[gridClass, 'relative px-4 py-3 transition-colors hover:bg-bg-secondary/40', producto.status === 'Inactivo' ? 'opacity-60' : '']"
       >
         <!-- Producto (en móvil deja sitio a la derecha para las acciones) -->
-        <div class="min-w-0 pr-[calc(var(--actions-w)+0.25rem)] lg:pr-0">
-          <div class="flex items-center gap-2">
-            <p class="truncate text-sm font-semibold text-text">{{ producto.name }}</p>
-            <span v-if="producto.status === 'Inactivo'" class="shrink-0 text-[11px] font-semibold text-text-muted">· Inactivo</span>
+        <div class="flex min-w-0 items-center gap-2.5 pr-[calc(var(--actions-w)+0.25rem)] lg:pr-0">
+          <img
+            v-if="showCatalogControls && producto.imageUrl"
+            :src="resolveApiUrl(producto.imageUrl) || ''"
+            :alt="producto.name"
+            loading="lazy"
+            class="h-10 w-10 shrink-0 rounded-lg border border-border object-cover bg-bg-secondary"
+          />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <p class="truncate text-sm font-semibold text-text">{{ producto.name }}</p>
+              <span v-if="producto.status === 'Inactivo'" class="shrink-0 text-[11px] font-semibold text-text-muted">· Inactivo</span>
+              <span
+                v-else-if="showCatalogControls && producto.showInPublicCatalog && producto.isSellable"
+                class="hidden shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary sm:inline-block"
+              >
+                Catálogo
+              </span>
+            </div>
+            <p class="truncate text-xs text-text-muted">
+              <template v-if="producto.sku || producto.categoryName">
+                <span v-if="producto.sku" class="font-mono">{{ producto.sku }}</span>
+                <span v-if="producto.sku && producto.categoryName"> · </span>
+                <span v-if="producto.categoryName">{{ producto.categoryName }}</span>
+              </template>
+              <template v-else>—</template>
+            </p>
           </div>
-          <p class="truncate text-xs text-text-muted">
-            <template v-if="producto.sku || producto.categoryName">
-              <span v-if="producto.sku" class="font-mono">{{ producto.sku }}</span>
-              <span v-if="producto.sku && producto.categoryName"> · </span>
-              <span v-if="producto.categoryName">{{ producto.categoryName }}</span>
-            </template>
-            <template v-else>—</template>
-          </p>
         </div>
 
         <div class="mt-2 grid grid-cols-3 gap-3 lg:contents">
@@ -66,8 +81,25 @@
           </div>
         </div>
 
-        <!-- Acciones: las mismas de siempre -->
+        <!-- Acciones: las mismas de siempre (+ toggle catálogo en tiendas) -->
         <div v-if="!readonly" class="absolute right-2 top-2 flex items-center lg:static lg:justify-end">
+          <button
+            v-if="showCatalogControls"
+            type="button"
+            :disabled="togglingCatalogIds?.has(producto.id)"
+            :class="[
+              iconButton,
+              producto.showInPublicCatalog ? '!text-primary bg-primary/10 hover:bg-primary/20' : '',
+            ]"
+            :title="producto.showInPublicCatalog ? 'Ocultar del catálogo público' : 'Mostrar en catálogo público'"
+            :aria-label="producto.showInPublicCatalog ? 'Ocultar del catálogo público' : 'Mostrar en catálogo público'"
+            @click.stop="$emit('toggleCatalog', producto)"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path v-if="producto.showInPublicCatalog" stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.964-7.178z M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path v-else stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+            </svg>
+          </button>
           <button v-if="showTransfer" type="button" :class="iconButton" title="Transferir stock a otra sucursal" aria-label="Transferir stock" @click.stop="$emit('transfer', producto)">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
           </button>
@@ -93,14 +125,31 @@
 import { computed } from 'vue'
 import { AddCircleIcon, BoxIcon } from '@solar-icons/vue/linear'
 import { useCurrency } from '../../composables/common/useCurrency'
+import { resolveApiUrl } from '../../lib/api'
 
-const props = defineProps<{ products: any[]; readonly?: boolean; showTransfer?: boolean }>()
-defineEmits<{ edit: [p: any]; adjust: [p: any]; deactivate: [p: any]; delete: [p: any]; variants: [p: any]; transfer: [p: any] }>()
+const props = defineProps<{
+  products: any[]
+  readonly?: boolean
+  showTransfer?: boolean
+  showCatalogControls?: boolean
+  togglingCatalogIds?: Set<string>
+}>()
+defineEmits<{
+  edit: [p: any]
+  adjust: [p: any]
+  deactivate: [p: any]
+  delete: [p: any]
+  variants: [p: any]
+  transfer: [p: any]
+  toggleCatalog: [p: any]
+}>()
 
 const { formatVESInline } = useCurrency()
 
 // Cada botón mide 1.75rem; la última columna es de ancho fijo para que las filas queden alineadas.
-const actionCount = computed(() => (props.readonly ? 0 : 4 + (props.showTransfer ? 1 : 0)))
+const actionCount = computed(() =>
+  props.readonly ? 0 : 4 + (props.showTransfer ? 1 : 0) + (props.showCatalogControls ? 1 : 0)
+)
 
 const gridClass = 'lg:grid lg:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_5.5rem_var(--actions-w)] lg:items-center lg:gap-3'
 const headClass = 'text-[11px] font-bold uppercase tracking-wider text-text-muted'

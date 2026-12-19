@@ -65,6 +65,12 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: '/catalogo/:slug',
+      name: 'public-catalog',
+      component: () => import('../views/public/PublicCatalog.vue'),
+      meta: { public: true, allowAuthenticated: true },
+    },
+    {
       path: '/dashboard',
       redirect: '/dashboard/agenda',
     },
@@ -473,6 +479,12 @@ const router = createRouter({
           path: 'pos',
           name: 'admin-pos',
           component: () => import('../views/POS.vue'),
+        },
+        {
+          path: 'pedidos',
+          name: 'admin-pedidos',
+          component: () => import('../views/Pedidos.vue'),
+          meta: { gate: { capability: 'commerce.catalog' } },
         },
         {
           path: 'proveedores',

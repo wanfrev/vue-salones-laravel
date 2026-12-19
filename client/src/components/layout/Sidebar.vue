@@ -92,7 +92,13 @@
             </span>
             <span :class="['flex-1', isActive(link.to) && 'font-semibold']">{{ resolveLabel(link) }}</span>
             <span
-              v-if="link.badge && !isActive(link.to)"
+              v-if="link.to === '/admin/pedidos' && pendingCatalogOrders > 0"
+              class="rounded-full bg-warning/20 px-2 py-0.5 text-[10px] font-bold tabular-nums text-warning"
+            >
+              {{ pendingCatalogOrders > 99 ? '99+' : pendingCatalogOrders }}
+            </span>
+            <span
+              v-else-if="link.badge && !isActive(link.to)"
               class="rounded-full bg-primary-light px-2 py-0.5 text-[10px] font-bold text-primary"
             >
               {{ badgeLabel(link.badge) }}
@@ -115,6 +121,7 @@ import { sidebarSections } from './sidebarLinks'
 import { matchNavPath } from './sidebarActive'
 import type { SidebarLink } from './sidebarLinks'
 import { useI18n, messageCatalog, type MessageKey } from '../../i18n'
+import { usePendingCatalogOrdersCount } from '../../composables/catalog/useCatalogOrders'
 
 interface Props {
   isOpen: boolean
@@ -130,6 +137,7 @@ const route = useRoute()
 const router = useRouter()
 const { authStore } = useAuth()
 const businessStore = useBusinessStore()
+const { pendingCount: pendingCatalogOrders } = usePendingCatalogOrdersCount()
 
 const isAdmin = computed(() => isAdminPanelRole(authStore.role ?? undefined))
 // Stricter than isAdmin (which also lets an encargado through) — admin/superadmin only, for
@@ -149,6 +157,7 @@ const isLinkVisible = (link: SidebarLink): boolean => {
   if (link.adminOnly && !isAdmin.value) {
     // Empleados de tienda con permisos
     if (link.to === '/admin/pos' && authStore.profile?.can_access_pos) return true
+    if (link.to === '/admin/pedidos' && authStore.profile?.can_access_pos) return true
     if (link.to === '/admin/inventario' && authStore.profile?.can_access_inventory) return true
     if (link.to === '/admin/proveedores' && authStore.profile?.can_access_suppliers) return true
     if (link.to === '/admin/requerimientos' && authStore.profile?.can_access_requirements) return true
@@ -181,7 +190,7 @@ const visibleSections = computed(() =>
     }))
     .filter(section => {
       return !section.adminOnly || isAdmin.value || section.links.some(l =>
-        ['/admin/pos', '/admin/inventario', '/admin/proveedores', '/admin/requerimientos'].includes(l.to)
+        ['/admin/pos', '/admin/pedidos', '/admin/inventario', '/admin/proveedores', '/admin/requerimientos'].includes(l.to)
       )
     })
     .filter(section => section.links.length > 0)

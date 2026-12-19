@@ -7,6 +7,8 @@ import { evaluateGate, type RouteGate } from './gate'
 
 export interface NavMeta {
   public?: boolean
+  /** Public pages that an already-authenticated user is still allowed to open (e.g. storefront preview). */
+  allowAuthenticated?: boolean
   requiresAuth?: boolean
   superadminOnly?: boolean
   adminOnly?: boolean
@@ -46,7 +48,7 @@ export function resolveNavigation(to: NavTarget, ctx: NavContext): string | unde
     return '/'
   }
 
-  if (to.meta.public && ctx.isAuthenticated) {
+  if (to.meta.public && !to.meta.allowAuthenticated && ctx.isAuthenticated) {
     return resolveHome()
   }
 
@@ -74,7 +76,7 @@ export function resolveNavigation(to: NavTarget, ctx: NavContext): string | unde
   if (to.meta.adminOnly && !isAdminPanelRole(ctx.role ?? undefined)) {
     // Tienda employees can access specific admin routes if they have the permission;
     // all authenticated profiles (including all employees) can access Configuracion.
-    const isPos = to.path === '/admin/pos' && ctx.profile?.can_access_pos
+    const isPos = (to.path === '/admin/pos' || to.path === '/admin/pedidos') && ctx.profile?.can_access_pos
     const isInv = (to.path === '/admin/inventario' || to.path === '/admin/productos') && ctx.profile?.can_access_inventory
     const isSupp = to.path === '/admin/proveedores' && ctx.profile?.can_access_suppliers
     const isFinanzas = to.path.startsWith('/admin/finanzas') && ctx.profile?.can_access_finanzas

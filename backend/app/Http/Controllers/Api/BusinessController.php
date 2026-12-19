@@ -52,6 +52,14 @@ class BusinessController
             'product_price2_markup' => ['nullable', 'numeric', 'min:0'],
             'tax_enabled' => ['sometimes', 'boolean'],
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'catalog_enabled' => ['sometimes', 'boolean'],
+            'catalog_config' => ['nullable', 'array'],
+            'catalog_config.welcome_message' => ['nullable', 'string', 'max:300'],
+            'catalog_config.whatsapp_phone' => ['nullable', 'string', 'max:40'],
+            'catalog_config.allow_pickup' => ['sometimes', 'boolean'],
+            'catalog_config.allow_delivery' => ['sometimes', 'boolean'],
+            'catalog_config.show_ves_prices' => ['sometimes', 'boolean'],
+            'catalog_config.show_stock_count' => ['sometimes', 'boolean'],
             'job_titles' => ['nullable', 'array'],
             'service_categories' => ['nullable', 'array'],
             'terminology' => ['nullable', 'array'],
@@ -71,6 +79,12 @@ class BusinessController
         }
         if (!Schema::hasColumn('businesses', 'tax_rate')) {
             unset($data['tax_rate']);
+        }
+        if (!Schema::hasColumn('businesses', 'catalog_enabled')) {
+            unset($data['catalog_enabled']);
+        }
+        if (!Schema::hasColumn('businesses', 'catalog_config')) {
+            unset($data['catalog_config']);
         }
 
         $business = $this->businessService->update($id, $data, $profileBusinessId);

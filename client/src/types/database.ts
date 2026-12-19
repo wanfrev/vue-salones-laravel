@@ -26,6 +26,15 @@ export type ThemeConfig = {
 
 export type Terminology = Record<string, string>
 
+export interface CatalogConfig {
+  welcome_message?: string | null
+  whatsapp_phone?: string | null
+  allow_pickup?: boolean
+  allow_delivery?: boolean
+  show_ves_prices?: boolean
+  show_stock_count?: boolean
+}
+
 export interface Business {
   id: string
   name: string
@@ -40,6 +49,8 @@ export interface Business {
   product_price2_markup?: number
   tax_enabled?: boolean
   tax_rate?: number
+  catalog_enabled?: boolean
+  catalog_config?: CatalogConfig | null
   niche_type: string
   theme_config: ThemeConfig
   terminology: Terminology
@@ -323,6 +334,9 @@ export interface Product {
   active: boolean
   is_sellable: boolean
   tax_exempt?: boolean
+  show_in_public_catalog?: boolean
+  image_path?: string | null
+  image_url?: string | null
   metadata: Record<string, unknown>
   created_at: string
   updated_at: string

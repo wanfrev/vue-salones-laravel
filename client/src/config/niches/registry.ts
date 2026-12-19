@@ -129,7 +129,7 @@ export const NICHES: Record<string, NicheDefinition> = {
     label: 'Tienda',
     status: 'creatable',
     clientProfile: null,
-    capabilities: ['catalog.products', 'commerce.pos', 'catalog.requirements', 'commerce.tax'],
+    capabilities: ['catalog.products', 'commerce.pos', 'catalog.requirements', 'commerce.tax', 'commerce.catalog'],
     featureDefaults: {
       agenda: false,
       calendario: false,

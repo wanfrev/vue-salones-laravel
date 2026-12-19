@@ -196,6 +196,8 @@ export function usePOSPayment() {
       queryClient.invalidateQueries({ exact: false, queryKey: ['expenses'] }),
       queryClient.invalidateQueries({ exact: false, queryKey: ['supplier-payments'] }),
       queryClient.invalidateQueries({ exact: false, queryKey: ['gift-cards'] }),
+      queryClient.invalidateQueries({ exact: false, queryKey: ['catalog-orders'] }),
+      queryClient.invalidateQueries({ exact: false, queryKey: ['catalog-orders-pending-count'] }),
     ])
     await Promise.allSettled([
       queryClient.refetchQueries({ exact: false, queryKey: ['finanzas-transactions'] }),
@@ -303,6 +305,7 @@ export function usePOSPayment() {
       discountAmount?: number
       taxRate?: number
       taxAmount?: number
+      catalogOrderId?: string | null
     }) => recordDirectSale({
       totalAmount: params.totalAmount,
       method: params.method,
@@ -323,6 +326,7 @@ export function usePOSPayment() {
       discountAmount: params.discountAmount,
       taxRate: params.taxRate,
       taxAmount: params.taxAmount,
+      catalogOrderId: params.catalogOrderId,
     }),
     onSuccess: () => {
       success('Venta directa registrada correctamente')
@@ -605,6 +609,7 @@ export function usePOSPayment() {
     discountAmount?: number
     taxRate?: number
     taxAmount?: number
+    catalogOrderId?: string | null
   }): Promise<{ success: boolean; transactions?: Array<{ id: string, receipt_code?: string }> }> => {
     const method = paymentMethod.value
     const notes = paymentNotes.value
@@ -650,6 +655,7 @@ export function usePOSPayment() {
         discountAmount: params.discountAmount,
         taxRate: params.taxRate,
         taxAmount: params.taxAmount,
+        catalogOrderId: params.catalogOrderId,
       })
       reset()
       return { success: true, transactions: [result] }

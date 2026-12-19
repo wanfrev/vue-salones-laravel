@@ -57,6 +57,7 @@ export const sidebarSections: SidebarSection[] = [
       { to: '/dashboard/comisiones', label: 'Comisiones', icon: DollarIcon, employeeOnly: true, gate: { feature: 'servicios' } },
       { to: '/dashboard/recibo', label: 'Recibo', icon: BillIcon, employeeOnly: true },
       { to: '/admin/pos', label: 'Punto de Venta', icon: CartLargeIcon, adminOnly: true, gate: { feature: 'pos' } },
+      { to: '/admin/pedidos', label: 'Pedidos', icon: BagIcon, adminOnly: true, gate: { capability: 'commerce.catalog' } },
       { to: '/admin/clientes', label: 'Clientes', labelKey: 'clientPlural', icon: UsersGroupRoundedIcon, adminOnly: true, gate: { hideIfCapability: 'staffing.timesheets' } },
       { to: '/dashboard/clientes', label: 'Clientes', labelKey: 'clientPlural', icon: UsersGroupRoundedIcon, employeeOnly: true, gate: { feature: 'employees_see_clients', hideIfCapability: 'staffing.timesheets' } },
       { to: '/admin/consultorio', label: 'Consultorio', icon: HeartPulseIcon, adminOnly: true, gate: { capability: 'clients.pets' } },

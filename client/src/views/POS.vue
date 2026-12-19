@@ -57,6 +57,10 @@
       <!-- Impresora, tasa del día y ventas en espera viven SIEMPRE aquí, en todos los modos: antes
            "Venta directa" los mostraba en una barra aparte dentro del panel izquierdo. -->
       <div class="flex flex-wrap items-center justify-start gap-2 lg:justify-end">
+        <CatalogOrdersPosButton
+          v-if="activeSaleType === 'retail_only' && businessStore.hasCapability('commerce.catalog')"
+          @select="loadCatalogOrderIntoPos"
+        />
         <HeldSalesPanel
           v-if="activeSaleType === 'retail_only' && hasRetail"
           :held-sales="heldSales"
@@ -292,6 +296,25 @@
       </div>
 
       <div v-if="activeSaleType === 'retail_only'" class="flex flex-col h-full space-y-3">
+        <div
+          v-if="activeCatalogOrder"
+          class="flex items-center justify-between gap-2 rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2.5 text-xs"
+        >
+          <div class="min-w-0">
+            <span class="font-bold text-primary">Pedido {{ activeCatalogOrder.order_code }}</span>
+            <span class="text-text-secondary"> · {{ activeCatalogOrder.customer_name }}</span>
+            <span v-if="activeCatalogOrder.stock_reserved" class="ml-1.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+              Stock apartado
+            </span>
+          </div>
+          <button
+            type="button"
+            class="shrink-0 rounded-lg px-2 py-1 font-semibold text-text-muted transition-colors hover:bg-surface hover:text-text"
+            @click="clearActiveCatalogOrder"
+          >
+            Quitar
+          </button>
+        </div>
         <RetailClientSearch
           ref="retailClientSearchRef"
           :client-suggestions="retailClientSuggestions"
@@ -536,6 +559,8 @@ import POSConfirmModal from '../components/pos/POSConfirmModal.vue'
 import RetailClientSearch from '../components/pos/RetailClientSearch.vue'
 import RetailProductGrid from '../components/pos/RetailProductGrid.vue'
 import HeldSalesPanel from '../components/pos/HeldSalesPanel.vue'
+import CatalogOrdersPosButton from '../components/pos/CatalogOrdersPosButton.vue'
+import { getCatalogOrder, type CatalogOrderRecord } from '../services/catalogService'
 import { hasRetailModule, isTiendaNiche } from '../config/niches'
 import { confirmAction } from '../lib/confirmDialog'
 import AppointmentList from '../components/pos/AppointmentList.vue'
@@ -874,6 +899,96 @@ const cancelHeldSaleAction = async (sale: HeldSale) => {
   }
 }
 
+const activeCatalogOrder = ref<CatalogOrderRecord | null>(null)
+
+const clearActiveCatalogOrder = () => {
+  activeCatalogOrder.value = null
+}
+
+const loadCatalogOrderIntoPos = async (order: CatalogOrderRecord) => {
+  if (cart.value.length > 0 && activeCatalogOrder.value?.id !== order.id) {
+    const confirmed = await confirmAction(`Vas a cargar el pedido ${order.order_code} (${order.customer_name}). Se reemplazará el carrito actual. ¿Continuar?`)
+    if (!confirmed) return
+  }
+
+  activeSaleType.value = 'retail_only'
+  selectedAppointment.value = null
+  clearCustomTotal()
+  retailDiscountValue.value = 0
+
+  const catalogProductsById = new Map<string, any>()
+  for (const p of products.value) catalogProductsById.set(p.id, p)
+
+  const loadedItems = order.items.map(item => {
+    const liveProduct = catalogProductsById.get(item.product_id)
+    const liveVariant = item.variant_id && liveProduct?.variants
+      ? liveProduct.variants.find((v: any) => v.id === item.variant_id)
+      : null
+    const liveAvail = Number(liveVariant ? liveVariant.available_qty : (liveProduct?.available_qty ?? 0))
+    // Si el pedido ya apartó el stock, esas unidades están disponibles para este cobro.
+    const effectiveAvail = order.stock_reserved ? liveAvail + Number(item.quantity) : Math.max(liveAvail, Number(item.quantity))
+
+    return {
+      productId: item.product_id,
+      productName: item.product_name,
+      availableQty: effectiveAvail,
+      variantId: item.variant_id,
+      variantName: item.variant_name,
+      quantity: Number(item.quantity),
+      unitPrice: Number(item.unit_price),
+      unitPrice1: Number(item.unit_price),
+      unitPrice2: liveProduct?.unit_price_2 != null ? Number(liveProduct.unit_price_2) : null,
+      unitCost: Number(item.unit_cost || liveVariant?.unit_cost || liveProduct?.unit_cost || 0),
+      subtotal: Number(item.line_subtotal),
+      priceIndex: 1 as const,
+      taxExempt: Boolean(item.tax_exempt),
+    }
+  })
+
+  loadCart(loadedItems)
+  activeCatalogOrder.value = order
+  retailClientId.value = null
+  retailClientSearch.value = order.customer_name
+  retailClientPhone.value = order.customer_phone
+  retailClientSearchRef.value?.setClient({ name: order.customer_name, phone: order.customer_phone })
+
+  const validMethods = ['cash', 'card', 'transfer', 'zelle', 'pago_movil', 'binance', 'cashea']
+  const preferredMethod = order.payment_method_hint && validMethods.includes(order.payment_method_hint)
+    ? (order.payment_method_hint as PaymentMethod)
+    : 'cash'
+  loadPaymentState({
+    paymentMethod: preferredMethod,
+    otherCurrency: 'USD',
+    paymentNotes: order.notes ? `Pedido ${order.order_code} · ${order.notes}` : `Pedido ${order.order_code}`,
+    tipAmount: 0,
+    tipCurrency: 'USD',
+    paymentsBreakdown: [],
+    selectedGiftCardId: null,
+  })
+}
+
+watch(
+  () => route.query.order,
+  async (orderId) => {
+    if (!orderId || typeof orderId !== 'string' || !businessStore.hasCapability('commerce.catalog')) return
+    try {
+      const order = await getCatalogOrder(orderId)
+      if (order.status === 'completed' || order.status === 'cancelled') {
+        showError(`El pedido ${order.order_code} ya no está disponible para cobrar.`)
+      } else {
+        await loadCatalogOrderIntoPos(order)
+      }
+    } catch (err: any) {
+      showError(err?.message ?? 'No se pudo cargar el pedido en el POS')
+    } finally {
+      const nextQuery = { ...route.query }
+      delete nextQuery.order
+      router.replace({ query: nextQuery })
+    }
+  },
+  { immediate: true },
+)
+
 const posCitaModalRef = ref<InstanceType<typeof CitaFormModal> | null>(null)
 
 const { data: posServiciosData } = useQuery({
@@ -1188,13 +1303,15 @@ const goToAppointmentInCalendar = (appt: any) => {
   posCitaModalRef.value?.open(cita)
 }
 const startRetailOnly = () => {
-  selectedAppointment.value = null; activeSaleType.value = 'retail_only'; clearCart(); resetPayment(); retailClientSearch.value = ''; retailClientPhone.value = ''; retailClientId.value = null; retailClientSuggestions.value = []; retailClientSearchRef.value?.reset(); retailGridRef.value?.reset(); tipAllocations.value = {}; tipManual.value = false; showTipAdjust.value = false; areProductsIncluded.value = false; customTotalAmount.value = null; customTotalCurrency.value = 'USD'; retailDiscountValue.value = 0
+  selectedAppointment.value = null; activeSaleType.value = 'retail_only'; clearCart(); resetPayment(); retailClientSearch.value = ''; retailClientPhone.value = ''; retailClientId.value = null; retailClientSuggestions.value = []; retailClientSearchRef.value?.reset(); retailGridRef.value?.reset(); tipAllocations.value = {}; tipManual.value = false; showTipAdjust.value = false; areProductsIncluded.value = false; customTotalAmount.value = null; customTotalCurrency.value = 'USD'; retailDiscountValue.value = 0; activeCatalogOrder.value = null
 }
 const setTipAllocation = (employeeId: string, value: number) => { tipManual.value = true; tipAllocations.value = { ...tipAllocations.value, [employeeId]: Math.max(0, Number(value || 0)) } }
 
 const retailSaleExtraFields = () => {
-  if (!isTiendaRetail.value || retailCheckout.value.isManualOverride) return {}
+  const orderField = activeCatalogOrder.value ? { catalogOrderId: activeCatalogOrder.value.id } : {}
+  if (!isTiendaRetail.value || retailCheckout.value.isManualOverride) return orderField
   return {
+    ...orderField,
     subtotalAmount: retailCheckout.value.subtotal,
     discountType: retailCheckout.value.discountType,
     discountValue: retailCheckout.value.discountValue,
@@ -1219,6 +1336,7 @@ const handleRetailPayment = async () => {
     resetPayment()
     clearCustomTotal()
     retailDiscountValue.value = 0
+    activeCatalogOrder.value = null
     retailClientSearch.value = ''
     retailClientPhone.value = ''
     retailClientId.value = null
@@ -1377,6 +1495,7 @@ watch(() => cart.value.length, (len) => {
   if (len === 0) {
     clearCustomTotal()
     retailDiscountValue.value = 0
+    activeCatalogOrder.value = null
   }
 })
 
@@ -1459,6 +1578,7 @@ const confirmPayment = async (shouldPrint?: boolean) => {
       resetPayment()
       clearCustomTotal()
       retailDiscountValue.value = 0
+      activeCatalogOrder.value = null
       retailClientSearch.value = ''
       retailClientPhone.value = ''
       retailClientId.value = null

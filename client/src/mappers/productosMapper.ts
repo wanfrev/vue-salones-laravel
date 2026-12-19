@@ -21,6 +21,8 @@ export const mapProductToProducto = (
   status: product.active ? 'Activo' : 'Inactivo',
   isSellable: product.is_sellable ?? true,
   taxExempt: Boolean(product.tax_exempt ?? false),
+  showInPublicCatalog: Boolean(product.show_in_public_catalog ?? false),
+  imageUrl: product.image_url ?? null,
   stockTotal,
   createdAt: product.created_at,
 })
@@ -43,6 +45,7 @@ export const mapProductoFormToProductInsert = (
   active: data.active === 'Activo',
   is_sellable: data.isSellable,
   tax_exempt: Boolean(data.taxExempt ?? false),
+  show_in_public_catalog: Boolean(data.showInPublicCatalog ?? false),
 })
 
 export const mapCategoryToOption = (cat: ProductCategory) => ({

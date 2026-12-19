@@ -4,6 +4,15 @@
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 
+/** Resolves a backend-relative API path (like `/public/products/{id}/image?v=1`) into a full URL. */
+export function resolveApiUrl(path?: string | null): string | null {
+  if (!path) return null
+  if (/^https?:\/\//i.test(path)) return path
+  const base = API_BASE.replace(/\/$/, '')
+  const clean = path.startsWith('/') ? path : `/${path}`
+  return `${base}${clean}`
+}
+
 export type ApiError = {
   message: string
   code?: string

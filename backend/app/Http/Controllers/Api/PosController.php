@@ -143,9 +143,13 @@ class PosController
                 discountAmount: (float) ($data['discount_amount'] ?? 0),
                 taxRate: (float) ($data['tax_rate'] ?? 0),
                 taxAmount: (float) ($data['tax_amount'] ?? 0),
+                catalogOrderId: $data['catalog_order_id'] ?? null,
             );
 
             EntityChanged::safe($businessId, 'transaction', 'created', $txId);
+            if (!empty($data['catalog_order_id'])) {
+                EntityChanged::safe($businessId, 'catalog_order', 'updated', $data['catalog_order_id']);
+            }
             $tx = \App\Models\Transaction::find($txId);
 
             return response()->json(['id' => $txId, 'receipt_code' => $tx ? $tx->receipt_code : null], 201);

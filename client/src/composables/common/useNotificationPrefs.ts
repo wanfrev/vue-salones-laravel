@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
 
-export type NotifType = 'reminder' | 'status_change' | 'new_appointment' | 'unpaid_alert' | 'low_stock' | 'pet_birthday'
+export type NotifType = 'reminder' | 'status_change' | 'new_appointment' | 'unpaid_alert' | 'low_stock' | 'pet_birthday' | 'new_catalog_order'
 
 const STORAGE_KEY = 'luma_notif_prefs'
 
@@ -11,6 +11,7 @@ const DEFAULTS: Record<NotifType, boolean> = {
   unpaid_alert: true,
   low_stock: true,
   pet_birthday: true,
+  new_catalog_order: true,
 }
 
 const TYPE_LABELS: Record<NotifType, string> = {
@@ -20,6 +21,7 @@ const TYPE_LABELS: Record<NotifType, string> = {
   unpaid_alert: 'Citas sin cobrar',
   low_stock: 'Stock bajo',
   pet_birthday: 'Cumpleaños mascotas',
+  new_catalog_order: 'Pedidos del catálogo',
 }
 
 const SOUND_MAP: Partial<Record<NotifType, string>> = {
@@ -29,6 +31,7 @@ const SOUND_MAP: Partial<Record<NotifType, string>> = {
   unpaid_alert: '/sounds/error.mp3',
   low_stock: '/sounds/error.mp3',
   pet_birthday: '/sounds/cumple.mp3',
+  new_catalog_order: '/sounds/nuevacita.mp3',
 }
 
 interface StoredPrefs {
