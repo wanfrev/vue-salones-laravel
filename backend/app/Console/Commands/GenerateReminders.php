@@ -381,7 +381,12 @@ class GenerateReminders extends Command
             ->where('is_active', true)
             ->exists();
 
-        $visits = $this->visitsOf($business->id, $candidates, $business->timezone ?: 'America/Caracas');
+        // Recordatorios (`appointment_reminder`): agrupar SOLO por `group_id` para que dos citas
+        // independientes de la misma clienta el mismo día (ej. 2:30 PM con Maira y 3:30 PM con
+        // Jennifer) reciban dos mensajes separados, cada uno con su hora y profesional.
+        // Seguimientos (`follow_up`, días después de la visita): sí se unifican por clienta + día
+        // para no escribirle dos veces «hace tiempo que no vienes» por la misma jornada.
+        $visits = $this->visitsOf($business->id, $candidates, $business->timezone ?: 'America/Caracas', $isFollowUp);
         $laterByClient = $isFollowUp ? $this->laterAppointments($business->id, $visits) : [];
 
         foreach ($visits as $visit) {
@@ -513,31 +518,46 @@ class GenerateReminders extends Command
 
     /**
      * Agrupa las citas encontradas en VISITAS COMPLETAS, con todas sus citas aunque estén fuera de
-     * la ventana: las que comparten `group_id` y las de la misma clienta el mismo día (hora del
-     * negocio) — un servicio agendado por separado ese día es parte de la misma visita.
+     * la ventana: siempre une las que comparten `group_id`; cuando `$mergeSameDayByClient` es true
+     * (solo para `follow_up`), también une las de la misma clienta el mismo día (hora del negocio).
+     * En `appointment_reminder` (`$mergeSameDayByClient = false`), citas independientes de la misma
+     * clienta el mismo día (distinta hora o profesional, sin `group_id` compartido) se mantienen
+     * separadas para enviar un mensaje por cada cita.
      *
      * @param  \Illuminate\Support\Collection<int, Appointment>  $candidates
      * @return \Illuminate\Support\Collection<int, \Illuminate\Support\Collection<int, Appointment>>
      */
-    private function visitsOf(string $businessId, $candidates, string $timezone)
+    private function visitsOf(string $businessId, $candidates, string $timezone, bool $mergeSameDayByClient = false)
     {
         $clientIds = $candidates->pluck('client_id')->filter()->unique()->values();
         $groupIds = $candidates->pluck('group_id')->filter()->unique()->values();
-        $dayStart = $candidates->min('start_time')->copy()->setTimezone($timezone)->startOfDay()->utc();
-        $dayEnd = $candidates->max('start_time')->copy()->setTimezone($timezone)->endOfDay()->utc();
 
-        $related = Appointment::with(['client', 'service'])
-            ->where('business_id', $businessId)
-            ->whereNotIn('status', ['cancelled', 'no_show'])
-            ->where(function ($q) use ($clientIds, $groupIds, $dayStart, $dayEnd) {
-                $q->whereIn('group_id', $groupIds)
-                    ->orWhere(fn ($s) => $s->whereIn('client_id', $clientIds)->whereBetween('start_time', [$dayStart, $dayEnd]));
-            })
-            ->get();
+        $related = collect();
+        if ($mergeSameDayByClient || $groupIds->isNotEmpty()) {
+            $dayStart = $candidates->min('start_time')->copy()->setTimezone($timezone)->startOfDay()->utc();
+            $dayEnd = $candidates->max('start_time')->copy()->setTimezone($timezone)->endOfDay()->utc();
+
+            $related = Appointment::with(['client', 'service'])
+                ->where('business_id', $businessId)
+                ->whereNotIn('status', ['cancelled', 'no_show'])
+                ->where(function ($q) use ($clientIds, $groupIds, $dayStart, $dayEnd, $mergeSameDayByClient) {
+                    if ($groupIds->isNotEmpty()) {
+                        $q->whereIn('group_id', $groupIds);
+                        if ($mergeSameDayByClient && $clientIds->isNotEmpty()) {
+                            $q->orWhere(fn ($s) => $s->whereIn('client_id', $clientIds)->whereBetween('start_time', [$dayStart, $dayEnd]));
+                        }
+                    } elseif ($mergeSameDayByClient && $clientIds->isNotEmpty()) {
+                        $q->whereIn('client_id', $clientIds)->whereBetween('start_time', [$dayStart, $dayEnd]);
+                    } else {
+                        $q->whereRaw('1 = 0');
+                    }
+                })
+                ->get();
+        }
 
         $pool = $candidates->keyBy('id')->union($related->keyBy('id'));
 
-        // Unión de citas que pertenecen a la misma visita (por grupo o por clienta + día).
+        // Unión de citas que pertenecen a la misma visita (por grupo, y en follow_up también por clienta + día).
         $parent = [];
         $find = function (string $x) use (&$parent, &$find): string {
             $parent[$x] ??= $x;
@@ -551,7 +571,7 @@ class GenerateReminders extends Command
             if ($appt->group_id) {
                 $keys[] = 'g:' . $appt->group_id;
             }
-            if ($appt->client_id) {
+            if ($mergeSameDayByClient && $appt->client_id) {
                 $keys[] = 'c:' . $appt->client_id . ':' . $appt->start_time->copy()->setTimezone($timezone)->toDateString();
             }
             foreach ($keys as $key) {
