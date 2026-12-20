@@ -27,6 +27,9 @@ class FollowUpWhatsAppTest extends TestCase
     /** @var array<int, string> ids de cita a los que se les "envió" el mensaje */
     private array $sentTo = [];
 
+    /** @var array<int, array<int, string>> ids incluidos en cada visita enviada */
+    private array $sentVisits = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -95,8 +98,9 @@ class FollowUpWhatsAppTest extends TestCase
     private function run432(float $offsetHours = 432, string $type = 'follow_up'): void
     {
         $whatsapp = Mockery::mock(WhatsAppService::class);
-        $whatsapp->shouldReceive('sendReminderOutcome')->andReturnUsing(function (Appointment $appt) {
+        $whatsapp->shouldReceive('sendReminderOutcome')->andReturnUsing(function (Appointment $appt, string $body, $visit) {
             $this->sentTo[] = $appt->id;
+            $this->sentVisits[] = collect($visit)->pluck('id')->sort()->values()->all();
 
             return $this->outcome;
         });
@@ -278,5 +282,36 @@ class FollowUpWhatsAppTest extends TestCase
         Carbon::setTestNow('2026-10-24 20:40:00');
         $this->run432(24, 'appointment_reminder');
         $this->assertSame(['tarde-18h'], $this->sentTo);
+    }
+
+    public function test_two_separate_appointments_same_client_same_day_receive_separate_reminders(): void
+    {
+        // Caso reportado: misma clienta el mismo día, dos citas independientes (2:30 PM con Maira
+        // y 3:30 PM con Jennifer). Cada una debe disparar su propio recordatorio con su propia hora.
+        $this->appt('maira-230', 'c-no-volvio', '2026-10-25 18:30:00', '2026-10-25 19:30:00', 'confirmed', null);
+        $this->appt('jennifer-330', 'c-no-volvio', '2026-10-25 19:30:00', '2026-10-25 20:30:00', 'confirmed', null);
+
+        Carbon::setTestNow('2026-10-25 16:30:00'); // 2h antes de 2:30 PM
+        $this->run432(2, 'appointment_reminder');
+        $this->assertSame(['maira-230'], $this->sentTo);
+        $this->assertSame([['maira-230']], $this->sentVisits, 'el mensaje de las 2:30 no debe mezclar la cita de las 3:30');
+
+        Carbon::setTestNow('2026-10-25 17:30:00'); // 2h antes de 3:30 PM
+        $this->run432(2, 'appointment_reminder');
+        $this->assertSame(['maira-230', 'jennifer-330'], $this->sentTo);
+        $this->assertSame([['maira-230'], ['jennifer-330']], $this->sentVisits);
+    }
+
+    public function test_two_separate_grouped_appointments_same_client_same_day_receive_separate_reminders(): void
+    {
+        $this->appt('g1-a', 'c-no-volvio', '2026-10-25 18:30:00', '2026-10-25 19:00:00', 'confirmed', 'grupo-maira');
+        $this->appt('g1-b', 'c-no-volvio', '2026-10-25 18:30:00', '2026-10-25 19:30:00', 'confirmed', 'grupo-maira');
+        $this->appt('g2-a', 'c-no-volvio', '2026-10-25 19:30:00', '2026-10-25 20:30:00', 'confirmed', 'grupo-jennifer');
+
+        Carbon::setTestNow('2026-10-24 18:30:00'); // 24h antes (la ventana ±2.4h cubre ambas citas)
+        $this->run432(24, 'appointment_reminder');
+
+        $this->assertCount(2, $this->sentTo, 'dos grupos independientes el mismo día mandan dos recordatorios');
+        $this->assertSame([['g1-a', 'g1-b'], ['g2-a']], $this->sentVisits);
     }
 }

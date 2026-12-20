@@ -276,16 +276,49 @@ class WhatsAppTemplateVisitTest extends TestCase
         $this->assertSame(1, $this->runConfirmationJobs(['a', 'b', 'c']));
     }
 
-    public function test_services_saved_separately_in_one_booking_session_are_confirmed_once(): void
+    public function test_two_separate_appointments_same_client_same_day_are_confirmed_separately(): void
     {
-        $this->appt('x', 's-manicure', 'p-ana', '2026-10-25 14:00:00', null);
-        $this->appt('y', 's-pedicure', 'p-ana', '2026-10-25 15:00:00', null);
-        $this->appt('z', 's-cejas', 'p-ana', '2026-10-25 16:00:00', null);
-        DB::table('appointments')->whereIn('id', ['x', 'y', 'z'])->update(['created_at' => '2026-10-24 14:00:00']);
-        DB::table('appointments')->where('id', 'y')->update(['created_at' => '2026-10-24 14:00:30']);
-        DB::table('appointments')->where('id', 'z')->update(['created_at' => '2026-10-24 14:01:00']);
+        // Caso reportado: misma clienta el mismo día, agendadas por separado (sin group_id) —
+        // 2:30 PM con Maira y 3:30 PM con Jennifer. Deben salir 2 confirmaciones independientes.
+        $this->appt('maira-230', 's-manicure', 'p-ana', '2026-10-25 18:30:00', null);
+        $this->appt('jennifer-330', 's-pedicure', 'p-luis', '2026-10-25 19:30:00', null);
+        DB::table('appointments')->where('id', 'maira-230')->update(['created_at' => '2026-10-24 14:00:00']);
+        DB::table('appointments')->where('id', 'jennifer-330')->update(['created_at' => '2026-10-24 14:01:00']);
 
-        $this->assertSame(1, $this->runConfirmationJobs(['x', 'y', 'z']));
+        $batches = [];
+        $whatsapp = Mockery::mock(WhatsAppService::class);
+        $whatsapp->shouldReceive('sendConfirmation')->twice()->andReturnUsing(function ($appt, $group) use (&$batches) {
+            $batches[] = $group->pluck('id')->values()->all();
+
+            return true;
+        });
+
+        (new SendAppointmentConfirmationJob('maira-230'))->handle($whatsapp);
+        (new SendAppointmentConfirmationJob('jennifer-330'))->handle($whatsapp);
+
+        $this->assertSame([['maira-230'], ['jennifer-330']], $batches);
+    }
+
+    public function test_grouped_appointment_and_separate_appointment_same_day_are_confirmed_separately(): void
+    {
+        $this->appt('g1-a', 's-manicure', 'p-ana', '2026-10-25 18:30:00', 'grupo-maira');
+        $this->appt('g1-b', 's-cejas', 'p-ana', '2026-10-25 18:30:00', 'grupo-maira');
+        $this->appt('solo-jen', 's-pedicure', 'p-luis', '2026-10-25 19:30:00', null);
+        DB::table('appointments')->whereIn('id', ['g1-a', 'g1-b', 'solo-jen'])->update(['created_at' => '2026-10-24 14:00:00']);
+
+        $batches = [];
+        $whatsapp = Mockery::mock(WhatsAppService::class);
+        $whatsapp->shouldReceive('sendConfirmation')->twice()->andReturnUsing(function ($appt, $group) use (&$batches) {
+            $batches[] = $group->pluck('id')->sort()->values()->all();
+
+            return true;
+        });
+
+        (new SendAppointmentConfirmationJob('solo-jen'))->handle($whatsapp);
+        (new SendAppointmentConfirmationJob('g1-a'))->handle($whatsapp);
+        (new SendAppointmentConfirmationJob('g1-b'))->handle($whatsapp);
+
+        $this->assertSame([['solo-jen'], ['g1-a', 'g1-b']], $batches);
     }
 
     public function test_two_separate_bookings_hours_apart_are_confirmed_separately(): void

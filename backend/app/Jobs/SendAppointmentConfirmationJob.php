@@ -29,9 +29,6 @@ class SendAppointmentConfirmationJob implements ShouldQueue
     /** Marca en `reminders_sent` de cada cita de la visita ya confirmada. */
     public const SENT_MARKER = 'wa:confirmation';
 
-    /** Citas de la misma clienta creadas con menos de esto de diferencia son la misma sesión de agendado. */
-    private const SESSION_MINUTES = 10;
-
     public int $tries = 1;
 
     public function __construct(public string $appointmentId) {}
@@ -44,6 +41,10 @@ class SendAppointmentConfirmationJob implements ShouldQueue
                 return;
             }
 
+            // Solo se agrupan citas que pertenecen explícitamente al mismo `group_id` (una cita
+            // multi-servicio creada en el mismo formulario). Dos citas creadas por separado para la
+            // misma clienta el mismo día (ej. 2:30 PM con Maira y 3:30 PM con Jennifer) son citas
+            // independientes y cada una debe enviar su propia confirmación con su hora y profesional.
             $visit = collect([$appointment]);
             if ($appointment->group_id) {
                 $visit = Appointment::with(['service', 'employeeProfile'])
@@ -51,18 +52,6 @@ class SendAppointmentConfirmationJob implements ShouldQueue
                     ->where('group_id', $appointment->group_id)
                     ->whereNotIn('status', ['cancelled', 'no_show'])
                     ->get();
-            } elseif ($appointment->client_id && $appointment->created_at) {
-                // Servicios agendados por separado en la misma sesión (sin group_id) son una sola
-                // visita: sin esto cada uno mandaba su propia confirmación.
-                $visit = $visit->concat(
-                    Appointment::with(['service', 'employeeProfile'])
-                        ->where('business_id', $appointment->business_id)
-                        ->where('client_id', $appointment->client_id)
-                        ->where('id', '!=', $appointment->id)
-                        ->whereBetween('created_at', [$appointment->created_at->copy()->subMinutes(self::SESSION_MINUTES), $appointment->created_at->copy()->addMinutes(self::SESSION_MINUTES)])
-                        ->whereNotIn('status', ['cancelled', 'no_show'])
-                        ->get()
-                );
             }
 
             // Ya se confirmó esta visita (por otra de sus citas): no se repite.
