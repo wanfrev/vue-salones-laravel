@@ -34,7 +34,7 @@
             </div>
           </div>
 
-          <div v-if="mode === 'existing'">
+          <div v-if="mode === 'existing'" class="space-y-2">
             <FormSearchSelect
               v-model="form.employeeId"
               :options="workerOptions"
@@ -43,6 +43,26 @@
               :search-placeholder="t('recruiters.form.searchWorker')"
               required
             />
+
+            <div v-if="selectedWorker" class="rounded-xl border border-border-subtle bg-bg-secondary/40 px-3 py-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-text">{{ selectedWorker.name }}</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                  :class="selectedWorker.active ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'">
+                  {{ selectedWorker.active ? t('recruiters.form.workerActive') : t('recruiters.workerInactiveBadge') }}
+                </span>
+              </div>
+              <p class="mt-1 text-text-secondary">
+                <span>{{ selectedWorker.companies.length > 0 ? selectedWorker.companies.join(', ') : t('recruiters.form.workerNoCompany') }}</span>
+                <span v-if="selectedWorker.phone"> · {{ selectedWorker.phone }}</span>
+              </p>
+              <p class="mt-1 text-[11px] text-text-muted">{{ t('recruiters.form.homonymHint') }}</p>
+              <button v-if="editing && editing.employeeId" type="button"
+                class="mt-1.5 text-[11px] font-semibold text-primary hover:underline"
+                @click="unlinkToCandidate">
+                {{ t('recruiters.form.unlinkToCandidate') }}
+              </button>
+            </div>
           </div>
 
           <div v-else class="space-y-3">
@@ -211,18 +231,34 @@ const switchMode = (next: 'existing' | 'candidate') => {
   }
 }
 
+const unlinkToCandidate = () => {
+  const prevPhone = selectedWorker.value?.phone ?? null
+  mode.value = 'candidate'
+  form.employeeId = ''
+  if (prevPhone && form.candidatePhone === prevPhone) {
+    form.candidatePhone = ''
+  }
+}
+
 const workerOptions = computed(() =>
   props.workers.map((w) => {
     const isCurrentRow = props.editing?.employeeId === w.id
     const disabled = w.alreadyClaimed && !isCurrentRow
-    const companiesText = w.companies.length > 0 ? ` · ${w.companies.join(', ')}` : ''
+    const parts: string[] = [w.name]
+    if (!w.active) parts[0] = `${w.name} (${t('recruiters.form.workerInactive')})`
+    if (w.companies.length > 0) parts.push(w.companies.join(', '))
+    if (w.phone) parts.push(w.phone)
     const claimedTag = disabled ? ` (${t('recruiters.form.alreadyClaimed')})` : ''
     return {
       value: w.id,
-      label: `${w.name}${companiesText}${claimedTag}`,
+      label: `${parts.join(' · ')}${claimedTag}`,
       disabled,
     }
   }),
+)
+
+const selectedWorker = computed(() =>
+  form.employeeId ? props.workers.find(w => w.id === form.employeeId) ?? null : null,
 )
 
 const canSubmit = computed(() => {

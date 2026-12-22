@@ -264,6 +264,68 @@ class StaffingRecruiterServicesTest extends TestCase
         $svc->update($row['id'], ['notes' => 'hijack'], $this->bizId, $this->recruiterB, isAdmin: false);
     }
 
+    public function test_recruiter_can_delete_or_unlink_own_active_recruitment_and_cannot_delete_others(): void
+    {
+        $svc = new StaffingRecruitmentService();
+        $row = $svc->store(['employee_id' => $this->worker1, 'recruited_at' => '2026-12-15'], $this->bizId, $this->recruiterA, isAdmin: false);
+        $this->assertSame('active', $row['status']);
+
+        // Recruiter A can unlink a mistakenly picked worker back to a pending candidate.
+        $unlinked = $svc->update($row['id'], [
+            'employee_id' => null,
+            'candidate_name' => 'Laura Garcia (nueva)',
+            'candidate_phone' => '555-7777',
+        ], $this->bizId, $this->recruiterA, isAdmin: false);
+        $this->assertSame('pending', $unlinked['status']);
+        $this->assertNull($unlinked['employeeId']);
+        $this->assertSame('Laura Garcia (nueva)', $unlinked['candidateName']);
+
+        // Re-link to worker1, then swap directly to worker2 -> candidateName syncs cleanly.
+        $svc->update($row['id'], ['employee_id' => $this->worker1], $this->bizId, $this->recruiterA, isAdmin: false);
+        $swapped = $svc->update($row['id'], ['employee_id' => $this->worker2], $this->bizId, $this->recruiterA, isAdmin: false);
+        $this->assertSame('active', $swapped['status']);
+        $this->assertSame($this->worker2, $swapped['employeeId']);
+        $this->assertSame('Maria Lopez', $swapped['candidateName']);
+
+        // Recruiter B STILL cannot delete Recruiter A's row.
+        try {
+            $svc->destroy($row['id'], $this->bizId, $this->recruiterB, isAdmin: false);
+            $this->fail('Expected NotFoundHttpException when another recruiter tries to delete.');
+        } catch (NotFoundHttpException) {
+            // expected
+        }
+
+        // Recruiter A CAN delete their own active recruitment directly, freeing the worker.
+        $svc->destroy($row['id'], $this->bizId, $this->recruiterA, isAdmin: false);
+        $this->assertCount(0, $svc->list($this->bizId, $this->recruiterA, isAdmin: false));
+    }
+
+    public function test_worker_picker_orders_active_workers_first_and_exposes_phone(): void
+    {
+        $inactiveWorker = Str::uuid()->toString();
+        DB::table('profiles')->insert([
+            'id' => $inactiveWorker,
+            'business_id' => $this->bizId,
+            'full_name' => 'Aaa Inactiva',
+            'role' => 'empleado',
+            'email' => 'staffing-inactive@no-login.internal',
+            'phone' => '555-0000',
+            'active' => false,
+            'is_recruiter' => false,
+        ]);
+
+        $svc = new StaffingRecruitmentService();
+        $workers = $svc->workerPicker($this->bizId, $this->recruiterA, isAdmin: false);
+
+        // Even though 'Aaa Inactiva' sorts alphabetically first, active workers must come first.
+        $this->assertCount(3, $workers);
+        $this->assertTrue($workers[0]['active']);
+        $this->assertTrue($workers[1]['active']);
+        $this->assertFalse($workers[2]['active']);
+        $this->assertSame('Aaa Inactiva', $workers[2]['name']);
+        $this->assertSame('555-0000', $workers[2]['phone']);
+    }
+
     public function test_vendedora_roster_excludes_pure_recruiters(): void
     {
         $leadSvc = new LeadService();

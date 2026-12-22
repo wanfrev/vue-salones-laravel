@@ -135,6 +135,7 @@ class StaffingRecruitmentService
         $workersQuery = Profile::query()
             ->where('business_id', $businessId)
             ->where('role', 'empleado')
+            ->orderByDesc('active')
             ->orderBy('full_name');
 
         if ($hasFlag) {
@@ -334,14 +335,14 @@ class StaffingRecruitmentService
                 throw new RuntimeException('El nombre del empleado o candidato es obligatorio.');
             }
             $updates['candidate_name'] = $name;
-        } elseif ($linkedEmployee && $recruitment->employee_id === null) {
-            // Linking a pending candidate to an actual worker syncs their official payroll name.
+        } elseif ($linkedEmployee && $recruitment->employee_id !== $linkedEmployee->id) {
+            // Linking (or swapping) to an actual worker syncs their official payroll name.
             $updates['candidate_name'] = $linkedEmployee->full_name;
         }
 
         if (array_key_exists('candidate_phone', $data)) {
             $updates['candidate_phone'] = trim((string) $data['candidate_phone']) ?: null;
-        } elseif ($linkedEmployee && !$recruitment->candidate_phone && $linkedEmployee->phone) {
+        } elseif ($linkedEmployee && $recruitment->employee_id !== $linkedEmployee->id && $linkedEmployee->phone) {
             $updates['candidate_phone'] = $linkedEmployee->phone;
         }
 
@@ -413,12 +414,9 @@ class StaffingRecruitmentService
     {
         $recruitment = $this->findForViewer($id, $businessId, $viewerId, $isAdmin);
 
-        // A recruiter can remove their own pending/unlinked entries; once linked/active, only
-        // admin can delete (or deactivate) so payroll history cannot be silently altered.
-        if (!$isAdmin && $recruitment->status !== StaffingRecruitment::STATUS_PENDING) {
-            throw new RuntimeException('Solo administración puede eliminar un reclutamiento ya vinculado o activo.');
-        }
-
+        // Recruiters may delete their own recruitments (even if already linked/active, e.g. when
+        // they accidentally linked a homonym). Already-paid weekly payouts keep their own frozen
+        // snapshot in staffing_recruiter_payouts, and findForViewer enforces strict ownership.
         $recruitment->delete();
     }
 
