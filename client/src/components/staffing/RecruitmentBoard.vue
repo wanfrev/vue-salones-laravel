@@ -94,7 +94,13 @@
           <tbody class="divide-y divide-border-subtle">
             <tr v-for="row in filtered" :key="row.id" class="transition-colors hover:bg-bg-secondary/30">
               <td class="px-4 py-2.5">
-                <p class="font-medium text-text">{{ row.employeeName || row.candidateName }}</p>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="font-medium text-text">{{ row.employeeName || row.candidateName }}</p>
+                  <span v-if="row.employeeId && row.employeeActive === false"
+                    class="rounded-full bg-bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-text-muted">
+                    {{ t('recruiters.workerInactiveBadge') }}
+                  </span>
+                </div>
                 <p v-if="!row.employeeId" class="text-xs text-warning">{{ t('recruiters.unlinkedHint') }}</p>
                 <p v-else-if="row.candidatePhone" class="text-xs text-text-muted">{{ row.candidatePhone }}</p>
                 <p v-if="row.notes" class="mt-0.5 line-clamp-1 text-xs text-text-muted">{{ row.notes }}</p>
@@ -136,7 +142,7 @@
                     :title="t('recruiters.action.edit')" :aria-label="t('recruiters.action.edit')" @click="openEdit(row)">
                     <PenIcon class="h-4 w-4" />
                   </button>
-                  <button v-if="isAdmin || row.status === 'pending'" type="button"
+                  <button type="button"
                     class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-danger/10 hover:text-danger"
                     :title="t('recruiters.action.delete')" :aria-label="t('recruiters.action.delete')" @click="confirmDelete(row)">
                     <TrashBin2Icon class="h-4 w-4" />
@@ -293,7 +299,11 @@ const handleSave = (payload: RecruitmentInput, editingId?: string) => {
 }
 
 const confirmDelete = (row: RecruitmentRow) => {
-  if (!window.confirm(t('recruiters.confirmDeleteRow', { name: row.employeeName || row.candidateName }))) return
+  const name = row.employeeName || row.candidateName
+  const msg = row.employeeId
+    ? t('recruiters.confirmDeleteLinked', { name })
+    : t('recruiters.confirmDeleteRow', { name })
+  if (!window.confirm(msg)) return
   ctx.deleteMutation.mutate(row.id)
 }
 </script>
