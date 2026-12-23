@@ -39,7 +39,7 @@ function Send-Alert([string]$Message) {
   try { & msg.exe $env:USERNAME /TIME:0 "Respaldo de Luma: $Message" 2>$null } catch { }
 }
 
-$sshOpts = @('-i', $KeyPath, '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=20')
+$sshOpts = @('-i', $KeyPath, '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=20')
 
 function Invoke-Remote([string]$Command) {
   $out = & ssh.exe @sshOpts "$User@$Server" $Command
@@ -84,6 +84,15 @@ try {
     Move-Item -Path $part -Destination $local
     Write-Log ('Descargado {0} ({1:N1} MB, SHA-256 verificado)' -f $name, ((Get-Item $local).Length / 1MB))
   }
+
+  # Limpiar descargas parciales viejas (> 24 h) para no acumular basura
+  $partCutoff = (Get-Date).AddHours(-24)
+  Get-ChildItem -Path $Destination -Filter 'luma-*.part' -ErrorAction SilentlyContinue |
+    Where-Object { $_.LastWriteTime -lt $partCutoff } |
+    ForEach-Object {
+      Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue
+      Write-Log "Eliminado parcial huérfano: $($_.Name)"
+    }
 
   # Retención local
   Get-ChildItem -Path $Destination -Filter 'luma-*.tar.age' |
