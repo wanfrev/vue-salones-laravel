@@ -89,10 +89,17 @@ crontab -l > "$WORK/misc/root-crontab.txt" 2>/dev/null || true
 cp /usr/local/bin/backup-postgres.sh "$WORK/misc/" 2>/dev/null || true
 
 OUT="$OUT_DIR/luma-$STAMP.tar.age"
+# Incluir nginx y php hardening solo si existen en el servidor.
+TAR_EXTRA=()
+[ -e "$NGINX_DIR" ] && TAR_EXTRA+=("${NGINX_DIR#/}")
+[ -e "$PHP_INI" ] && TAR_EXTRA+=("${PHP_INI#/}")
+if [ "${#TAR_EXTRA[@]}" -gt 0 ]; then
+  TAR_EXTRA=(-C / "${TAR_EXTRA[@]}")
+fi
 # -h sigue los enlaces simbólicos (los dumps y los sites-enabled de nginx entran como archivos).
 tar --warning=no-file-changed -chf - -C "$WORK" db misc \
     -C "$APP_DIR" .env storage/app \
-    -C / "${NGINX_DIR#/}" "${PHP_INI#/}" \
+    "${TAR_EXTRA[@]}" \
   | age -R "$RECIPIENTS" -o "$OUT.part"
 mv "$OUT.part" "$OUT"
 
