@@ -237,28 +237,16 @@
         <!-- Cliente Opcional -->
         <div class="border-t border-border pt-3">
           <label class="block text-xs font-semibold text-text-secondary mb-1">Cliente asignado (opcional)</label>
-          <div class="relative">
-            <input
-              v-model="directServiceClientSearch"
-              @input="onDirectServiceSearchClients(directServiceClientSearch)"
-              placeholder="Buscar cliente por nombre o teléfono..."
-              class="w-full rounded-xl border border-border bg-bg-secondary pl-9 pr-3 py-2.5 text-sm text-text outline-none focus:border-primary"
-            />
-            <div class="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-            </div>
-            <div v-if="directServiceClientSuggestions.length > 0" class="absolute left-0 right-0 top-full z-30 mt-1 max-h-40 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg">
-              <button
-                v-for="c in directServiceClientSuggestions"
-                :key="c.id"
-                @click="selectDirectServiceClient(c)"
-                class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs text-text hover:bg-bg-secondary"
-              >
-                <span class="font-medium">{{ c.full_name }}</span>
-                <span class="text-text-muted text-[10px]">{{ c.phone }}</span>
-              </button>
-            </div>
-          </div>
+          <RetailClientSearch
+            ref="directServiceClientSearchRef"
+            :client-suggestions="directServiceClientSuggestions"
+            :branch-id="branchId"
+            :show-inline-phone-fallback="false"
+            @select-client="selectDirectServiceClient"
+            @clear-client="clearDirectServiceClient"
+            @search-clients="onDirectServiceSearchClients"
+            @update:client-name="directServiceClientSearch = $event; directServiceClientId = null"
+          />
         </div>
       </div>
 
@@ -318,7 +306,9 @@
         <RetailClientSearch
           ref="retailClientSearchRef"
           :client-suggestions="retailClientSuggestions"
+          :branch-id="branchId"
           @select-client="selectRetailClient"
+          @clear-client="clearRetailClient"
           @search-clients="onRetailSearchClients"
           @update:client-name="retailClientSearch = $event; retailClientId = null"
           @update:client-phone="retailClientPhone = $event"
@@ -677,8 +667,8 @@ const pendingEmployeeId = ref('')
 const pendingAssistantId = ref('')
 const directServiceClientId = ref<string | null>(null)
 const directServiceClientSearch = ref('')
-const directServiceClientSuggestions = ref<{ id: string; full_name: string; phone: string }[]>([])
-let directServiceSearchTimeout: ReturnType<typeof setTimeout> | null = null
+const directServiceClientSuggestions = ref<{ id: string; full_name: string; phone: string; client_code?: string | null; document_id?: string | null }[]>([])
+const directServiceClientSearchRef = ref<InstanceType<typeof RetailClientSearch> | null>(null)
 let directServiceSearchSeq = 0
 
 const onPendingServiceChange = () => {
@@ -733,6 +723,7 @@ const startDirectService = () => {
   directServiceClientId.value = null
   directServiceClientSearch.value = ''
   directServiceClientSuggestions.value = []
+  directServiceClientSearchRef.value?.reset()
   tipAllocations.value = {}
   tipManual.value = false
   showTipAdjust.value = false
@@ -749,35 +740,39 @@ const cancelDirectService = () => {
   directServiceClientId.value = null
   directServiceClientSearch.value = ''
   directServiceClientSuggestions.value = []
+  directServiceClientSearchRef.value?.reset()
   resetPayment()
   clearCart()
 }
 
-const selectDirectServiceClient = (client: { id: string; full_name: string; phone: string }) => {
+const selectDirectServiceClient = (client: { id: string; full_name: string; phone: string; client_code?: string | null; document_id?: string | null }) => {
   directServiceClientId.value = client.id
   directServiceClientSearch.value = client.full_name
   directServiceClientSuggestions.value = []
 }
 
-const onDirectServiceSearchClients = (query: string) => {
-  if (directServiceSearchTimeout) clearTimeout(directServiceSearchTimeout)
+const clearDirectServiceClient = () => {
+  directServiceClientId.value = null
+  directServiceClientSearch.value = ''
+  directServiceClientSuggestions.value = []
+}
+
+const onDirectServiceSearchClients = async (query: string) => {
   if (!businessId.value || !query.trim()) {
     directServiceClientSuggestions.value = []
     return
   }
   const seq = ++directServiceSearchSeq
-  directServiceSearchTimeout = setTimeout(async () => {
-    try {
-      const results = await searchClients(businessId.value!, query, branchId.value)
-      if (seq === directServiceSearchSeq) {
-        directServiceClientSuggestions.value = results
-      }
-    } catch {
-      if (seq === directServiceSearchSeq) {
-        directServiceClientSuggestions.value = []
-      }
+  try {
+    const results = await searchClients(businessId.value, query, branchId.value)
+    if (seq === directServiceSearchSeq) {
+      directServiceClientSuggestions.value = results
     }
-  }, 200)
+  } catch {
+    if (seq === directServiceSearchSeq) {
+      directServiceClientSuggestions.value = []
+    }
+  }
 }
 
 const mobilePaymentOpen = ref(false)
@@ -798,7 +793,7 @@ const tipManual = ref(false)
 const retailClientSearch = ref('')
 const retailClientId = ref<string | null>(null)
 const retailClientPhone = ref('')
-const retailClientSuggestions = ref<{ id: string; full_name: string; phone: string; client_code?: string | null }[]>([])
+const retailClientSuggestions = ref<{ id: string; full_name: string; phone: string; client_code?: string | null; document_id?: string | null }[]>([])
 let retailSearchSeq = 0
 const retailClientSearchRef = ref<InstanceType<typeof RetailClientSearch> | null>(null)
 const retailGridRef = ref<InstanceType<typeof RetailProductGrid> | null>(null)
@@ -877,7 +872,7 @@ const resumeHeldSaleAction = async (sale: HeldSale) => {
     retailClientSearch.value = full.client_name ?? ''
     retailClientId.value = full.client_id
     retailClientPhone.value = full.client_phone ?? ''
-    retailClientSearchRef.value?.setClient({ name: full.client_name ?? '', phone: full.client_phone ?? '' })
+    retailClientSearchRef.value?.setClient({ id: full.client_id, name: full.client_name ?? '', phone: full.client_phone ?? '' })
     customTotalAmount.value = full.custom_total_amount
     customTotalCurrency.value = full.custom_total_currency ?? 'USD'
     areProductsIncluded.value = full.are_products_included
@@ -1058,12 +1053,18 @@ const addAppointmentProduct = (product: any) => {
   showAddProductModal.value = false
 }
 
-const selectRetailClient = (client: { id: string; full_name: string; phone: string }) => {
+const selectRetailClient = (client: { id: string; full_name: string; phone: string; client_code?: string | null; document_id?: string | null }) => {
   retailClientId.value = client.id
   retailClientSearch.value = client.full_name
   retailClientPhone.value = client.phone
   retailClientSuggestions.value = []
-  retailClientSearchRef.value?.reset()
+}
+
+const clearRetailClient = () => {
+  retailClientId.value = null
+  retailClientSearch.value = ''
+  retailClientPhone.value = ''
+  retailClientSuggestions.value = []
 }
 
 const onRetailSearchClients = async (query: string) => {

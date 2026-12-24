@@ -222,6 +222,8 @@ const MOVEMENT_TYPE_LABELS: Record<string, string> = {
   transfer_in: 'Transferencia (entrada)',
   transfer_out: 'Transferencia (salida)',
   return: 'Devolución',
+  exchange_in: 'Cambio (entrada)',
+  exchange_out: 'Cambio (salida)',
   consumption: 'Consumo',
 }
 

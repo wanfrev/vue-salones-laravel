@@ -109,11 +109,19 @@ export const deleteCliente = async (clientId: string): Promise<void> => {
   }
 }
 
+export interface QuickClientInput {
+  fullName: string
+  phone: string
+  documentId?: string | null
+}
+
+export type QuickClientResult = Pick<Client, 'id' | 'full_name' | 'phone' | 'client_code' | 'document_id'>
+
 export const searchClients = async (
   _businessId: string,
   query: string,
   branchId?: string | null
-): Promise<Pick<Client, 'id' | 'full_name' | 'phone' | 'client_code'>[]> => {
+): Promise<QuickClientResult[]> => {
   const q = query.trim()
   if (!q) return []
 
@@ -123,7 +131,32 @@ export const searchClients = async (
   }
 
   const results = await apiRequest<Client[]>('GET', path)
-  return results.map(c => ({ id: c.id, full_name: toTitleCase(c.full_name), phone: c.phone, client_code: c.client_code }))
+  return results.map(c => ({
+    id: c.id,
+    full_name: toTitleCase(c.full_name),
+    phone: c.phone,
+    client_code: c.client_code ?? null,
+    document_id: c.document_id ?? null,
+  }))
+}
+
+export const createQuickClient = async (
+  input: QuickClientInput,
+  branchId?: string | null
+): Promise<QuickClientResult> => {
+  const created = await apiRequest<Client>('POST', '/clients', {
+    full_name: input.fullName.trim(),
+    phone: input.phone.trim(),
+    document_id: input.documentId?.trim() || null,
+    branch_id: branchId ?? null,
+  })
+  return {
+    id: created.id,
+    full_name: toTitleCase(created.full_name),
+    phone: created.phone,
+    client_code: created.client_code ?? null,
+    document_id: created.document_id ?? null,
+  }
 }
 
 export const findOrCreateClientByPhone = async (

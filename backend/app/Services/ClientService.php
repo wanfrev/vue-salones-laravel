@@ -357,15 +357,16 @@ class ClientService
 
     public function search(string $businessId, string $query, ?string $branchId = null): Collection
     {
-        $term = $query . '%';
+        $term = '%' . trim($query) . '%';
+        $op = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $q = Client::query()
             ->where('business_id', $businessId)
-            ->where(function ($q) use ($term) {
-                $q->where('full_name', 'ilike', $term)
-                  ->orWhere('phone', 'ilike', $term)
-                  ->orWhere('client_code', 'ilike', $term)
-                  ->orWhere('document_id', 'ilike', $term);
+            ->where(function ($q) use ($term, $op) {
+                $q->where('full_name', $op, $term)
+                  ->orWhere('phone', $op, $term)
+                  ->orWhere('client_code', $op, $term)
+                  ->orWhere('document_id', $op, $term);
             })
             ->orderBy('full_name')
             ->limit(20);

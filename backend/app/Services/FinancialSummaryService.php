@@ -213,7 +213,7 @@ class FinancialSummaryService
                 });
             })
             ->where('inventory_movements.business_id', $businessId)
-            ->whereIn('inventory_movements.movement_type', ['sale', 'consumption'])
+            ->whereIn('inventory_movements.movement_type', ['sale', 'consumption', 'exchange_out'])
             ->where(function ($q) {
                 $q->whereNull('transactions.id')
                   ->orWhereNotIn('transactions.method', ['credito', 'cortesia']);
@@ -288,6 +288,39 @@ class FinancialSummaryService
 
             $totalIncome -= $totalRefunds;
             $localIncome -= $totalRefunds;
+        }
+
+        // Cambios de mercancía: las unidades devueltas que reingresan a stock reducen el COGS
+        // (las nuevas ya se suman arriba mediante movement_type = 'exchange_out').
+        if (Schema::hasTable('exchanges') && Schema::hasTable('exchange_items')) {
+            $exRestockQuery = DB::table('exchange_items')
+                ->join('exchanges', 'exchange_items.exchange_id', '=', 'exchanges.id')
+                ->leftJoin('products', 'exchange_items.product_id', '=', 'products.id')
+                ->leftJoin('product_variants', 'exchange_items.variant_id', '=', 'product_variants.id')
+                ->where('exchanges.business_id', $businessId)
+                ->where('exchange_items.direction', 'returned')
+                ->where('exchange_items.restock', true);
+
+            if ($start && $end) {
+                $exRestockQuery->whereBetween('exchanges.created_at', [$this->toUtc($start, $tz), $this->toUtc($end, $tz)]);
+            }
+            if ($branchId) {
+                $exRestockQuery->where(function ($q) use ($branchId) {
+                    $q->whereNull('exchanges.branch_id')->orWhere('exchanges.branch_id', $branchId);
+                });
+            }
+
+            $exchangeRestockedCogs = (float) $exRestockQuery->selectRaw('
+                COALESCE(SUM(
+                    ABS(exchange_items.quantity) * COALESCE(
+                        NULLIF(exchange_items.unit_cost, 0),
+                        NULLIF(product_variants.unit_cost, 0),
+                        NULLIF(products.unit_cost, 0),
+                        0
+                    )
+                ), 0) as total
+            ')->value('total');
+            $totalCogs = max(0.0, $totalCogs - $exchangeRestockedCogs);
         }
 
         $profit = $totalIncome - ($totalExpenses + $totalConsumptions);

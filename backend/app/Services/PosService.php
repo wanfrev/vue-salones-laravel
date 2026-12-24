@@ -614,9 +614,17 @@ class PosService
         $rate = $exchangeRate ?: 1;
 
         $clientName = $clientNameInput;
-        if (!$clientName && $clientId) {
+        $resolvedClientPhone = $clientPhoneInput;
+        if ($clientId) {
             $client = \App\Models\Client::where('business_id', $businessId)->find($clientId);
-            $clientName = $client?->full_name;
+            if ($client) {
+                if (!$clientName) {
+                    $clientName = $client->full_name;
+                }
+                if (!$resolvedClientPhone) {
+                    $resolvedClientPhone = $client->phone;
+                }
+            }
         }
 
         if (!$clientId && !empty($clientNameInput) && !empty($clientPhoneInput)) {
@@ -629,13 +637,14 @@ class PosService
             ]);
             $clientId = $client->id;
             $clientName = $client->full_name;
+            $resolvedClientPhone = $client->phone;
         }
         
-        $clientInfoStr = $clientName ? ($clientPhoneInput ? "{$clientName} ({$clientPhoneInput})" : $clientName) : null;
+        $clientInfoStr = $clientName ? ($resolvedClientPhone ? "{$clientName} ({$resolvedClientPhone})" : $clientName) : null;
 
         return DB::transaction(function () use (
             $totalAmount, $method, $products, $notes, $rate,
-            $paymentsBreakdown, $clientId, $businessId, $branchId, $createdBy, $clientInfoStr, $clientName,
+            $paymentsBreakdown, $clientId, $resolvedClientPhone, $businessId, $branchId, $createdBy, $clientInfoStr, $clientName,
             $paidAt, $paidDate,
             $subtotalAmount, $discountType, $discountValue, $discountAmount, $taxRate, $taxAmount,
             $catalogOrderId
@@ -789,7 +798,7 @@ class PosService
             );
             $this->createCreditRecord(
                 $businessId, $branchId, $method, $totalAmount,
-                $clientId, $resolvedClientName, null,
+                $clientId, $resolvedClientName, $resolvedClientPhone,
                 $tx->id, $createdBy, $paidAt,
                 paymentsBreakdown: $paymentsBreakdown,
             );

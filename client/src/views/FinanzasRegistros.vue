@@ -146,6 +146,9 @@
                   <button @click.stop="summaryCtx.startEdit(inv)" class="rounded-md bg-primary/10 p-1.5 text-primary transition-theme hover:bg-primary/20" title="Editar">
                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                   </button>
+                  <button v-if="!inv.isAppointmentSale && inv.paymentMethod !== 'credito' && inv.paymentMethod !== 'cortesia'" @click.stop="openExchangeModal(inv)" class="rounded-md bg-info/10 p-1.5 text-info transition-theme hover:bg-info/20" title="Cambiar" aria-label="Cambiar">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+                  </button>
                   <button v-if="!inv.isAppointmentSale && inv.paymentMethod !== 'credito' && inv.paymentMethod !== 'cortesia'" @click.stop="openRefundModal(inv)" class="rounded-md bg-warning/10 p-1.5 text-warning transition-theme hover:bg-warning/20" title="Devolver" aria-label="Devolver">
                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
                   </button>
@@ -210,6 +213,10 @@
               <button @click.stop="summaryCtx.startEdit(inv)" class="flex items-center justify-center gap-1 flex-1 rounded-lg py-1.5 text-xs text-primary hover:bg-primary/10 transition-colors mt-1 border border-primary/10">
                 <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                 Editar
+              </button>
+              <button v-if="!inv.isAppointmentSale && inv.paymentMethod !== 'credito' && inv.paymentMethod !== 'cortesia'" @click.stop="openExchangeModal(inv)" class="flex items-center justify-center gap-1 flex-1 rounded-lg py-1.5 text-xs text-info hover:bg-info/10 transition-colors mt-1 border border-info/20">
+                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+                Cambiar
               </button>
               <button v-if="!inv.isAppointmentSale && inv.paymentMethod !== 'credito' && inv.paymentMethod !== 'cortesia'" @click.stop="openRefundModal(inv)" class="flex items-center justify-center gap-1 flex-1 rounded-lg py-1.5 text-xs text-warning hover:bg-warning/10 transition-colors mt-1 border border-warning/20">
                 <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
@@ -336,6 +343,11 @@
     :invoice-label="refundLabel"
     @close="refundTxId = null"
   />
+  <ExchangeModal
+    :transaction-id="exchangeTxId"
+    :invoice-label="exchangeLabel"
+    @close="exchangeTxId = null"
+  />
 </template>
 
 <script setup lang="ts">
@@ -363,6 +375,7 @@ import RecordSection from '../components/finanzas/RecordSection.vue'
 import EditCobroModal from '../components/finanzas/EditCobroModal.vue'
 import CobroActionsModal from '../components/finanzas/CobroActionsModal.vue'
 import RefundModal from '../components/finanzas/RefundModal.vue'
+import ExchangeModal from '../components/finanzas/ExchangeModal.vue'
 
 type PeriodValue = 'day' | 'custom' | 'week' | 'month' | 'quarter' | 'year'
 type TipoRegistros = 'gastos' | 'pagos' | 'transacciones' | 'cobros' | 'ventas-productos' | 'propinas'
@@ -541,6 +554,13 @@ const refundLabel = ref<string>('')
 const openRefundModal = (inv: any) => {
   refundTxId.value = inv.id
   refundLabel.value = inv.receiptCode ? `Factura ${inv.receiptCode}` : (inv.clientName || 'Venta directa')
+}
+
+const exchangeTxId = ref<string | null>(null)
+const exchangeLabel = ref<string>('')
+const openExchangeModal = (inv: any) => {
+  exchangeTxId.value = inv.id
+  exchangeLabel.value = inv.receiptCode ? `Factura ${inv.receiptCode}` : (inv.clientName || 'Venta directa')
 }
 </script>
 
