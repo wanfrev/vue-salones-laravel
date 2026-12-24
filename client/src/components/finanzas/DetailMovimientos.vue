@@ -17,6 +17,7 @@ import {
 import { ServicioFormModal } from '../../components/modals'
 import { ModalBase } from '../../components/common'
 import RefundModal from './RefundModal.vue'
+import ExchangeModal from './ExchangeModal.vue'
 import type { Servicio, ServicioFormData } from '../../types/servicio'
 
 const props = defineProps<{
@@ -36,7 +37,7 @@ const { formatUSD, formatSecondary, formatVESEs } = useCurrency()
 const headClass = 'text-[11px] font-bold uppercase tracking-wider text-text-muted'
 const iconBtn = 'rounded-lg p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary disabled:opacity-50'
 const gCobros = 'lg:grid lg:grid-cols-[5.5rem_minmax(0,1.1fr)_minmax(0,1.2fr)_6rem_8rem_4.5rem] lg:items-center lg:gap-3'
-const gVentasInv = 'lg:grid lg:grid-cols-[5.5rem_minmax(0,1.6fr)_4rem_7rem_7rem_7.25rem] lg:items-center lg:gap-3'
+const gVentasInv = 'lg:grid lg:grid-cols-[5.5rem_minmax(0,1.6fr)_4rem_7rem_7rem_8.75rem] lg:items-center lg:gap-3'
 const gVentasRow = 'lg:grid lg:grid-cols-[5rem_minmax(0,1.6fr)_3rem_4.5rem_6rem_6.5rem_2.5rem] lg:items-center lg:gap-3'
 const gServicios = 'md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_6.5rem_5rem_5rem_4.5rem] md:items-center md:gap-3'
 const gGastos = 'md:grid md:grid-cols-[5.5rem_minmax(0,1.4fr)_6rem_8rem_4.5rem] md:items-center md:gap-3'
@@ -78,6 +79,12 @@ const refundLabel = ref<string>('')
 const openRefundModal = (inv: any) => {
   refundTxId.value = inv.id
   refundLabel.value = inv.receiptCode ? `Factura ${inv.receiptCode}` : (inv.clientName || 'Venta directa')
+}
+const exchangeTxId = ref<string | null>(null)
+const exchangeLabel = ref<string>('')
+const openExchangeModal = (inv: any) => {
+  exchangeTxId.value = inv.id
+  exchangeLabel.value = inv.receiptCode ? `Factura ${inv.receiptCode}` : (inv.clientName || 'Venta directa')
 }
 
 const cobrosSearch = ref('')
@@ -439,6 +446,12 @@ const confirmDeleteServicio = async () => {
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                       </svg>
                     </button>
+                    <button v-if="!inv.isAppointmentSale && inv.paymentMethod !== 'credito' && inv.paymentMethod !== 'cortesia'" @click.stop="openExchangeModal(inv)"
+                      :class="[iconBtn, 'hover:!bg-info/10 hover:!text-info']" title="Cambiar" aria-label="Cambiar">
+                      <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                      </svg>
+                    </button>
                     <button v-if="!inv.isAppointmentSale && inv.paymentMethod !== 'credito' && inv.paymentMethod !== 'cortesia'" @click.stop="openRefundModal(inv)"
                       :class="[iconBtn, 'hover:!bg-warning/10 hover:!text-warning']" title="Devolver" aria-label="Devolver">
                       <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -775,5 +788,10 @@ const confirmDeleteServicio = async () => {
     :transaction-id="refundTxId"
     :invoice-label="refundLabel"
     @close="refundTxId = null"
+  />
+  <ExchangeModal
+    :transaction-id="exchangeTxId"
+    :invoice-label="exchangeLabel"
+    @close="exchangeTxId = null"
   />
 </template>

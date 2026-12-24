@@ -237,7 +237,7 @@ class RefundService
     /**
      * @return array<string, array{key:string, product_id:string, variant_id:?string, location_id:?string, product_name:string, variant_name:?string, quantity_sold:float, unit_price:float, unit_cost:float}>
      */
-    private function soldLinesFor(string $businessId, Transaction $tx): array
+    public function soldLinesFor(string $businessId, Transaction $tx): array
     {
         $rows = InventoryMovement::query()
             ->leftJoin('products', 'inventory_movements.product_id', '=', 'products.id')
@@ -307,32 +307,49 @@ class RefundService
     }
 
     /**
+     * Suma unidades ya devueltas (en devoluciones o en cambios previos) por línea de producto/variante.
+     *
      * @return array<string, float>
      */
-    private function refundedQtyByKey(string $businessId, string $transactionId): array
+    public function refundedQtyByKey(string $businessId, string $transactionId): array
     {
-        if (!Schema::hasTable('refunds') || !Schema::hasTable('refund_items')) {
-            return [];
+        $out = [];
+
+        if (Schema::hasTable('refunds') && Schema::hasTable('refund_items')) {
+            $rows = DB::table('refund_items')
+                ->join('refunds', 'refund_items.refund_id', '=', 'refunds.id')
+                ->where('refunds.business_id', $businessId)
+                ->where('refunds.transaction_id', $transactionId)
+                ->select('refund_items.product_id', 'refund_items.variant_id', DB::raw('SUM(refund_items.quantity) as qty'))
+                ->groupBy('refund_items.product_id', 'refund_items.variant_id')
+                ->get();
+
+            foreach ($rows as $row) {
+                $key = $this->lineKey((string) $row->product_id, $row->variant_id ? (string) $row->variant_id : null);
+                $out[$key] = round(($out[$key] ?? 0.0) + (float) $row->qty, 3);
+            }
         }
 
-        $rows = DB::table('refund_items')
-            ->join('refunds', 'refund_items.refund_id', '=', 'refunds.id')
-            ->where('refunds.business_id', $businessId)
-            ->where('refunds.transaction_id', $transactionId)
-            ->select('refund_items.product_id', 'refund_items.variant_id', DB::raw('SUM(refund_items.quantity) as qty'))
-            ->groupBy('refund_items.product_id', 'refund_items.variant_id')
-            ->get();
+        if (Schema::hasTable('exchanges') && Schema::hasTable('exchange_items')) {
+            $exRows = DB::table('exchange_items')
+                ->join('exchanges', 'exchange_items.exchange_id', '=', 'exchanges.id')
+                ->where('exchanges.business_id', $businessId)
+                ->where('exchanges.original_transaction_id', $transactionId)
+                ->where('exchange_items.direction', 'returned')
+                ->select('exchange_items.product_id', 'exchange_items.variant_id', DB::raw('SUM(exchange_items.quantity) as qty'))
+                ->groupBy('exchange_items.product_id', 'exchange_items.variant_id')
+                ->get();
 
-        $out = [];
-        foreach ($rows as $row) {
-            $key = $this->lineKey((string) $row->product_id, $row->variant_id ? (string) $row->variant_id : null);
-            $out[$key] = round((float) $row->qty, 3);
+            foreach ($exRows as $row) {
+                $key = $this->lineKey((string) $row->product_id, $row->variant_id ? (string) $row->variant_id : null);
+                $out[$key] = round(($out[$key] ?? 0.0) + (float) $row->qty, 3);
+            }
         }
 
         return $out;
     }
 
-    private function lineKey(string $productId, ?string $variantId): string
+    public function lineKey(string $productId, ?string $variantId): string
     {
         return $productId . ':' . ($variantId ?? '');
     }

@@ -1,6 +1,6 @@
 import { toISODate } from '../../lib/formatters'
 
-export type MovementType = 'sale' | 'purchase' | 'consumption' | 'adjustment' | 'transfer_in' | 'transfer_out' | 'return'
+export type MovementType = 'sale' | 'purchase' | 'consumption' | 'adjustment' | 'transfer_in' | 'transfer_out' | 'return' | 'exchange_in' | 'exchange_out'
 export type PeriodPreset = 'today' | '7' | '30' | 'month' | 'last_month' | '90' | 'year' | 'custom'
 export type MovementDirection = '' | 'in' | 'out'
 export type MovementSort = 'recent' | 'oldest' | 'quantity'
@@ -14,6 +14,8 @@ export const TYPE_OPTIONS: { value: MovementType; label: string }[] = [
   { value: 'transfer_in', label: 'Transferencias (entrada)' },
   { value: 'transfer_out', label: 'Transferencias (salida)' },
   { value: 'return', label: 'Devoluciones' },
+  { value: 'exchange_in', label: 'Cambios (entrada)' },
+  { value: 'exchange_out', label: 'Cambios (salida)' },
 ]
 
 export const PERIOD_OPTIONS: { value: PeriodPreset; label: string }[] = [
@@ -99,6 +101,7 @@ const ORIGIN_LABELS: Record<string, string> = {
   appointment: 'En una cita',
   direct: 'Venta directa',
   refund: 'Devolución',
+  exchange: 'Cambio de mercancía',
   employee_payment: 'Consumo de empleado',
   employee_payment_void: 'Reversión de consumo',
   purchase_invoice: 'Factura de compra',

@@ -23,7 +23,7 @@ class InventoryMovementHistoryService
     public const PAGE_SIZE = 25;
     private const MAX_USERS_LISTED = 50;
 
-    public const TYPES = ['purchase', 'sale', 'adjustment', 'transfer_in', 'transfer_out', 'return', 'consumption'];
+    public const TYPES = ['purchase', 'sale', 'adjustment', 'transfer_in', 'transfer_out', 'return', 'exchange_in', 'exchange_out', 'consumption'];
 
     /** Movimientos relacionados (misma venta, misma transferencia) que se listan en el detalle. */
     private const MAX_RELATED = 20;

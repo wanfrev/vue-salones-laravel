@@ -38,6 +38,7 @@ use App\Http\Controllers\Api\EmployeeCommissionController;
 use App\Http\Controllers\Api\EmployeeDocumentController;
 use App\Http\Controllers\Api\EmployeePaymentController;
 use App\Http\Controllers\Api\EmployeeScheduleController;
+use App\Http\Controllers\Api\ExchangeController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FinancialSummaryController;
 
@@ -752,6 +753,8 @@ Route::middleware(['auth:sanctum', 'business-context'])->group(function () {
         Route::post('/pos/direct-service-sale', [PosController::class, 'directServiceSale']);
         Route::get('/pos/transactions/{id}/refunds', [RefundController::class, 'index']);
         Route::post('/pos/transactions/{id}/refunds', [RefundController::class, 'store']);
+        Route::get('/pos/transactions/{id}/exchanges', [ExchangeController::class, 'index']);
+        Route::post('/pos/transactions/{id}/exchanges', [ExchangeController::class, 'store']);
 
         Route::middleware(['capability:commerce.catalog'])->group(function () {
             Route::get('/catalog-orders', [CatalogOrderController::class, 'index']);
