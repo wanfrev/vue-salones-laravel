@@ -1,5 +1,5 @@
 <template>
-  <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+  <header class="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-2">
         <component :is="icon" class="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />

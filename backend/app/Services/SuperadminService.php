@@ -197,6 +197,7 @@ class SuperadminService
                 'name' => $data['name'],
                 'slug' => $slug,
                 'niche_type' => $data['nicheType'] ?? 'salon',
+                'terminology' => new \stdClass(),
                 'timezone' => 'America/Santo_Domingo',
                 'currency' => 'USD',
                 'ves_exchange_rate' => 36.5,
