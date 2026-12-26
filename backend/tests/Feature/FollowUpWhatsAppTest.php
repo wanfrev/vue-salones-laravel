@@ -95,7 +95,7 @@ class FollowUpWhatsAppTest extends TestCase
     /** Resultado que devuelve el envío simulado (OUTCOME_SENT / OUTCOME_RETRY / OUTCOME_FAILED). */
     private string $outcome = WhatsAppService::OUTCOME_SENT;
 
-    private function run432(float $offsetHours = 432, string $type = 'follow_up'): void
+    private function run432(float $offsetHours = 432, string $type = 'follow_up', array $activeReminderOffsets = []): void
     {
         $whatsapp = Mockery::mock(WhatsAppService::class);
         $whatsapp->shouldReceive('sendReminderOutcome')->andReturnUsing(function (Appointment $appt, string $body, $visit) {
@@ -113,7 +113,7 @@ class FollowUpWhatsAppTest extends TestCase
         $business = Business::find(self::BIZ);
         $ids = [];
         $sent = 0;
-        $method->invokeArgs($command, [$business, $template, now(), &$ids, &$sent]);
+        $method->invokeArgs($command, [$business, $template, now(), &$ids, &$sent, $activeReminderOffsets]);
     }
 
     public function test_follow_up_skips_the_client_who_already_came_back(): void
@@ -313,5 +313,120 @@ class FollowUpWhatsAppTest extends TestCase
 
         $this->assertCount(2, $this->sentTo, 'dos grupos independientes el mismo día mandan dos recordatorios');
         $this->assertSame([['g1-a', 'g1-b'], ['g2-a']], $this->sentVisits);
+    }
+
+    public function test_reminder_24h_does_not_catch_up_for_same_day_booking(): void
+    {
+        // Caso real de Mimosa: agendada hoy 12:38 PM VE (16:38 UTC) para hoy 3:00 PM VE (19:00 UTC).
+        // El cron de las 12:40 PM VE no debe mandar el recordatorio de 24h ("mañana a las 3:00 PM").
+        Carbon::setTestNow('2026-12-26 16:40:00');
+        DB::table('appointments')->insert([
+            'id' => 'mimosa-hoy',
+            'business_id' => self::BIZ,
+            'client_id' => 'c-no-volvio',
+            'service_id' => 's1',
+            'start_time' => '2026-12-26 19:00:00',
+            'end_time' => '2026-12-26 20:30:00',
+            'status' => 'confirmed',
+            'created_at' => '2026-12-26 16:38:00',
+            'updated_at' => '2026-12-26 16:38:00',
+        ]);
+
+        $this->run432(24, 'appointment_reminder', [24, 2]);
+        $this->assertSame([], $this->sentTo);
+    }
+
+    public function test_reminder_24h_does_not_catch_up_after_midnight_same_local_day(): void
+    {
+        // Agendada ayer 11:50 PM VE (03:50 UTC) para hoy 10:00 AM VE (14:00 UTC).
+        // A las 12:05 AM VE (04:05 UTC) ya es el mismo día local de la cita → no mandar "mañana".
+        Carbon::setTestNow('2026-12-26 04:05:00');
+        DB::table('appointments')->insert([
+            'id' => 'cruce-medianoche',
+            'business_id' => self::BIZ,
+            'client_id' => 'c-no-volvio',
+            'service_id' => 's1',
+            'start_time' => '2026-12-26 14:00:00',
+            'end_time' => '2026-12-26 15:00:00',
+            'status' => 'confirmed',
+            'created_at' => '2026-12-26 03:50:00',
+            'updated_at' => '2026-12-26 03:50:00',
+        ]);
+
+        $this->run432(24, 'appointment_reminder', [24]);
+        $this->assertSame([], $this->sentTo);
+    }
+
+    public function test_only_closest_missed_reminder_catches_up_when_multiple_templates_missed(): void
+    {
+        // Agendada ayer 4:30 PM VE (20:30 UTC) para hoy 10:30 AM VE (14:30 UTC) — 18h antes.
+        // Con plantillas de 72h y 24h, la de 72h NO se rescata y la de 24h SÍ.
+        Carbon::setTestNow('2026-10-24 20:35:00');
+        DB::table('appointments')->insert([
+            'id' => 'multi-perdida',
+            'business_id' => self::BIZ,
+            'client_id' => 'c-no-volvio',
+            'service_id' => 's1',
+            'start_time' => '2026-10-25 14:30:00',
+            'end_time' => '2026-10-25 15:30:00',
+            'status' => 'confirmed',
+            'created_at' => '2026-10-24 20:30:00',
+            'updated_at' => '2026-10-24 20:30:00',
+        ]);
+
+        $this->run432(72, 'appointment_reminder', [72, 24]);
+        $this->assertSame([], $this->sentTo);
+
+        $this->run432(24, 'appointment_reminder', [72, 24]);
+        $this->assertSame(['multi-perdida'], $this->sentTo);
+    }
+
+    public function test_longer_reminder_skips_catch_up_when_shorter_reminder_window_opens_soon(): void
+    {
+        // Agendada 12:30 PM VE (16:30 UTC) para 3:00 PM VE (19:00 UTC) — 2h30m antes.
+        // Plantilla de 4h NO se rescata porque la ventana de 2h (±12 min → 16:48 UTC) abre en 13 min.
+        Carbon::setTestNow('2026-12-26 16:35:00');
+        DB::table('appointments')->insert([
+            'id' => 'ventana-proxima',
+            'business_id' => self::BIZ,
+            'client_id' => 'c-no-volvio',
+            'service_id' => 's1',
+            'start_time' => '2026-12-26 19:00:00',
+            'end_time' => '2026-12-26 20:00:00',
+            'status' => 'confirmed',
+            'created_at' => '2026-12-26 16:30:00',
+            'updated_at' => '2026-12-26 16:30:00',
+        ]);
+
+        $this->run432(4, 'appointment_reminder', [4, 2]);
+        $this->assertSame([], $this->sentTo);
+
+        Carbon::setTestNow('2026-12-26 17:00:00');
+        $this->run432(2, 'appointment_reminder', [4, 2]);
+        $this->assertSame(['ventana-proxima'], $this->sentTo);
+    }
+
+    public function test_short_reminder_still_catches_up_on_same_day_when_24h_is_suppressed(): void
+    {
+        // Agendada hoy 1:30 PM VE (17:30 UTC) para hoy 3:00 PM VE (19:00 UTC) — 1h30m antes.
+        // 24h NO sale; 2h SÍ se rescata.
+        Carbon::setTestNow('2026-12-26 17:35:00');
+        DB::table('appointments')->insert([
+            'id' => 'corta-perdida',
+            'business_id' => self::BIZ,
+            'client_id' => 'c-no-volvio',
+            'service_id' => 's1',
+            'start_time' => '2026-12-26 19:00:00',
+            'end_time' => '2026-12-26 20:00:00',
+            'status' => 'confirmed',
+            'created_at' => '2026-12-26 17:30:00',
+            'updated_at' => '2026-12-26 17:30:00',
+        ]);
+
+        $this->run432(24, 'appointment_reminder', [24, 2]);
+        $this->assertSame([], $this->sentTo);
+
+        $this->run432(2, 'appointment_reminder', [24, 2]);
+        $this->assertSame(['corta-perdida'], $this->sentTo);
     }
 }

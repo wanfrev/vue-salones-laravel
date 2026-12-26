@@ -249,11 +249,12 @@
       </div>
       <div>
         <label class="block text-sm font-medium text-text-secondary mb-1.5">Mensaje</label>
-        <textarea v-model="templateForm.body" rows="5" placeholder="Escribe tu mensaje... usa {cliente}, {servicio}, {fecha}, etc."
+        <textarea v-model="templateForm.body" rows="5" placeholder="Escribe tu mensaje... usa {cliente}, {servicio}, {dia}, {fecha}, etc."
           class="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"></textarea>
         <p class="text-xs text-text-muted mt-1.5">
           <span class="font-medium">Variables disponibles:</span>
           <span v-for="v in availableVariables" :key="v.key"
+            :title="v.label"
             @click="insertVariable(v.key)"
             class="ml-1.5 inline-block rounded bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary cursor-pointer hover:bg-primary/20 transition-colors">
             {{ v.key }}

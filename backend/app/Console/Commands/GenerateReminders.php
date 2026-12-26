@@ -193,8 +193,15 @@ class GenerateReminders extends Command
                 continue;
             }
 
+            $activeReminderOffsets = $businessTemplates
+                ->where('type', 'appointment_reminder')
+                ->pluck('offset_hours')
+                ->map(fn ($h) => (float) $h)
+                ->values()
+                ->all();
+
             foreach ($businessTemplates as $template) {
-                $this->sendWhatsAppForTemplate($business, $template, $now, $whatsappBizIds, $whatsappSent);
+                $this->sendWhatsAppForTemplate($business, $template, $now, $whatsappBizIds, $whatsappSent, $activeReminderOffsets);
             }
         }
 
@@ -335,7 +342,7 @@ class GenerateReminders extends Command
      * its own `reminders_sent`, prefixed so it can't collide with the bell-notification offsets
      * also stored there.
      */
-    private function sendWhatsAppForTemplate(Business $business, MessageTemplate $template, $now, array &$whatsappBizIds, int &$whatsappSent): void
+    private function sendWhatsAppForTemplate(Business $business, MessageTemplate $template, $now, array &$whatsappBizIds, int &$whatsappSent, array $activeReminderOffsets = []): void
     {
         $offsetHours = (float) $template->offset_hours;
         if ($offsetHours < 0 || $offsetHours > 720) {
@@ -386,7 +393,8 @@ class GenerateReminders extends Command
         // Jennifer) reciban dos mensajes separados, cada uno con su hora y profesional.
         // Seguimientos (`follow_up`, días después de la visita): sí se unifican por clienta + día
         // para no escribirle dos veces «hace tiempo que no vienes» por la misma jornada.
-        $visits = $this->visitsOf($business->id, $candidates, $business->timezone ?: 'America/Caracas', $isFollowUp);
+        $timezone = $business->timezone ?: 'America/Caracas';
+        $visits = $this->visitsOf($business->id, $candidates, $timezone, $isFollowUp);
         $laterByClient = $isFollowUp ? $this->laterAppointments($business->id, $visits) : [];
 
         foreach ($visits as $visit) {
@@ -413,6 +421,8 @@ class GenerateReminders extends Command
                     $offsetHours,
                     $toleranceMinutes,
                     $hasActiveConfirmationTemplate,
+                    $timezone,
+                    $activeReminderOffsets,
                 )) {
                     continue;
                 }
@@ -462,6 +472,8 @@ class GenerateReminders extends Command
         float $offsetHours,
         int $toleranceMinutes,
         bool $hasActiveConfirmationTemplate,
+        string $timezone = 'America/Caracas',
+        array $activeReminderOffsets = [],
     ): bool {
         if ($offsetHours <= 0 || !$anchorAt->gt($now)) {
             return false;
@@ -476,6 +488,27 @@ class GenerateReminders extends Command
         $normalReminderAt = $anchorAt->copy()->subMinutes((int) round($offsetHours * 60));
         if ($createdAt->lte($normalReminderAt)) {
             return false;
+        }
+
+        // Un recordatorio de día anterior (>= 12h, p. ej. 24h "mañana") nunca debe rescatarse cuando
+        // ya es el mismo día de la cita en la zona horaria del negocio.
+        if ($offsetHours >= 12 && $now->copy()->setTimezone($timezone)->isSameDay($anchorAt->copy()->setTimezone($timezone))) {
+            return false;
+        }
+
+        // Si existe otra plantilla activa más cercana (menor offset_hours) que también se perdió o
+        // cuya ventana abre en <= 60 min, no rescatar esta plantilla larga para evitar avisos
+        // duplicados o fuera de contexto (p. ej. 24h seguido de 2h minutos después).
+        foreach ($activeReminderOffsets as $otherOffset) {
+            if ($otherOffset <= 0 || $otherOffset >= $offsetHours) {
+                continue;
+            }
+            $otherNormalAt = $anchorAt->copy()->subMinutes((int) round($otherOffset * 60));
+            $otherTolerance = max(10, (int) round($otherOffset * 60 * 0.1));
+            $otherWindowStart = $otherNormalAt->copy()->subMinutes($otherTolerance);
+            if ($createdAt->gt($otherNormalAt) || $otherWindowStart->lte($now->copy()->addMinutes(60))) {
+                return false;
+            }
         }
 
         // No enviar si la cita está prácticamente comenzando (walk-in o último minuto).
