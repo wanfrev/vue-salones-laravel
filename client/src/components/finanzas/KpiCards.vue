@@ -10,14 +10,14 @@
             <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-success"></span>
             {{ t('finance.kpi.income') }}
           </p>
-          <p class="mt-1.5 text-2xl font-extrabold leading-none tabular-nums text-text xl:text-3xl">{{ formatUSD(incomeTotal) }}</p>
-          <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <p class="mt-1.5 text-xl font-extrabold leading-none tabular-nums text-text sm:text-2xl 2xl:text-3xl">{{ formatUSD(incomeTotal) }}</p>
+          <div v-if="!isStaffing" class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span v-if="isLoading" class="h-3.5 w-24 rounded bg-bg-secondary animate-pulse" />
             <span v-else class="text-sm font-semibold tabular-nums text-text-secondary">{{ formatVESEs(vesIncomeTotal) }}</span>
           </div>
           <!-- span, no button: ya estamos dentro del <button> de la tarjeta "Ingresos" -- anidar
           otro <button> es HTML invalido y el navegador lo saca del DOM, rompiendo el click. -->
-          <span role="button" tabindex="0" class="mt-1 inline-block text-xs font-semibold text-primary underline decoration-dotted underline-offset-2 hover:text-primary-hover cursor-pointer"
+          <span v-if="!isStaffing" role="button" tabindex="0" class="mt-1 inline-block text-xs font-semibold text-primary underline decoration-dotted underline-offset-2 hover:text-primary-hover cursor-pointer"
             @click.stop="$emit('click-tips')" @keydown.enter.stop="$emit('click-tips')">
             {{ tipsTotal && tipsTotal > 0 ? t('finance.kpi.tips', { amount: formatUSD(tipsTotal) }) : t('finance.kpi.viewTips') }}
           </span>
@@ -33,7 +33,7 @@
             {{ t('finance.kpi.expenses') }}
           </p>
           <p v-if="isLoading" class="mt-1.5 h-6 w-28 rounded bg-bg-secondary animate-pulse sm:h-7" />
-          <p v-else class="mt-1.5 text-2xl font-extrabold leading-none tabular-nums text-text xl:text-3xl">{{ formatUSD(expenseTotal) }}</p>
+          <p v-else class="mt-1.5 text-xl font-extrabold leading-none tabular-nums text-text sm:text-2xl 2xl:text-3xl">{{ formatUSD(expenseTotal) }}</p>
         </div>
         <svg :class="[chevron, 'group-hover:text-warning', activeCard === 'expense' && 'rotate-180 text-warning']" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
       </button>
@@ -46,7 +46,7 @@
             {{ t('finance.kpi.profit') }}
           </p>
           <p v-if="isLoading" class="mt-1.5 h-6 w-28 rounded bg-bg-secondary animate-pulse sm:h-7" />
-          <p v-else class="mt-1.5 text-2xl font-extrabold leading-none tabular-nums text-text xl:text-3xl">{{ formatUSD(profitTotal ?? 0) }}</p>
+          <p v-else class="mt-1.5 text-xl font-extrabold leading-none tabular-nums text-text sm:text-2xl 2xl:text-3xl">{{ formatUSD(profitTotal ?? 0) }}</p>
         </div>
         <svg :class="[chevron, 'group-hover:text-indigo-500', activeCard === 'profit' && 'rotate-180 text-indigo-500']" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
       </button>
@@ -59,7 +59,7 @@
             {{ t('finance.kpi.net') }}
           </p>
           <p v-if="isLoading" class="mt-1.5 h-6 w-28 rounded bg-bg-secondary animate-pulse sm:h-7" />
-          <p v-else class="mt-1.5 text-2xl font-extrabold leading-none tabular-nums text-text xl:text-3xl">{{ formatUSD(netTotal) }}</p>
+          <p v-else class="mt-1.5 text-xl font-extrabold leading-none tabular-nums text-text sm:text-2xl 2xl:text-3xl">{{ formatUSD(netTotal) }}</p>
         </div>
         <svg :class="[chevron, 'group-hover:text-info', activeCard === 'net' && 'rotate-180 text-info']" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
       </button>
@@ -71,7 +71,7 @@
             <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
             {{ t('finance.kpi.margin') }}
           </p>
-          <p class="mt-1.5 text-2xl font-extrabold leading-none tabular-nums text-text xl:text-3xl">{{ formatPercentage(margin) }}</p>
+          <p class="mt-1.5 text-xl font-extrabold leading-none tabular-nums text-text sm:text-2xl 2xl:text-3xl">{{ formatPercentage(margin) }}</p>
         </div>
       </div>
 

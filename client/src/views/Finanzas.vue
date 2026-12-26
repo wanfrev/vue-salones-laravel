@@ -255,7 +255,9 @@ const mainTabs = computed<{ key: FinanzasTab; label: string }[]>(() => {
   if (!isTiendaEmployee.value) {
     tabs.push({ key: 'egresos', label: t('finance.tab.egresos') })
     tabs.push({ key: 'creditos', label: t('finance.tab.creditos') })
-    tabs.push({ key: 'propinas', label: t('finance.tab.propinas') })
+    if (!isStaffing.value) {
+      tabs.push({ key: 'propinas', label: t('finance.tab.propinas') })
+    }
   }
   if (isStrictAdmin.value && !isStaffing.value) {
     tabs.push({ key: 'bancos', label: t('finance.tab.bancos') })
@@ -278,7 +280,7 @@ watch(
     if (tab === 'bancos' && (!isStrictAdmin.value || isStaffing.value)) {
       activeTab.value = 'resumen'
     }
-    if (tab === 'cuadre' && isStaffing.value) {
+    if ((tab === 'cuadre' || tab === 'propinas') && isStaffing.value) {
       activeTab.value = 'resumen'
     }
   },

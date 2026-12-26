@@ -76,6 +76,11 @@ describe('useCurrency in single-currency mode (staffing)', () => {
     expect(useCurrency().formatUSD(1234.5)).toBe('$1,234.50')
   })
 
+  it('places the minus sign before the dollar sign and normalizes -0', () => {
+    expect(useCurrency().formatUSD(-310467.55)).toBe('-$310,467.55')
+    expect(useCurrency().formatUSD(-0)).toBe('$0.00')
+  })
+
   it('exposes the mode so components can hide rate controls', () => {
     expect(useCurrency().isSingleCurrency.value).toBe(true)
   })
