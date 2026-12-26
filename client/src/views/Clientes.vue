@@ -5,7 +5,7 @@
       @click="clienteModalRef?.open()"
     >
       <AddCircleIcon class="h-4 w-4" />
-      <span>Nuevo<span class="hidden sm:inline"> {{ singular }}</span></span>
+      <span>Nuevo<span class="hidden sm:inline">&nbsp;{{ singular }}</span></span>
     </button>
   </DirectoryHeader>
 

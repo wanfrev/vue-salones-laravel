@@ -210,6 +210,51 @@ class RetailDiscountTaxRefundTest extends TestCase
             $t->timestamp('created_at')->nullable();
         });
 
+        Schema::create('daily_reports', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('business_id');
+            $t->uuid('branch_id')->nullable();
+            $t->uuid('user_id')->nullable();
+            $t->date('date');
+            $t->decimal('exchange_rate', 12, 4)->default(1);
+            $t->decimal('z_report_bs', 12, 2)->default(0);
+            $t->decimal('z_report_usd', 12, 2)->default(0);
+            $t->decimal('pos_bs', 12, 2)->default(0);
+            $t->decimal('pago_movil_bs', 12, 2)->default(0);
+            $t->decimal('cash_bs', 12, 2)->default(0);
+            $t->decimal('transfer_bs', 12, 2)->default(0);
+            $t->decimal('cash_usd', 12, 2)->default(0);
+            $t->decimal('zelle_usd', 12, 2)->default(0);
+            $t->decimal('binance_usd', 12, 2)->default(0);
+            $t->decimal('cashea_usd', 12, 2)->default(0);
+            $t->decimal('card_usd', 12, 2)->default(0);
+            $t->decimal('gift_card_usd', 12, 2)->default(0);
+            $t->decimal('other_usd', 12, 2)->default(0);
+            $t->decimal('other_bs', 12, 2)->default(0);
+            $t->decimal('credit_bs', 12, 2)->default(0);
+            $t->decimal('credit_usd', 12, 2)->default(0);
+            $t->decimal('total_bs', 12, 2)->default(0);
+            $t->decimal('total_usd', 12, 2)->default(0);
+            $t->json('credits_detail')->nullable();
+            $t->timestamps();
+        });
+
+        Schema::create('credits', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('business_id');
+            $t->uuid('branch_id')->nullable();
+            $t->uuid('client_id')->nullable();
+            $t->string('client_name')->nullable();
+            $t->string('client_phone')->nullable();
+            $t->uuid('transaction_id')->nullable();
+            $t->decimal('amount', 12, 2)->default(0);
+            $t->string('currency', 10)->default('USD');
+            $t->string('status', 20)->default('pending');
+            $t->uuid('created_by')->nullable();
+            $t->timestamp('paid_at')->nullable();
+            $t->timestamps();
+        });
+
         (require database_path('migrations/2026_12_13_000004_create_refunds_table.php'))->up();
         (require database_path('migrations/2026_12_13_000005_create_refund_items_table.php'))->up();
 

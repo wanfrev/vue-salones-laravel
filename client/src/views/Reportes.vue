@@ -80,7 +80,7 @@
 
       <!-- En escritorio las 8 columnas se desplazan de lado (con Acciones fija a la derecha); en móvil cada reporte es un bloque -->
       <div v-else class="flex-1 overflow-auto">
-        <div class="lg:min-w-[66rem]">
+        <div class="lg:min-w-[70rem]">
           <div :class="[gridClass, 'sticky top-0 z-10 hidden border-b border-border-subtle bg-bg-secondary px-4 py-2 lg:grid']">
             <span :class="headClass">Fecha</span>
             <span :class="headClass">Tasa del Día</span>
@@ -89,7 +89,7 @@
             <span :class="headClass">Total USD</span>
             <span :class="headClass">Créditos</span>
             <span :class="headClass">Gran Total (USD + Bs)</span>
-            <span :class="[headClass, 'sticky right-0 bg-bg-secondary text-right']">Acciones</span>
+            <span :class="[headClass, 'sticky right-0 bg-bg-secondary pl-2 text-right']">Acciones</span>
           </div>
 
           <ul class="divide-y divide-border-subtle">
@@ -214,7 +214,7 @@ import { usePagination } from '../composables/common/usePagination'
 import ListPagination from '../components/common/ListPagination.vue'
 
 // Fecha · Tasa · Z · Total Bs · Total USD · Créditos · Gran total · Acciones (última columna de ancho fijo).
-const gridClass = 'lg:grid lg:grid-cols-[8.5rem_6.5rem_7.5rem_8.5rem_8.5rem_7rem_minmax(9rem,1fr)_5rem] lg:items-center lg:gap-3'
+const gridClass = 'lg:grid lg:grid-cols-[8.5rem_6.5rem_7.5rem_8.5rem_8.5rem_7rem_minmax(10.5rem,1fr)_5rem] lg:items-center lg:gap-3'
 const headClass = 'text-[11px] font-bold uppercase tracking-wider text-text-muted'
 const labelClass = 'mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted lg:hidden'
 

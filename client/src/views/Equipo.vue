@@ -9,7 +9,7 @@
     <button @click="handleNewEmpleado"
       class="flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover">
       <AddCircleIcon class="h-4 w-4" />
-      <span>{{ t('equipo.new') }}<span class="hidden sm:inline"> {{ employeeWord }}</span></span>
+      <span>{{ t('equipo.new') }}<span class="hidden sm:inline">&nbsp;{{ employeeWord }}</span></span>
     </button>
   </DirectoryHeader>
 

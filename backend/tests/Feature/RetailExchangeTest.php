@@ -195,6 +195,16 @@ class RetailExchangeTest extends TestCase
             $t->date('payment_date')->nullable();
         });
 
+        Schema::create('gift_card_payments', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('business_id');
+            $t->uuid('branch_id')->nullable();
+            $t->json('payments_breakdown')->nullable();
+            $t->decimal('exchange_rate', 12, 4)->default(1);
+            $t->timestamp('paid_at')->nullable();
+            $t->timestamp('created_at')->nullable();
+        });
+
         Schema::create('refunds', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('business_id');
