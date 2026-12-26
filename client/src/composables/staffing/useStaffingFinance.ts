@@ -22,23 +22,30 @@ import {
  * "nómina margin" as the profit figure; see `margin` if the billed-hours-only number is needed
  * elsewhere (e.g. Reportes).
  */
-export function useStaffingFinance(businessId: Ref<string | null>, periodStart: Ref<string>, periodEnd: Ref<string>) {
+export function useStaffingFinance(
+  businessId: Ref<string | null>,
+  periodStart: Ref<string>,
+  periodEnd: Ref<string>,
+  enabled?: Ref<boolean>,
+) {
   const queryClient = useQueryClient()
   const { success, error: showError } = useNotification()
   const saveError = ref('')
+
+  const queryEnabled = computed(() => (enabled?.value ?? true) && !!businessId.value && !!periodStart.value && !!periodEnd.value)
 
   const summaryKey = computed(() => ['staffing-finance-summary', businessId.value, periodStart.value, periodEnd.value] as const)
   const { data: summary, isLoading: summaryLoading } = useQuery({
     queryKey: summaryKey,
     queryFn: () => getStaffingFinanceSummary(periodStart.value, periodEnd.value),
-    enabled: computed(() => !!businessId.value && !!periodStart.value && !!periodEnd.value),
+    enabled: queryEnabled,
   })
 
   const incomesKey = computed(() => ['staffing-manual-incomes', businessId.value, periodStart.value, periodEnd.value] as const)
   const { data: manualIncomes, isLoading: incomesLoading } = useQuery({
     queryKey: incomesKey,
     queryFn: () => listStaffingManualIncomes(periodStart.value, periodEnd.value),
-    enabled: computed(() => !!businessId.value && !!periodStart.value && !!periodEnd.value),
+    enabled: queryEnabled,
   })
 
   const invoiceTotal = computed(() => summary.value?.invoiceTotal ?? 0)

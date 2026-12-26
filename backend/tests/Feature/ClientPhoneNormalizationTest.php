@@ -57,7 +57,7 @@ class ClientPhoneNormalizationTest extends TestCase
     public function test_updating_phone_to_add_plus58_merges_duplicate_client_and_preserves_appointments(): void
     {
         DB::table('clients')->insert([
-            ['id' => 'c-with-58', 'business_id' => self::BIZ, 'full_name' => 'María Pérez', 'phone' => '+584121234567'],
+            ['id' => 'c-with-58', 'business_id' => self::BIZ, 'full_name' => 'María Pérez', 'phone' => '+584121234567', 'email' => null],
             ['id' => 'c-no-58', 'business_id' => self::BIZ, 'full_name' => 'María Pérez', 'phone' => '04121234567', 'email' => 'maria@test.com'],
         ]);
         DB::table('appointments')->insert([

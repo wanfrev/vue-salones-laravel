@@ -23,6 +23,9 @@
           leave-to-class="opacity-0 scale-95"
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            :aria-label="title"
             class="relative w-full overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl" style="overflow: clip;"
             :class="sizeClasses[size]">
               <!-- Header -->
@@ -81,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onUnmounted, watch } from 'vue'
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full'
 export type ModalVariant = 'default' | 'danger' | 'warning' | 'success'
@@ -178,4 +181,25 @@ const handleCancel = () => {
 const handleConfirm = () => {
   emit('confirm')
 }
+
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && props.isOpen && props.closeOnBackdrop && !props.isLoading) {
+    close()
+  }
+}
+
+watch(() => props.isOpen, (open) => {
+  if (typeof window === 'undefined') return
+  if (open) {
+    window.addEventListener('keydown', onKeydown)
+  } else {
+    window.removeEventListener('keydown', onKeydown)
+  }
+}, { immediate: true })
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', onKeydown)
+  }
+})
 </script>

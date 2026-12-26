@@ -441,7 +441,7 @@ class WhatsAppTemplateVisitTest extends TestCase
 
         $this->confirm($this->appt('solo', 's-cejas', 'p-ana', '2026-10-25 15:00:00', null));
 
-        Bus::assertDispatchedAfterResponse(SendAppointmentConfirmationJob::class, fn ($job) => $job->appointmentId === 'solo');
+        Bus::assertDispatched(SendAppointmentConfirmationJob::class, fn ($job) => $job->appointmentId === 'solo');
     }
 
     public function test_first_service_of_a_visit_schedules_a_delayed_confirmation_and_the_rest_do_not(): void

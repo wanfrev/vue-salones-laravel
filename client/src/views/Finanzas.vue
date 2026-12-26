@@ -303,6 +303,7 @@ const staffingFinance = useStaffingFinance(
   businessId,
   computed(() => periodDates.value.start),
   computed(() => periodDates.value.end),
+  isStaffing,
 )
 
 const localIncomeTotal = summaryCtx.localIncomeTotal

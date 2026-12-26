@@ -47,6 +47,13 @@ class UncollectedAmount
     {
         $list = "'".implode("','", self::METHODS)."'";
 
+        if (function_exists('app') && app()->bound('db') && \Illuminate\Support\Facades\DB::getDriverName() === 'sqlite') {
+            return "(CASE WHEN {$table}.method NOT IN ('credito','cortesia') AND json_valid({$table}.payments_breakdown) AND json_type({$table}.payments_breakdown) = 'array' THEN "
+                ."COALESCE((SELECT SUM(CAST(COALESCE(NULLIF(json_extract(e.value, '$.amount'), ''), NULLIF(json_extract(e.value, '$.inputAmount'), ''), NULLIF(json_extract(e.value, '$.input_amount'), ''), 0) AS REAL)) "
+                ."FROM json_each({$table}.payments_breakdown) AS e WHERE json_extract(e.value, '$.method') IN ({$list})), 0) "
+                .'ELSE 0 END)';
+        }
+
         return "(CASE WHEN {$table}.method NOT IN ('credito','cortesia') AND jsonb_typeof({$table}.payments_breakdown) = 'array' THEN "
             ."COALESCE((SELECT SUM(COALESCE(NULLIF(e.item->>'amount', ''), NULLIF(e.item->>'inputAmount', ''), NULLIF(e.item->>'input_amount', ''), '0')::numeric) "
             ."FROM jsonb_array_elements({$table}.payments_breakdown) AS e(item) WHERE e.item->>'method' IN ({$list})), 0) "
