@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Api\AppointmentController;
+use App\Http\Controllers\Api\WhatsAppController;
 use App\Jobs\SendAppointmentConfirmationJob;
 use App\Models\Appointment;
 use App\Models\Business;
@@ -149,7 +150,48 @@ class WhatsAppTemplateVisitTest extends TestCase
         $text = (new WhatsAppService())->resolveTemplate('{servicio}|{empleado}|{precio}|{fecha} {hora}', $b, [$b, $a, $c]);
 
         // 14:00 UTC = 10:00 AM en Caracas; precio = 12.50 (override) + 15 + 5.
-        $this->assertSame('Manicure, Pedicure, Cejas|Ana, Luis|32.50|25/10/2026 10:00 AM', $text);
+        $this->assertSame('Manicure, Pedicure, Cejas|Ana, Luis|32.50|domingo 25 de octubre 10:00 AM', $text);
+    }
+
+    public function test_natural_date_formats_spanish_accents_and_day_without_leading_zero(): void
+    {
+        $whatsapp = new WhatsAppService();
+        // 2026-12-26 19:00 UTC = sábado 26 de diciembre 3:00 PM en Caracas.
+        $sabado = $this->appt('sab', 's-cejas', 'p-ana', '2026-12-26 19:00:00', null);
+        // 2026-06-03 15:00 UTC = miércoles 3 de junio 11:00 AM en Caracas.
+        $miercoles = $this->appt('mie', 's-cejas', 'p-ana', '2026-06-03 15:00:00', null);
+
+        $this->assertSame('sábado 26 de diciembre', $whatsapp->resolveTemplate('{fecha}', $sabado));
+        $this->assertSame('miércoles 3 de junio', $whatsapp->resolveTemplate('{fecha}', $miercoles));
+    }
+
+    public function test_dia_variable_uses_business_timezone_for_hoy_manana_and_later_dates(): void
+    {
+        $whatsapp = new WhatsAppService();
+        // 2026-12-27 02:00 UTC = 2026-12-26 10:00 PM en Caracas (UTC-4).
+        Carbon::setTestNow('2026-12-27 02:00:00');
+
+        // 2026-12-27 03:00 UTC = 2026-12-26 11:00 PM Caracas → mismo día local ("hoy").
+        $hoy = $this->appt('hoy', 's-cejas', 'p-ana', '2026-12-27 03:00:00', null);
+        // 2026-12-27 14:00 UTC = 2026-12-27 10:00 AM Caracas → día siguiente local ("mañana", aunque en UTC sea el mismo día).
+        $manana = $this->appt('man', 's-cejas', 'p-ana', '2026-12-27 14:00:00', null);
+        // 2026-12-28 19:00 UTC = 2026-12-28 03:00 PM Caracas → dos días después ("el lunes 28 de diciembre").
+        $lunes = $this->appt('lun', 's-cejas', 'p-ana', '2026-12-28 19:00:00', null);
+
+        $this->assertSame('hoy', $whatsapp->resolveTemplate('{dia}', $hoy));
+        $this->assertSame('mañana', $whatsapp->resolveTemplate('{dia}', $manana));
+        $this->assertSame('el lunes 28 de diciembre', $whatsapp->resolveTemplate('{dia}', $lunes));
+    }
+
+    public function test_variables_endpoint_exposes_fecha_and_dia(): void
+    {
+        $payload = (new WhatsAppController($this->createMock(WhatsAppService::class)))->variables()->getData(true);
+        $keys = array_column($payload['variables'], 'key');
+
+        $this->assertContains('{fecha}', $keys);
+        $this->assertContains('{dia}', $keys);
+        $fecha = collect($payload['variables'])->firstWhere('key', '{fecha}');
+        $this->assertStringContainsString('sábado 26 de diciembre', $fecha['label']);
     }
 
     public function test_single_appointment_message_is_unchanged(): void

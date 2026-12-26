@@ -22,11 +22,38 @@ class WhatsAppService
         '{mascota}' => 'pet_name',
         '{servicio}' => 'service_name',
         '{fecha}' => 'appointment_date',
+        '{dia}' => 'appointment_day',
         '{hora}' => 'appointment_time',
         '{empleado}' => 'employee_name',
         '{negocio}' => 'business_name',
         '{sucursal}' => 'branch_name',
         '{precio}' => 'appointment_price',
+    ];
+
+    /** Nombres de días y meses en español para no depender del locale del servidor. */
+    private const DAYS_ES = [
+        0 => 'domingo',
+        1 => 'lunes',
+        2 => 'martes',
+        3 => 'miércoles',
+        4 => 'jueves',
+        5 => 'viernes',
+        6 => 'sábado',
+    ];
+
+    private const MONTHS_ES = [
+        1 => 'enero',
+        2 => 'febrero',
+        3 => 'marzo',
+        4 => 'abril',
+        5 => 'mayo',
+        6 => 'junio',
+        7 => 'julio',
+        8 => 'agosto',
+        9 => 'septiembre',
+        10 => 'octubre',
+        11 => 'noviembre',
+        12 => 'diciembre',
     ];
 
     /** Segundos máximos de espera por el servidor de WhatsApp (conectar / respuesta completa). */
@@ -71,7 +98,9 @@ class WhatsAppService
         // start_time se guarda en UTC -- sin convertir a la zona horaria del negocio antes de
         // formatear, el mensaje mostraba la hora UTC cruda (p.ej. "03:05 PM" en vez de "11:05 AM"
         // para un negocio en Venezuela, UTC-4).
-        $localStartTime = $first->start_time->copy()->setTimezone($business?->timezone ?: 'UTC');
+        $timezone = $business?->timezone ?: 'UTC';
+        $localStartTime = $first->start_time->copy()->setTimezone($timezone);
+        $localNow = now()->setTimezone($timezone);
 
         $services = $visit->map(fn (Appointment $a) => $a->service?->name)->filter()->unique()->implode(', ');
         $employees = $visit->map(fn (Appointment $a) => $a->employeeProfile?->full_name)->filter()->unique()->implode(', ');
@@ -85,7 +114,8 @@ class WhatsAppService
             '{cliente}' => $client->full_name ?? '',
             '{mascota}' => $pet->name ?? '',
             '{servicio}' => $services,
-            '{fecha}' => $localStartTime->format('d/m/Y'),
+            '{fecha}' => $this->formatNaturalDate($localStartTime),
+            '{dia}' => $this->formatRelativeDay($localStartTime, $localNow),
             '{hora}' => $localStartTime->format('h:i A'),
             '{empleado}' => $employees,
             '{negocio}' => $business->name ?? '',
@@ -94,6 +124,30 @@ class WhatsAppService
         ];
 
         return str_replace(array_keys($replacements), array_values($replacements), $body);
+    }
+
+    /** Ej.: "sábado 26 de diciembre". */
+    private function formatNaturalDate(\Carbon\CarbonInterface $localDate): string
+    {
+        return sprintf(
+            '%s %d de %s',
+            self::DAYS_ES[$localDate->dayOfWeek],
+            $localDate->day,
+            self::MONTHS_ES[$localDate->month],
+        );
+    }
+
+    /** "hoy", "mañana" o "el lunes 28 de diciembre" según la fecha local del negocio. */
+    private function formatRelativeDay(\Carbon\CarbonInterface $localDate, \Carbon\CarbonInterface $localNow): string
+    {
+        if ($localDate->isSameDay($localNow)) {
+            return 'hoy';
+        }
+        if ($localDate->isSameDay($localNow->copy()->addDay())) {
+            return 'mañana';
+        }
+
+        return 'el ' . $this->formatNaturalDate($localDate);
     }
 
     /**
