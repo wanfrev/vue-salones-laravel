@@ -84,7 +84,7 @@
     <div v-if="!hideFinancialDashboard" class="mb-4">
         <KpiCards :income-total="incomeTotal" :ves-income-total="vesIncomeTotal" :tips-total="summaryCtx.tipsTotal"
           :expense-total="expenseTotal" :net-total="netTotal" :profit-total="profitTotal" :margin="marginTotal"
-          :is-tienda="isTienda" :is-staffing="isStaffing"
+          :is-tienda="isTienda" :is-staffing="isStaffing" :hide-tips="!hasTips"
           :active-card="activeCard" :is-loading="isStaffing ? staffingFinance.isLoading.value : summaryCtx.isLoading.value"
           @click-income="toggleCard('income')"
           @click-expense="toggleCard('expense')" @click-net="toggleCard('net')" @click-profit="toggleCard('profit')"
@@ -241,6 +241,7 @@ function onCustomToChange(e: Event) {
 const isTienda = computed(() => isTiendaNiche(businessStore.nicheType) || (!businessStore.features.agenda && !businessStore.features.calendario && !businessStore.features.servicios))
 const isTiendaEmployee = computed(() => isTienda.value && !isAdminPanelRole(authStore.role ?? undefined))
 const isStaffing = computed(() => businessStore.hasCapability('staffing.timesheets'))
+const hasTips = computed(() => businessStore.hasCapability('pos.standalone_tips'))
 // Gestionar la lista de bancos (cuentas para pago movil/transferencia/punto de venta) es
 // configuracion financiera del negocio -- solo la dueña, no un encargado de sucursal.
 const isStrictAdmin = computed(() => authStore.role === 'admin' || authStore.role === 'superadmin')
@@ -255,7 +256,7 @@ const mainTabs = computed<{ key: FinanzasTab; label: string }[]>(() => {
   if (!isTiendaEmployee.value) {
     tabs.push({ key: 'egresos', label: t('finance.tab.egresos') })
     tabs.push({ key: 'creditos', label: t('finance.tab.creditos') })
-    if (!isStaffing.value) {
+    if (hasTips.value) {
       tabs.push({ key: 'propinas', label: t('finance.tab.propinas') })
     }
   }
@@ -280,7 +281,10 @@ watch(
     if (tab === 'bancos' && (!isStrictAdmin.value || isStaffing.value)) {
       activeTab.value = 'resumen'
     }
-    if ((tab === 'cuadre' || tab === 'propinas') && isStaffing.value) {
+    if (tab === 'cuadre' && isStaffing.value) {
+      activeTab.value = 'resumen'
+    }
+    if (tab === 'propinas' && !hasTips.value) {
       activeTab.value = 'resumen'
     }
   },

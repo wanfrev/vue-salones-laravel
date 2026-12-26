@@ -35,9 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, type Component } from 'vue'
-
-let idCounter = 0
+import { computed, ref, useId, type Component } from 'vue'
 
 export type InputSize = 'sm' | 'md' | 'lg'
 export type InputType = 'text' | 'email' | 'tel' | 'password' | 'number' | 'date' | 'time' | 'search' | 'url'
@@ -71,7 +69,8 @@ const emit = defineEmits<{
   focus: [event: FocusEvent]
 }>()
 
-const inputId = computed(() => props.id || `form-input-${++idCounter}`)
+const autoId = useId()
+const inputId = computed(() => props.id || autoId)
 
 const passwordVisible = ref(false)
 

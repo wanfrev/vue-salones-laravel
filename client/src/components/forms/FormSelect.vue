@@ -7,7 +7,7 @@
     <div class="relative">
       <select :id="selectId" :value="modelValue" @change="handleChange" @blur="$emit('blur', $event)"
         :required="required" :disabled="disabled" :class="[
-          'w-full appearance-none rounded-xl border bg-surface-elevated text-text outline-none transition-theme',
+          'w-full appearance-none bg-none rounded-xl border bg-surface-elevated text-text outline-none transition-theme',
           'focus:border-primary focus:ring-2 focus:ring-primary/20',
           'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-bg-secondary',
           error ? 'border-danger focus:border-danger focus:ring-danger/20' : 'border-border hover:border-border-strong',
@@ -30,9 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-
-let idCounter = 0
+import { computed, useId } from 'vue'
 
 export interface SelectOption {
   value: string | number
@@ -64,7 +62,8 @@ const emit = defineEmits<{
   blur: [event: FocusEvent]
 }>()
 
-const selectId = computed(() => props.id || `form-select-${++idCounter}`)
+const autoId = useId()
+const selectId = computed(() => props.id || autoId)
 
 const sizeClasses: Record<SelectSize, string> = {
   sm: 'py-1.5 pl-3 pr-10 text-sm',
@@ -77,3 +76,12 @@ const handleChange = (event: Event) => {
   emit('update:modelValue', target.value)
 }
 </script>
+
+<style scoped>
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+</style>

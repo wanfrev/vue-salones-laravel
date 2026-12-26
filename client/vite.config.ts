@@ -39,9 +39,9 @@ export default defineConfig({
         'icon-maskable-512.png',
       ],
       manifest: {
-        name: 'Salones',
-        short_name: 'Salones',
-        description: 'Gestión de salones de belleza',
+        name: 'Luma',
+        short_name: 'Luma',
+        description: 'Gestión integral para negocios de servicios y tiendas',
         lang: 'es',
         start_url: '/',
         display: 'standalone',

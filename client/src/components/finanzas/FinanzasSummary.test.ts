@@ -43,6 +43,13 @@ describe('KpiCards', () => {
     expect(text).not.toContain('$-310,467.55')
   })
 
+  it('oculta propinas cuando hideTips es true (ej. psicología u odontología)', () => {
+    const wrapper = mountKpis({ hideTips: true, tipsTotal: 15 })
+    expect(wrapper.text()).not.toContain('Ver propinas')
+    expect(wrapper.text()).not.toContain('propinas')
+    expect(wrapper.find('[role="button"]').exists()).toBe(false)
+  })
+
   it('cada indicador emite su clic y las propinas emiten el suyo sin abrir ingresos', async () => {
     const wrapper = mountKpis({ isTienda: true })
     const buttons = wrapper.findAll('button')

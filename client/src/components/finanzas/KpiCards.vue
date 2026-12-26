@@ -17,7 +17,7 @@
           </div>
           <!-- span, no button: ya estamos dentro del <button> de la tarjeta "Ingresos" -- anidar
           otro <button> es HTML invalido y el navegador lo saca del DOM, rompiendo el click. -->
-          <span v-if="!isStaffing" role="button" tabindex="0" class="mt-1 inline-block text-xs font-semibold text-primary underline decoration-dotted underline-offset-2 hover:text-primary-hover cursor-pointer"
+          <span v-if="!isStaffing && !hideTips" role="button" tabindex="0" class="mt-1 inline-block text-xs font-semibold text-primary underline decoration-dotted underline-offset-2 hover:text-primary-hover cursor-pointer"
             @click.stop="$emit('click-tips')" @keydown.enter.stop="$emit('click-tips')">
             {{ tipsTotal && tipsTotal > 0 ? t('finance.kpi.tips', { amount: formatUSD(tipsTotal) }) : t('finance.kpi.viewTips') }}
           </span>
@@ -94,6 +94,7 @@ defineProps<{
   margin: number
   isTienda?: boolean
   isStaffing?: boolean
+  hideTips?: boolean
   activeCard?: 'income' | 'expense' | 'net' | 'profit' | null
   isLoading?: boolean
 }>()
