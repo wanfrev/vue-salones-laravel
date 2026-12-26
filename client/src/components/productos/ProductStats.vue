@@ -4,7 +4,7 @@
       <dt class="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Valor en stock</dt>
       <dd class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-text">
         {{ valorUSD }}
-        <span class="text-xs font-normal text-text-muted">{{ valorVES }} Bs</span>
+        <span v-if="valorVES" class="text-xs font-normal text-text-muted">{{ valorVES }} Bs</span>
       </dd>
     </div>
     <div class="flex flex-col justify-between">

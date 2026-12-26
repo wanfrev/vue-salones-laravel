@@ -14,8 +14,8 @@
     </header>
 
     <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-      <div class="flex items-center justify-between gap-2 border-b border-border-subtle pr-2 sm:pr-3">
-        <div class="scroll-thin flex min-w-0 gap-1 overflow-x-auto overflow-y-hidden px-2 sm:px-3" role="tablist" :aria-label="t('empresas.tabs.aria')">
+      <div class="flex flex-col border-b border-border-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:pr-3">
+        <div class="scroll-thin flex min-w-0 gap-1 overflow-x-auto overflow-y-hidden border-b border-border-subtle px-2 sm:border-b-0 sm:px-3" role="tablist" :aria-label="t('empresas.tabs.aria')">
           <button v-for="tab in STATUS_TABS" :key="tab.value" type="button" role="tab" :aria-selected="activeStatusTab === tab.value"
             class="relative shrink-0 whitespace-nowrap px-3 py-2.5 text-sm font-medium transition-colors"
             :class="activeStatusTab === tab.value ? 'text-primary' : 'text-text-secondary hover:text-text'"
@@ -27,11 +27,13 @@
             <span v-if="activeStatusTab === tab.value" class="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />
           </button>
         </div>
-        <button type="button"
-          class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
-          @click="showMatrix = !showMatrix">
-          {{ showMatrix ? t('empresas.viewList') : t('empresas.viewMatrix') }}
-        </button>
+        <div class="flex justify-end px-2 py-1.5 sm:px-0 sm:py-0">
+          <button type="button"
+            class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 sm:py-2"
+            @click="showMatrix = !showMatrix">
+            {{ showMatrix ? t('empresas.viewList') : t('empresas.viewMatrix') }}
+          </button>
+        </div>
       </div>
 
       <HeadcountMatrix v-if="showMatrix" :business-id="businessId" :status="activeStatusTab" />

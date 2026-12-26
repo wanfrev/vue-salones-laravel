@@ -33,6 +33,16 @@ describe('KpiCards', () => {
     expect(staffing).not.toContain('Ganancia neta')
   })
 
+  it('en staffing oculta propinas y muestra montos negativos como -$X', () => {
+    const wrapper = mountKpis({ isStaffing: true, profitTotal: -310467.55, tipsTotal: 5 })
+    const text = wrapper.text()
+    expect(text).not.toContain('Ver propinas')
+    expect(text).not.toContain('propinas')
+    expect(wrapper.find('[role="button"]').exists()).toBe(false)
+    expect(text).toContain('-$310,467.55')
+    expect(text).not.toContain('$-310,467.55')
+  })
+
   it('cada indicador emite su clic y las propinas emiten el suyo sin abrir ingresos', async () => {
     const wrapper = mountKpis({ isTienda: true })
     const buttons = wrapper.findAll('button')

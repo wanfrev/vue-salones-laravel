@@ -30,10 +30,12 @@ export function useCurrency() {
   const currency = computed(() => businessStore.business?.currency ?? 'USD')
 
   const formatUSD = (value: number) => {
-    return `$${new Intl.NumberFormat('en-US', {
+    const normalized = Object.is(value, -0) ? 0 : value
+    const sign = normalized < 0 ? '-' : ''
+    return `${sign}$${new Intl.NumberFormat('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }).format(value)}`
+    }).format(Math.abs(normalized))}`
   }
 
   /**
