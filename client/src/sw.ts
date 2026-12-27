@@ -39,8 +39,8 @@ registerRoute(
   }),
 )
 
-// Sin skipWaiting() automático: el SW nuevo espera a que el usuario pulse
-// "Actualizar" en el banner, que es lo que envía este mensaje.
+// Sin skipWaiting() automático: el SW nuevo queda en espera y se activa en
+// silencio cuando el usuario cambia de ruta sin mutaciones en curso (ver usePwaUpdate.ts).
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting()
@@ -66,7 +66,7 @@ cleanupOutdatedCaches()
 
 self.addEventListener('push', (event) => {
   const payload = event.data?.json() ?? {}
-  const title = payload.title ?? 'Salones'
+  const title = payload.title ?? 'Luma'
   // `vibrate` no está en los tipos estándar (fuera de spec) pero Android sí lo
   // aplica, así que se manda igual.
   const options = {

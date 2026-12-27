@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 
-// El enrutador importa las stores solo para sus guardas; aquí se evalúan las puertas (gate) de cada ruta a mano.
+// El enrutador importa las stores y el actualizador PWA solo para sus guardas; aquí se evalúan las puertas (gate) de cada ruta a mano.
 vi.mock('../store/auth', () => ({ useAuthStore: () => ({}) }))
 vi.mock('../store/business', () => ({ useBusinessStore: () => ({}) }))
+vi.mock('virtual:pwa-register', () => ({ registerSW: () => async () => {} }))
 
 import router from './index'
 import { evaluateGate } from './gate'

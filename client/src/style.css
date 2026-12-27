@@ -27,9 +27,9 @@
   --color-surface-muted: #F6F6F3;
 
   /* Colores de Texto */
-  --color-text: #0f172a;
-  --color-text-secondary: #334155;
-  --color-text-muted: #64748b;
+  --color-text: #1D1E1C;
+  --color-text-secondary: #484A46;
+  --color-text-muted: #72756F;
   --color-text-inverse: #ffffff;
 
   /* Colores de Borde */
@@ -38,25 +38,29 @@
   --color-border-strong: #CECEC6;
 
   /* Colores Primarios */
-  --color-primary: #869C84;
-  --color-primary-hover: #748A72;
-  --color-primary-light: #EDF3EB;
-  --color-primary-dark: #637A61;
+  --color-primary: #7B9279;
+  --color-primary-hover: #698067;
+  --color-primary-light: #EBF1E9;
+  --color-primary-dark: #5A7058;
 
   /* Navegación activa — tinte salvia calmo (sin franja lateral ni glow) */
-  --color-nav-active: #EAF0E8;
-  --color-nav-active-text: #2E422D;
+  --color-nav-active: #E7EEE5;
+  --color-nav-active-text: #2C3F2B;
 
   /* Colores de Estado */
-  /* Naturales (verde de bosque, ocre, ladrillo): sin el verde/amarillo neón de antes y con mejor contraste del texto */
-  --color-success: #3a7a52;
-  --color-success-light: #e4efe7;
+  /* Naturales (verde salvia bosque, ocre, ladrillo): sin neón y con mejor contraste */
+  --color-success: #467857;
+  --color-success-light: #E6F0E8;
   --color-warning: #9c6a1c;
   --color-warning-light: #f5ebd3;
   --color-danger: #b8483f;
   --color-danger-light: #f5e1de;
-  --color-info: #869C84;
-  --color-info-light: #EDF3EB;
+  --color-info: #7B9279;
+  --color-info-light: #EBF1E9;
+
+  /* Velo visual del Login (claro) */
+  --login-img-filter: none;
+  --login-veil-stroke: rgba(90, 112, 88, 0.24);
 
   /* Cards botánicas del calendario (claro) */
   --cal-danger-bg: #fbf0ee;
@@ -71,11 +75,11 @@
   --cal-warning-chip: #f2e1bc;
   --cal-warning-soft: rgba(163, 114, 36, 0.14);
 
-  --cal-success-bg: #eef6f0;
-  --cal-success-border: rgba(66, 122, 87, 0.32);
-  --cal-success-accent: #2f6945;
-  --cal-success-chip: #d5e8db;
-  --cal-success-soft: rgba(66, 122, 87, 0.13);
+  --cal-success-bg: #EEF5EF;
+  --cal-success-border: rgba(70, 120, 87, 0.30);
+  --cal-success-accent: #3C6E4D;
+  --cal-success-chip: #D7E7DB;
+  --cal-success-soft: rgba(70, 120, 87, 0.13);
 
   /* Safe areas — en PWA instalada el viewport va por debajo de la barra de
      estado (viewport-fit=cover + status-bar-style black-translucent), así que
@@ -94,43 +98,47 @@
 
 /* Tokens Modo Oscuro */
 .dark {
-  /* Colores de Fondo — profundidad por capas: sistema < panel < input, sin bordes marcando el salto */
-  --color-bg: #0E0F12;
-  --color-bg-secondary: #17181b;
-  --color-surface: #14161B;
-  --color-surface-elevated: #1B1E26;
-  --color-surface-muted: #14161B;
+  /* Colores de Fondo — gris mate neutro (sin tinte azulado) */
+  --color-bg: #121212;
+  --color-bg-secondary: #1B1B1B;
+  --color-surface: #181818;
+  --color-surface-elevated: #222222;
+  --color-surface-muted: #181818;
 
   /* Colores de Texto */
-  --color-text: #f2f3f1;
-  --color-text-secondary: #b7bbc2;
-  --color-text-muted: #83878e;
-  --color-text-inverse: #0E0F12;
+  --color-text: #F1F1EE;
+  --color-text-secondary: #BDBDB8;
+  --color-text-muted: #8A8A84;
+  --color-text-inverse: #121212;
 
   /* Colores de Borde — casi imperceptibles */
-  --color-border: rgba(255, 255, 255, 0.07);
-  --color-border-subtle: rgba(255, 255, 255, 0.04);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-subtle: rgba(255, 255, 255, 0.045);
   --color-border-strong: rgba(255, 255, 255, 0.16);
 
-  /* Colores Primarios en verde del sistema */
-  --color-primary: #869C84;
-  --color-primary-hover: #95AD93;
-  --color-primary-light: #2D3A29;
-  --color-primary-dark: #748A72;
+  /* Colores Primarios — verde salvia natural */
+  --color-primary: #8FA48C;
+  --color-primary-hover: #9EB39B;
+  --color-primary-light: #242D24;
+  --color-primary-dark: #7A9077;
 
   /* Navegación activa — tinte salvia oscuro */
-  --color-nav-active: #1A211C;
-  --color-nav-active-text: #DDE7DC;
+  --color-nav-active: #202620;
+  --color-nav-active-text: #DCE4DB;
 
   /* Colores de Estado ajustados para dark */
-  --color-success: #86bd98;
-  --color-success-light: #22372a;
+  --color-success: #87B393;
+  --color-success-light: #1E2C22;
   --color-warning: #dab56a;
   --color-warning-light: #3c3220;
   --color-danger: #e38f87;
   --color-danger-light: #412624;
-  --color-info: #869C84;
-  --color-info-light: #2D3A29;
+  --color-info: #8FA48C;
+  --color-info-light: #242D24;
+
+  /* Velo visual del Login (oscuro) */
+  --login-img-filter: brightness(0.42) saturate(0.72) contrast(1.04);
+  --login-veil-stroke: rgba(158, 179, 155, 0.18);
 
   /* Cards botánicas del calendario (oscuro) */
   --cal-danger-bg: #251919;
@@ -145,11 +153,11 @@
   --cal-warning-chip: #3a2e1a;
   --cal-warning-soft: rgba(226, 190, 116, 0.16);
 
-  --cal-success-bg: #16221b;
-  --cal-success-border: rgba(141, 197, 159, 0.34);
-  --cal-success-accent: #8dc59f;
-  --cal-success-chip: #203628;
-  --cal-success-soft: rgba(141, 197, 159, 0.16);
+  --cal-success-bg: #19231C;
+  --cal-success-border: rgba(135, 179, 147, 0.30);
+  --cal-success-accent: #8AB696;
+  --cal-success-chip: #233327;
+  --cal-success-soft: rgba(135, 179, 147, 0.15);
 
   /* Sombras más sutiles en dark */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);

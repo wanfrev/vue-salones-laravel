@@ -22,8 +22,8 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
-      // 'prompt': el SW nuevo queda en espera y la app muestra el banner
-      // "Nueva versión disponible" en vez de recargar por su cuenta.
+      // 'prompt': el SW nuevo queda en espera (sin recargar encima de un cobro o
+      // formulario) y se activa en silencio al cambiar de ruta (ver usePwaUpdate.ts).
       registerType: 'prompt',
       // Con strategies: 'injectManifest' solo se aplica este bloque; la clave
       // `workbox` se ignora, así que el globPatterns tiene que vivir aquí.

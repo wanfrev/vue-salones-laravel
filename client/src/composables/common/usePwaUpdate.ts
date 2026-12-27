@@ -13,18 +13,98 @@ const checking = ref(false)
 let updateSW: ((reloadPage?: boolean) => Promise<void>) | null = null
 let registration: ServiceWorkerRegistration | null = null
 let initialized = false
+let applyingInThisTab = false
+let controllerAlreadyUpdated = false
+let pendingTargetUrl: string | null = null
+let pendingNavigate: ((url: string) => void) | null = null
+let fallbackTimer: number | null = null
+let updateIntervalId: number | null = null
 
 const UPDATE_CHECK_MS = 60_000
+const APPLY_FALLBACK_MS = 2_500
 
 // Justo después de aplicar una actualización, el primer pedido de sw.js tras el
 // reload puede caer en un servidor/nodo de CDN que todavía no terminó de
 // propagar el deploy y devuelve otra build distinta a la que acabamos de
-// instalar. Eso dispara el aviso de nuevo un segundo después de haber
-// actualizado. Durante esta ventana, cualquier "hay actualización" se trata
-// como ruido de propagación: se reintenta más tarde en vez de molestar al
-// usuario con el mismo aviso dos veces seguidas.
+// instalar. Durante esta ventana, cualquier "hay actualización" se trata como
+// ruido de propagación y se reintenta al terminar la gracia.
 const JUST_UPDATED_KEY = 'luma_pwa_just_updated'
 const PROPAGATION_GRACE_MS = 20_000
+
+const CHUNK_RELOAD_KEY = 'luma_chunk_reload_at'
+const CHUNK_RELOAD_GRACE_MS = 30_000
+
+const defaultNavigate = (url: string) => {
+  window.location.assign(url)
+}
+
+function clearFallbackTimer(): void {
+  if (fallbackTimer !== null) {
+    window.clearTimeout(fallbackTimer)
+    fallbackTimer = null
+  }
+}
+
+function finishNavigation(url?: string): void {
+  clearFallbackTimer()
+  const go = pendingNavigate ?? defaultNavigate
+  const target = url ?? pendingTargetUrl ?? window.location.href
+  applyingInThisTab = false
+  pendingTargetUrl = null
+  pendingNavigate = null
+  go(target)
+}
+
+function handleControllerChange(): void {
+  if (applyingInThisTab) {
+    finishNavigation()
+    return
+  }
+  // Otra pestaña activó el SW nuevo (clients.claim()). No recargamos esta pestaña
+  // encima del usuario: la marcamos para actualizarse sola en su próxima navegación segura.
+  controllerAlreadyUpdated = true
+  needRefresh.value = true
+}
+
+function handleVisibilityChange(): void {
+  if (document.visibilityState !== 'visible') return
+  registration?.update().catch(() => {})
+}
+
+function handleOnline(): void {
+  registration?.update().catch(() => {})
+}
+
+function handlePreloadError(event: Event): void {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return
+  try {
+    const last = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || 0)
+    if (last && Date.now() - last < CHUNK_RELOAD_GRACE_MS) return
+    sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()))
+  } catch { /* sessionStorage puede fallar en modo privado estricto */ }
+  event.preventDefault()
+  window.location.reload()
+}
+
+export interface NavigationUpdateCheck {
+  fromMatched: boolean
+  fromPath: string
+  toPath: string
+  isMutating: boolean
+}
+
+/**
+ * Decide si es seguro aplicar una actualización pendiente durante una transición de ruta.
+ * Nunca se dispara en la carga inicial, en cambios de query en la misma pantalla ni con
+ * mutaciones de TanStack Query en curso.
+ */
+export function shouldApplyUpdateOnNavigation(opts: NavigationUpdateCheck): boolean {
+  if (!needRefresh.value || updating.value) return false
+  if (!opts.fromMatched) return false
+  if (opts.fromPath === opts.toPath) return false
+  if (opts.isMutating) return false
+  return true
+}
 
 /** Se llama una sola vez desde main.ts, antes de montar la app. */
 export function initPwaUpdate(): void {
@@ -32,24 +112,29 @@ export function initPwaUpdate(): void {
   initialized = true
 
   try {
+    navigator.serviceWorker?.addEventListener('controllerchange', handleControllerChange)
+    window.addEventListener('vite:preloadError', handlePreloadError)
+
     updateSW = registerSW({
       onNeedRefresh() {
-        const justUpdatedAt = Number(sessionStorage.getItem(JUST_UPDATED_KEY) || 0)
+        let justUpdatedAt = 0
+        try {
+          justUpdatedAt = Number(sessionStorage.getItem(JUST_UPDATED_KEY) || 0)
+        } catch { /* ignorar */ }
         const elapsed = Date.now() - justUpdatedAt
         if (justUpdatedAt && elapsed < PROPAGATION_GRACE_MS) {
           window.setTimeout(() => {
-            sessionStorage.removeItem(JUST_UPDATED_KEY)
+            try { sessionStorage.removeItem(JUST_UPDATED_KEY) } catch { /* ignorar */ }
             // El worker ya quedó en estado "waiting" — ese evento no vuelve a
-            // dispararse solo porque se llame a update() de nuevo sobre el
-            // mismo worker sin cambios, así que se comprueba el registro
-            // directamente en vez de esperar un evento que no va a llegar.
+            // dispararse solo al llamar a update() de nuevo, así que miramos
+            // el registro directamente.
             if (registration?.waiting) {
               needRefresh.value = true
             }
           }, PROPAGATION_GRACE_MS - elapsed)
           return
         }
-        sessionStorage.removeItem(JUST_UPDATED_KEY)
+        try { sessionStorage.removeItem(JUST_UPDATED_KEY) } catch { /* ignorar */ }
         needRefresh.value = true
       },
       onOfflineReady() {
@@ -61,20 +146,12 @@ export function initPwaUpdate(): void {
 
         const check = () => { r.update().catch(() => {}) }
 
-        // No esperar al primer tick del intervalo: si el deploy ya está listo,
-        // que el aviso salga apenas se registra el SW en vez de hasta 15s después.
         check()
-        setInterval(check, UPDATE_CHECK_MS)
+        if (updateIntervalId !== null) window.clearInterval(updateIntervalId)
+        updateIntervalId = window.setInterval(check, UPDATE_CHECK_MS)
 
-        // En el móvil la PWA queda suspendida en segundo plano durante días sin
-        // ejecutar el intervalo. Volver al foco es el momento real de mirar si
-        // hay una build nueva.
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState !== 'visible') return
-          check()
-        })
-
-        window.addEventListener('online', check)
+        document.addEventListener('visibilitychange', handleVisibilityChange)
+        window.addEventListener('online', handleOnline)
       },
       onRegisterError(err: unknown) {
         console.error('Fallo al registrar el service worker:', err)
@@ -86,28 +163,48 @@ export function initPwaUpdate(): void {
 }
 
 /**
- * Equivalente a un Ctrl+Shift+R dentro de la PWA: le ordena al service worker en
- * espera que tome el control (descartando el precache viejo) y recarga.
+ * Activa el SW nuevo en espera (sin recargar otras pestañas) y navega limpiamente
+ * a `targetUrl` bajo la nueva versión.
  */
-export async function applyUpdate(): Promise<void> {
+export async function applyUpdateOnNavigation(
+  targetUrl: string,
+  navigateFn?: (url: string) => void,
+): Promise<void> {
   if (updating.value) return
   updating.value = true
-
-  // sessionStorage (no una variable JS) porque el reload que sigue destruye
-  // este módulo entero; tiene que sobrevivir a la recarga en la misma pestaña.
-  sessionStorage.setItem(JUST_UPDATED_KEY, String(Date.now()))
-
-  // Si el SW nuevo no llega a tomar el control, el evento `controlling` que
-  // dispara la recarga nunca se emite. Recargamos igual para no dejar el botón
-  // colgado en "Actualizando".
-  const fallback = window.setTimeout(() => window.location.reload(), 4000)
+  needRefresh.value = false
 
   try {
-    await updateSW?.()
-  } catch {
-    window.clearTimeout(fallback)
-    window.location.reload()
+    sessionStorage.setItem(JUST_UPDATED_KEY, String(Date.now()))
+  } catch { /* ignorar */ }
+
+  const go = navigateFn ?? defaultNavigate
+
+  if (controllerAlreadyUpdated || !registration?.waiting) {
+    controllerAlreadyUpdated = false
+    go(targetUrl)
+    return
   }
+
+  applyingInThisTab = true
+  pendingTargetUrl = targetUrl
+  pendingNavigate = go
+
+  fallbackTimer = window.setTimeout(() => {
+    finishNavigation(targetUrl)
+  }, APPLY_FALLBACK_MS)
+
+  try {
+    // false = no dejar que virtual:pwa-register fuerce reload en todas las pestañas.
+    await updateSW?.(false)
+  } catch {
+    finishNavigation(targetUrl)
+  }
+}
+
+/** Compatibilidad manual: aplica la actualización pendiente recargando la ruta actual. */
+export async function applyUpdate(): Promise<void> {
+  await applyUpdateOnNavigation(window.location.href)
 }
 
 /** Chequeo manual. Devuelve true si quedó una actualización pendiente de aplicar. */
@@ -147,7 +244,39 @@ export function usePwaUpdate() {
     updating: readonly(updating),
     checking: readonly(checking),
     applyUpdate,
+    applyUpdateOnNavigation,
+    shouldApplyUpdateOnNavigation,
     checkForUpdate,
     hardReset,
   }
+}
+
+/** Solo para tests unitarios: limpia listeners y reinicia el estado del módulo. */
+export function _resetPwaUpdateForTest(): void {
+  clearFallbackTimer()
+  if (updateIntervalId !== null) {
+    window.clearInterval(updateIntervalId)
+    updateIntervalId = null
+  }
+  if (typeof navigator !== 'undefined') {
+    navigator.serviceWorker?.removeEventListener('controllerchange', handleControllerChange)
+  }
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('vite:preloadError', handlePreloadError)
+    window.removeEventListener('online', handleOnline)
+  }
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }
+  needRefresh.value = false
+  offlineReady.value = false
+  updating.value = false
+  checking.value = false
+  updateSW = null
+  registration = null
+  initialized = false
+  applyingInThisTab = false
+  controllerAlreadyUpdated = false
+  pendingTargetUrl = null
+  pendingNavigate = null
 }
