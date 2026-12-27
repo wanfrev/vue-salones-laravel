@@ -54,6 +54,25 @@
   --color-info: #869C84;
   --color-info-light: #EDF3EB;
 
+  /* Cards botánicas del calendario (claro) */
+  --cal-danger-bg: #fbf0ee;
+  --cal-danger-border: rgba(180, 76, 67, 0.32);
+  --cal-danger-accent: #a63d35;
+  --cal-danger-chip: #f2d5d1;
+  --cal-danger-soft: rgba(180, 76, 67, 0.13);
+
+  --cal-warning-bg: #fbf5e7;
+  --cal-warning-border: rgba(163, 114, 36, 0.34);
+  --cal-warning-accent: #8a5c14;
+  --cal-warning-chip: #f2e1bc;
+  --cal-warning-soft: rgba(163, 114, 36, 0.14);
+
+  --cal-success-bg: #eef6f0;
+  --cal-success-border: rgba(66, 122, 87, 0.32);
+  --cal-success-accent: #2f6945;
+  --cal-success-chip: #d5e8db;
+  --cal-success-soft: rgba(66, 122, 87, 0.13);
+
   /* Safe areas — en PWA instalada el viewport va por debajo de la barra de
      estado (viewport-fit=cover + status-bar-style black-translucent), así que
      el header tiene que reservar ese espacio o se le encima el reloj. */
@@ -104,6 +123,25 @@
   --color-danger-light: #412624;
   --color-info: #869C84;
   --color-info-light: #2D3A29;
+
+  /* Cards botánicas del calendario (oscuro) */
+  --cal-danger-bg: #251919;
+  --cal-danger-border: rgba(229, 147, 138, 0.34);
+  --cal-danger-accent: #e5938a;
+  --cal-danger-chip: #3d2220;
+  --cal-danger-soft: rgba(229, 147, 138, 0.16);
+
+  --cal-warning-bg: #231e15;
+  --cal-warning-border: rgba(226, 190, 116, 0.34);
+  --cal-warning-accent: #e2be74;
+  --cal-warning-chip: #3a2e1a;
+  --cal-warning-soft: rgba(226, 190, 116, 0.16);
+
+  --cal-success-bg: #16221b;
+  --cal-success-border: rgba(141, 197, 159, 0.34);
+  --cal-success-accent: #8dc59f;
+  --cal-success-chip: #203628;
+  --cal-success-soft: rgba(141, 197, 159, 0.16);
 
   /* Sombras más sutiles en dark */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);

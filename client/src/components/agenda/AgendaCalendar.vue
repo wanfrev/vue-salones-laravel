@@ -1363,29 +1363,29 @@ onMounted(() => {
   color: var(--color-text-inverse);
 }
 
-/* Modo claro */
+/* Los tokens --cal-* viven en :root y .dark de style.css para cambiar automáticamente entre claro y oscuro */
 .botanical-danger {
-  --card-bg: #fbf0ee;
-  --card-border: rgba(180, 76, 67, 0.32);
-  --card-accent: #a63d35;
-  --card-chip: #f2d5d1;
-  --card-soft-chip: rgba(180, 76, 67, 0.13);
+  --card-bg: var(--cal-danger-bg);
+  --card-border: var(--cal-danger-border);
+  --card-accent: var(--cal-danger-accent);
+  --card-chip: var(--cal-danger-chip);
+  --card-soft-chip: var(--cal-danger-soft);
 }
 
 .botanical-warning {
-  --card-bg: #fbf5e7;
-  --card-border: rgba(163, 114, 36, 0.34);
-  --card-accent: #8a5c14;
-  --card-chip: #f2e1bc;
-  --card-soft-chip: rgba(163, 114, 36, 0.14);
+  --card-bg: var(--cal-warning-bg);
+  --card-border: var(--cal-warning-border);
+  --card-accent: var(--cal-warning-accent);
+  --card-chip: var(--cal-warning-chip);
+  --card-soft-chip: var(--cal-warning-soft);
 }
 
 .botanical-success {
-  --card-bg: #eef6f0;
-  --card-border: rgba(66, 122, 87, 0.32);
-  --card-accent: #2f6945;
-  --card-chip: #d5e8db;
-  --card-soft-chip: rgba(66, 122, 87, 0.13);
+  --card-bg: var(--cal-success-bg);
+  --card-border: var(--cal-success-border);
+  --card-accent: var(--cal-success-accent);
+  --card-chip: var(--cal-success-chip);
+  --card-soft-chip: var(--cal-success-soft);
 }
 
 .botanical-muted {
@@ -1394,30 +1394,5 @@ onMounted(() => {
   --card-accent: var(--color-text-muted);
   --card-chip: var(--color-bg-secondary);
   --card-soft-chip: var(--color-bg-secondary);
-}
-
-/* Modo oscuro */
-:global(.dark) .botanical-danger {
-  --card-bg: #251919;
-  --card-border: rgba(229, 147, 138, 0.34);
-  --card-accent: #e5938a;
-  --card-chip: #3d2220;
-  --card-soft-chip: rgba(229, 147, 138, 0.16);
-}
-
-:global(.dark) .botanical-warning {
-  --card-bg: #231e15;
-  --card-border: rgba(226, 190, 116, 0.34);
-  --card-accent: #e2be74;
-  --card-chip: #3a2e1a;
-  --card-soft-chip: rgba(226, 190, 116, 0.16);
-}
-
-:global(.dark) .botanical-success {
-  --card-bg: #16221b;
-  --card-border: rgba(141, 197, 159, 0.34);
-  --card-accent: #8dc59f;
-  --card-chip: #203628;
-  --card-soft-chip: rgba(141, 197, 159, 0.16);
 }
 </style>
