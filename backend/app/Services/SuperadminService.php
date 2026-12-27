@@ -190,22 +190,28 @@ class SuperadminService
 
         $ownerGroupId = $linkedOwner?->owner_group_id ?? ($linkedOwner ? Str::uuid()->toString() : null);
 
+        $nicheType = $data['nicheType'] ?? 'salon';
+        $nicheDefaults = config("niches.niches.{$nicheType}.feature_defaults", []);
+        $initialFeatures = [
+            'pos' => (bool) ($nicheDefaults['pos'] ?? true),
+            'inventario' => (bool) ($nicheDefaults['inventario'] ?? true),
+            'productos' => (bool) ($nicheDefaults['productos'] ?? true),
+            'proveedores' => (bool) ($nicheDefaults['proveedores'] ?? true),
+            'multi_branch' => false,
+        ];
+
         DB::beginTransaction();
         try {
             Business::create([
                 'id' => $businessId,
                 'name' => $data['name'],
                 'slug' => $slug,
-                'niche_type' => $data['nicheType'] ?? 'salon',
+                'niche_type' => $nicheType,
                 'terminology' => new \stdClass(),
                 'timezone' => 'America/Santo_Domingo',
                 'currency' => 'USD',
                 'ves_exchange_rate' => 36.5,
-                'features' => [
-                    'pos' => true, 'inventario' => true,
-                    'productos' => true, 'proveedores' => true,
-                'multi_branch' => false,
-            ],
+                'features' => $initialFeatures,
                 'active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),

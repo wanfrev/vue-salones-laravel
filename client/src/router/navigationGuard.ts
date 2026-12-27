@@ -100,7 +100,7 @@ export function resolveNavigation(to: NavTarget, ctx: NavContext): string | unde
   // "Empleados solo ven su recibo" business setting: an allowlist role, same shape as the
   // cajero block above — every /dashboard/* route except Recibo bounces home for a plain
   // empleado when this is on.
-  if (to.path.startsWith('/dashboard/') && ctx.role === 'empleado' && ctx.hasFeature('employees_recibo_only') && to.path !== '/dashboard/recibo') {
+  if (to.path.startsWith('/dashboard/') && ctx.role === 'empleado' && ctx.hasFeature('employees_recibo_only') && !ctx.hasCapability('staffing.timesheets') && to.path !== '/dashboard/recibo') {
     return resolveHome()
   }
 

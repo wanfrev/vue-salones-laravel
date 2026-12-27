@@ -103,7 +103,7 @@ const router = createRouter({
       path: '/dashboard/recibo',
       name: 'employee-recibo',
       component: () => import('../views/employee/EmployeeRecibo.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, gate: { hideIfCapability: 'staffing.timesheets' } },
     },
     {
       path: '/dashboard/clientes',

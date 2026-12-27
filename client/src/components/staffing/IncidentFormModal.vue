@@ -34,12 +34,12 @@
               <input id="inc-date" v-model="form.incidentDate" type="date" required :class="inputClass" />
             </div>
             <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="inc-followup">Follow up</label>
+              <label class="mb-1 block text-sm font-medium text-text" for="inc-followup">{{ t('incidents.col.followUp') }}</label>
               <input id="inc-followup" v-model="form.followUpDate" type="date" :class="inputClass" />
             </div>
           </div>
           <div>
-            <label class="mb-1 block text-sm font-medium text-text" for="inc-comments">Comments</label>
+            <label class="mb-1 block text-sm font-medium text-text" for="inc-comments">{{ t('incidents.col.comments') }}</label>
             <textarea id="inc-comments" v-model="form.comments" rows="3" :class="inputClass" />
           </div>
           <div class="grid grid-cols-2 gap-3">
@@ -50,7 +50,7 @@
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="inc-drugtest">Drug Test</label>
+              <label class="mb-1 block text-sm font-medium text-text" for="inc-drugtest">{{ t('incidents.col.drugTest') }}</label>
               <select id="inc-drugtest" v-model="form.drugTestResult" :class="inputClass">
                 <option :value="null">{{ t('incidents.drug.undefined') }}</option>
                 <option v-for="d in DRUG_TEST_OPTIONS" :key="d.value" :value="d.value">{{ t(`incidents.drug.${d.value}` as MessageKey) }}</option>

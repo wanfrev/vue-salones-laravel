@@ -55,7 +55,7 @@ export const sidebarSections: SidebarSection[] = [
       { to: '/dashboard/agenda', label: 'Agenda', icon: CalendarIcon, employeeOnly: true, gate: { hideIfAgendaDisabled: true, feature: 'agenda' } },
       { to: '/dashboard/historial', label: 'Historial', icon: ClockCircleIcon, employeeOnly: true, gate: { feature: 'servicios' } },
       { to: '/dashboard/comisiones', label: 'Comisiones', icon: DollarIcon, employeeOnly: true, gate: { feature: 'servicios' } },
-      { to: '/dashboard/recibo', label: 'Recibo', icon: BillIcon, employeeOnly: true },
+      { to: '/dashboard/recibo', label: 'Recibo', icon: BillIcon, employeeOnly: true, gate: { hideIfCapability: 'staffing.timesheets' } },
       { to: '/admin/pos', label: 'Punto de Venta', icon: CartLargeIcon, adminOnly: true, gate: { feature: 'pos' } },
       { to: '/admin/pedidos', label: 'Pedidos', icon: BagIcon, adminOnly: true, gate: { capability: 'commerce.catalog' } },
       { to: '/admin/clientes', label: 'Clientes', labelKey: 'clientPlural', icon: UsersGroupRoundedIcon, adminOnly: true, gate: { hideIfCapability: 'staffing.timesheets' } },
@@ -100,7 +100,7 @@ export const sidebarSections: SidebarSection[] = [
         children: [
           { to: '/admin/configuracion/general', label: 'Cuenta y apariencia', icon: SettingsIcon },
           { to: '/admin/configuracion/whatsapp', label: 'WhatsApp', icon: ChatRoundLineIcon, strictAdminOnly: true, gate: { features: ['whatsapp_available', 'agenda'] } },
-          { to: '/admin/configuracion/permisos', label: 'Permisos del equipo', icon: ShieldKeyholeIcon, strictAdminOnly: true },
+          { to: '/admin/configuracion/permisos', label: 'Permisos del equipo', icon: ShieldKeyholeIcon, strictAdminOnly: true, gate: { hideIfCapability: 'staffing.timesheets' } },
           { to: '/admin/configuracion/notificaciones', label: 'Notificaciones', icon: BellIcon, strictAdminOnly: true, gate: { feature: 'agenda' } },
           { to: '/admin/configuracion/sucursales', label: 'Sucursales', icon: PointOnMapIcon, strictAdminOnly: true, gate: { feature: 'multi_branch' } },
         ],

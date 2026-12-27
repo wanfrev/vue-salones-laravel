@@ -38,6 +38,9 @@ export const resolveHomeByRole = (
   employeesRecibioOnly: boolean = false,
   gabineteMode: boolean = false,
 ): string => {
+  if (role === ROLES.EMPLEADO && hasStaffingCapability) {
+    return '/dashboard/crm'
+  }
   if (role === ROLES.EMPLEADO && employeesRecibioOnly) {
     return '/dashboard/recibo'
   }

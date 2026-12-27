@@ -101,13 +101,15 @@
 
   <!-- TAB 2: Ingresos Detallados -->
   <template v-if="activeTab === 'ingresos'">
-    <DetailMovimientos :summary-ctx="summaryCtx" :expenses-ctx="expensesCtx" :selected-period="{ value: selectedPeriod }" :selected-month="{ value: selectedMonth }" :business-id="businessId" :hide-tabs="ingresosHideTabs" :hide-total="hideFinancialDashboard" />
+    <StaffingFinanzasIngresos v-if="isStaffing" :ctx="staffingFinance" />
+    <DetailMovimientos v-else :summary-ctx="summaryCtx" :expenses-ctx="expensesCtx" :selected-period="{ value: selectedPeriod }" :selected-month="{ value: selectedMonth }" :business-id="businessId" :hide-tabs="ingresosHideTabs" :hide-total="hideFinancialDashboard" />
   </template>
 
   <!-- TAB 3: Egresos, Proveedores y Nómina -->
   <template v-if="activeTab === 'egresos'">
     <DetailMovimientos :summary-ctx="summaryCtx" :expenses-ctx="expensesCtx" :selected-period="{ value: selectedPeriod }" :selected-month="{ value: selectedMonth }" :business-id="businessId" :show-only="'gastos'" />
-    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <StaffingFinanzasEgresos v-if="isStaffing" :ctx="staffingFinance" class="mt-4" />
+    <div v-else class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
       <SupplierPaymentsSection :ctx="supplierPaymentsCtx" />
       <EmployeePaymentsSection :business-id="businessId" :period-dates="periodDates"
         :employee-payments="summaryCtx.employeePayments.value" :employee-earnings-by-employee="summaryCtx.employeeEarningsByEmployee.value"
@@ -172,6 +174,8 @@ import { useCredits } from '../composables/finanzas/useCredits'
 import { useEmployeePayments } from '../composables/empleados/useEmployeePayments'
 import { useStaffingFinance } from '../composables/staffing/useStaffingFinance'
 import StaffingManualIncomeSection from '../components/staffing/StaffingManualIncomeSection.vue'
+import StaffingFinanzasIngresos from '../components/staffing/StaffingFinanzasIngresos.vue'
+import StaffingFinanzasEgresos from '../components/staffing/StaffingFinanzasEgresos.vue'
 import KpiCards from '../components/finanzas/KpiCards.vue'
 import SupplierPaymentsSection from '../components/finanzas/SupplierPaymentsSection.vue'
 import EmployeePaymentsSection from '../components/finanzas/EmployeePaymentsSection.vue'
@@ -255,7 +259,9 @@ const mainTabs = computed<{ key: FinanzasTab; label: string }[]>(() => {
   ]
   if (!isTiendaEmployee.value) {
     tabs.push({ key: 'egresos', label: t('finance.tab.egresos') })
-    tabs.push({ key: 'creditos', label: t('finance.tab.creditos') })
+    if (!isStaffing.value) {
+      tabs.push({ key: 'creditos', label: t('finance.tab.creditos') })
+    }
     if (hasTips.value) {
       tabs.push({ key: 'propinas', label: t('finance.tab.propinas') })
     }
@@ -273,15 +279,15 @@ const mainTabs = computed<{ key: FinanzasTab; label: string }[]>(() => {
 })
 
 watch(
-  [activeTab, isTiendaEmployee],
-  ([tab, hideEgresos]) => {
+  [activeTab, isTiendaEmployee, isStaffing],
+  ([tab, hideEgresos, staffing]) => {
     if (hideEgresos && (tab === 'egresos' || tab === 'creditos' || tab === 'propinas' || tab === 'cuadre')) {
       activeTab.value = 'resumen'
     }
-    if (tab === 'bancos' && (!isStrictAdmin.value || isStaffing.value)) {
+    if (tab === 'bancos' && (!isStrictAdmin.value || staffing)) {
       activeTab.value = 'resumen'
     }
-    if (tab === 'cuadre' && isStaffing.value) {
+    if ((tab === 'cuadre' || tab === 'creditos') && staffing) {
       activeTab.value = 'resumen'
     }
     if (tab === 'propinas' && !hasTips.value) {

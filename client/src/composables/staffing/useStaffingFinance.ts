@@ -39,6 +39,7 @@ export function useStaffingFinance(
     queryKey: summaryKey,
     queryFn: () => getStaffingFinanceSummary(periodStart.value, periodEnd.value),
     enabled: queryEnabled,
+    staleTime: 0,
   })
 
   const incomesKey = computed(() => ['staffing-manual-incomes', businessId.value, periodStart.value, periodEnd.value] as const)
@@ -46,12 +47,16 @@ export function useStaffingFinance(
     queryKey: incomesKey,
     queryFn: () => listStaffingManualIncomes(periodStart.value, periodEnd.value),
     enabled: queryEnabled,
+    staleTime: 0,
   })
 
   const invoiceTotal = computed(() => summary.value?.invoiceTotal ?? 0)
   const employerCost = computed(() => summary.value?.employerCost ?? 0)
   const otherExpenses = computed(() => summary.value?.otherExpenses ?? 0)
   const nominaMargin = computed(() => summary.value?.margin ?? 0)
+  const paidInvoices = computed(() => summary.value?.paidInvoices ?? [])
+  const payrollWeeks = computed(() => summary.value?.payrollWeeks ?? [])
+  const weeklyExpenses = computed(() => summary.value?.weeklyExpenses ?? [])
   const manualIncomeTotal = computed(() => (manualIncomes.value ?? []).reduce((acc, i) => acc + i.amount, 0))
   const incomeTotal = computed(() => invoiceTotal.value + manualIncomeTotal.value)
 
@@ -93,6 +98,9 @@ export function useStaffingFinance(
     employerCost,
     otherExpenses,
     nominaMargin,
+    paidInvoices,
+    payrollWeeks,
+    weeklyExpenses,
     manualIncomes: computed(() => manualIncomes.value ?? []),
     manualIncomeTotal,
     incomeTotal,

@@ -727,12 +727,44 @@ export const getCompanyHoursSummary = (
 
 // ── Finanzas (staffing) ──────────────────────────────────────────
 
+export interface StaffingPaidInvoiceRow {
+  id: string
+  invoiceNumber: string
+  companyName: string
+  issueDate: string
+  status: 'paid' | 'partial'
+  total: number
+  collectedAmount: number
+}
+
+export interface StaffingPayrollWeekRow {
+  timesheetId: string
+  companyId: string
+  companyName: string
+  weekStart: string
+  status: string
+  workerCount: number
+  employerCost: number
+}
+
+export interface StaffingWeeklyExpenseRow {
+  id: string
+  companyId: string
+  companyName: string
+  weekStart: string
+  amount: number
+  notes: string
+}
+
 export interface StaffingFinanceSummary {
   invoiceTotal: number
   employerCost: number
   /** "Otros gastos" — the free-entry weekly amount per company (staffing_weekly_expenses), not billed. */
   otherExpenses: number
   margin: number
+  paidInvoices?: StaffingPaidInvoiceRow[]
+  payrollWeeks?: StaffingPayrollWeekRow[]
+  weeklyExpenses?: StaffingWeeklyExpenseRow[]
 }
 
 export const getStaffingFinanceSummary = (periodStart: string, periodEnd: string): Promise<StaffingFinanceSummary> =>

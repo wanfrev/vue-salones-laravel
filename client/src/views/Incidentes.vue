@@ -46,82 +46,110 @@
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-border-subtle bg-bg-secondary/30 text-left text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              <th class="px-3 py-2.5">{{ t('incidents.col.name') }}</th>
-              <th class="px-3 py-2.5">Comments</th>
-              <th class="px-3 py-2.5">{{ t('incidents.col.date') }}</th>
-              <th class="px-3 py-2.5">Follow up</th>
-              <th class="px-3 py-2.5 text-center">{{ t('incidents.col.report') }}</th>
-              <th class="px-3 py-2.5 text-center">Urgent Care</th>
-              <th class="px-3 py-2.5">{{ t('incidents.filter.company') }}</th>
-              <th class="px-3 py-2.5">{{ t('incidents.filter.status') }}</th>
-              <th class="px-3 py-2.5 text-center">Relief Form</th>
-              <th class="px-3 py-2.5 text-center">{{ t('incidents.col.invoices') }}</th>
-              <th class="px-3 py-2.5 text-center">Paperwork</th>
-              <th class="px-3 py-2.5">Drug Test</th>
-              <th class="px-3 py-2.5 text-center">{{ t('incidents.col.photos') }}</th>
-              <th class="px-3 py-2.5 w-10"></th>
+              <th class="px-3 py-2.5">{{ t('incidents.col.employeeCompany') }}</th>
+              <th class="px-3 py-2.5">{{ t('incidents.col.status') }}</th>
+              <th class="px-3 py-2.5">{{ t('incidents.col.dates') }}</th>
+              <th class="px-3 py-2.5">{{ t('incidents.col.comments') }}</th>
+              <th class="px-3 py-2.5 text-center">{{ t('incidents.col.urgentCare') }}</th>
+              <th class="px-3 py-2.5">{{ t('incidents.col.drugTest') }}</th>
+              <th class="px-3 py-2.5 text-center">{{ t('incidents.col.files') }}</th>
+              <th class="px-3 py-2.5 w-20"></th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border-subtle">
-            <tr v-for="incident in incidents" :key="incident.id">
-              <td class="px-3 py-2.5 font-medium text-text whitespace-nowrap">{{ incident.employeeName }}</td>
-              <td class="px-3 py-2.5 max-w-52 truncate text-text-secondary" :title="incident.comments ?? ''">{{ incident.comments || '—' }}</td>
-              <td class="px-3 py-2.5 whitespace-nowrap text-text-secondary">{{ formatDateUS(incident.incidentDate) }}</td>
-              <td class="px-3 py-2.5 whitespace-nowrap text-text-secondary">{{ incident.followUpDate ? formatDateUS(incident.followUpDate) : '—' }}</td>
-              <td class="px-3 py-2.5">
-                <IncidentSingleFileCell :incident-id="incident.id" field="reporte" :file-name="incident.reporteFileName"
-                  @upload="(file) => handleUploadSingle(incident.id, 'reporte', file)" @remove="handleRemoveSingleFile(incident.id, 'reporte')" />
-              </td>
-              <td class="px-3 py-2.5 text-center">
-                <span v-if="incident.wantsUrgentCare === true" class="text-xs font-semibold text-success">{{ t('incidents.yes') }}</span>
-                <span v-else-if="incident.wantsUrgentCare === false" class="text-xs font-semibold text-danger">{{ t('incidents.no') }}</span>
-                <span v-else class="text-text-muted">—</span>
-              </td>
-              <td class="px-3 py-2.5 whitespace-nowrap text-text-secondary">{{ incident.companyName || '—' }}</td>
-              <td class="px-3 py-2.5">
-                <span :class="['inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap', statusClass(incident.status)]">
-                  <span class="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
-                  {{ statusLabel(incident.status) }}
-                </span>
-              </td>
-              <td class="px-3 py-2.5">
-                <IncidentSingleFileCell :incident-id="incident.id" field="relief_form" :file-name="incident.reliefFormFileName"
-                  @upload="(file) => handleUploadSingle(incident.id, 'relief_form', file)" @remove="handleRemoveSingleFile(incident.id, 'relief_form')" />
-              </td>
-              <td class="px-3 py-2.5">
-                <IncidentFilesCell :files="filesByType(incident, 'factura')" file-type="factura"
-                  @upload="(file) => handleAddFile(incident.id, 'factura', file)" @remove="handleRemoveFile" />
-              </td>
-              <td class="px-3 py-2.5">
-                <IncidentFilesCell :files="filesByType(incident, 'paperwork')" file-type="paperwork"
-                  @upload="(file) => handleAddFile(incident.id, 'paperwork', file)" @remove="handleRemoveFile" />
-              </td>
-              <td class="px-3 py-2.5">
-                <div class="flex flex-row items-center gap-2">
-                  <select :value="incident.drugTestResult ?? ''" class="rounded-md border border-border bg-surface px-1.5 py-1 text-xs text-text outline-none"
+            <template v-for="incident in incidents" :key="incident.id">
+              <tr>
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                  <p class="font-medium text-text">{{ incident.employeeName }}</p>
+                  <p class="text-xs text-text-muted">{{ incident.companyName || '—' }}</p>
+                </td>
+                <td class="px-3 py-2.5">
+                  <span :class="['inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap', statusClass(incident.status)]">
+                    <span class="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+                    {{ statusLabel(incident.status) }}
+                  </span>
+                </td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-text-secondary">
+                  <p>{{ formatDateUS(incident.incidentDate) }}</p>
+                  <p v-if="incident.followUpDate" class="text-xs text-text-muted">
+                    {{ t('incidents.followUpPrefix', { date: formatDateUS(incident.followUpDate) }) }}
+                  </p>
+                </td>
+                <td class="px-3 py-2.5 max-w-56 truncate text-text-secondary" :title="incident.comments ?? ''">{{ incident.comments || '—' }}</td>
+                <td class="px-3 py-2.5 text-center">
+                  <span v-if="incident.wantsUrgentCare === true" class="text-xs font-semibold text-success">{{ t('incidents.yes') }}</span>
+                  <span v-else-if="incident.wantsUrgentCare === false" class="text-xs font-semibold text-danger">{{ t('incidents.no') }}</span>
+                  <span v-else class="text-text-muted">—</span>
+                </td>
+                <td class="px-3 py-2.5">
+                  <select :value="incident.drugTestResult ?? ''" :aria-label="t('incidents.col.drugTest')" class="rounded-md border border-border bg-surface px-2 py-1 text-xs text-text outline-none focus:border-primary"
                     @change="handleDrugTestChange(incident.id, ($event.target as HTMLSelectElement).value)">
                     <option value="">{{ t('incidents.drug.undefined') }}</option>
                     <option v-for="d in DRUG_TEST_OPTIONS" :key="d.value" :value="d.value">{{ t(`incidents.drug.${d.value}` as MessageKey) }}</option>
                   </select>
-                  <IncidentFilesCell :files="filesByType(incident, 'drug_test')" file-type="drug_test"
-                    @upload="(file) => handleAddFile(incident.id, 'drug_test', file)" @remove="handleRemoveFile" />
-                </div>
-              </td>
-              <td class="px-3 py-2.5">
-                <IncidentFilesCell :files="filesByType(incident, 'foto')" file-type="foto"
-                  @upload="(file) => handleAddFile(incident.id, 'foto', file)" @remove="handleRemoveFile" />
-              </td>
-              <td class="px-3 py-2.5">
-                <div class="flex items-center gap-1">
-                  <button type="button" class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-bg-secondary hover:text-primary" :title="t('common.edit')" :aria-label="t('common.edit')" @click="openEdit(incident)">
-                    <PenIcon class="h-4 w-4" />
+                </td>
+                <td class="px-3 py-2.5 text-center">
+                  <button
+                    type="button"
+                    :aria-expanded="isExpanded(incident.id)"
+                    class="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors hover:bg-bg-secondary"
+                    :class="totalFilesCount(incident) > 0 ? 'text-primary border-primary/30 bg-primary/5' : 'text-text-secondary'"
+                    @click="toggleExpand(incident.id)"
+                  >
+                    <span>{{ totalFilesCount(incident) > 0 ? t('incidents.files.button', { n: totalFilesCount(incident) }) : t('incidents.files.empty') }}</span>
+                    <svg class="h-3 w-3 shrink-0 transition-transform" :class="{ 'rotate-180': isExpanded(incident.id) }" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
                   </button>
-                  <button type="button" class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-danger/10 hover:text-danger" :title="t('common.delete')" :aria-label="t('common.delete')" @click="handleDelete(incident.id)">
-                    <TrashBin2Icon class="h-4 w-4" />
-                  </button>
-                </div>
-              </td>
-            </tr>
+                </td>
+                <td class="px-3 py-2.5">
+                  <div class="flex items-center justify-end gap-1">
+                    <button type="button" class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-bg-secondary hover:text-primary" :title="t('common.edit')" :aria-label="t('common.edit')" @click="openEdit(incident)">
+                      <PenIcon class="h-4 w-4" />
+                    </button>
+                    <button type="button" class="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-danger/10 hover:text-danger" :title="t('common.delete')" :aria-label="t('common.delete')" @click="handleDelete(incident.id)">
+                      <TrashBin2Icon class="h-4 w-4" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="isExpanded(incident.id)" class="bg-bg-secondary/20">
+                <td colspan="8" class="px-4 py-3">
+                  <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                    <div>
+                      <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('incidents.col.report') }}</p>
+                      <IncidentSingleFileCell :incident-id="incident.id" field="reporte" :file-name="incident.reporteFileName"
+                        @upload="(file) => handleUploadSingle(incident.id, 'reporte', file)" @remove="handleRemoveSingleFile(incident.id, 'reporte')" />
+                    </div>
+                    <div>
+                      <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('incidents.col.reliefForm') }}</p>
+                      <IncidentSingleFileCell :incident-id="incident.id" field="relief_form" :file-name="incident.reliefFormFileName"
+                        @upload="(file) => handleUploadSingle(incident.id, 'relief_form', file)" @remove="handleRemoveSingleFile(incident.id, 'relief_form')" />
+                    </div>
+                    <div>
+                      <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('incidents.col.invoices') }}</p>
+                      <IncidentFilesCell :files="filesByType(incident, 'factura')" file-type="factura"
+                        @upload="(file) => handleAddFile(incident.id, 'factura', file)" @remove="handleRemoveFile" />
+                    </div>
+                    <div>
+                      <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('incidents.col.paperwork') }}</p>
+                      <IncidentFilesCell :files="filesByType(incident, 'paperwork')" file-type="paperwork"
+                        @upload="(file) => handleAddFile(incident.id, 'paperwork', file)" @remove="handleRemoveFile" />
+                    </div>
+                    <div>
+                      <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('incidents.col.drugTest') }}</p>
+                      <IncidentFilesCell :files="filesByType(incident, 'drug_test')" file-type="drug_test"
+                        @upload="(file) => handleAddFile(incident.id, 'drug_test', file)" @remove="handleRemoveFile" />
+                    </div>
+                    <div>
+                      <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('incidents.col.photos') }}</p>
+                      <IncidentFilesCell :files="filesByType(incident, 'foto')" file-type="foto"
+                        @upload="(file) => handleAddFile(incident.id, 'foto', file)" @remove="handleRemoveFile" />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -191,6 +219,18 @@ const {
 
 const filesByType = (incident: StaffingIncidentRow, type: IncidentFileType) =>
   incident.files.filter(f => f.fileType === type)
+
+const totalFilesCount = (incident: StaffingIncidentRow) =>
+  (incident.reporteFileName ? 1 : 0) + (incident.reliefFormFileName ? 1 : 0) + incident.files.length
+
+const expandedIds = ref<Set<string>>(new Set())
+const isExpanded = (id: string) => expandedIds.value.has(id)
+const toggleExpand = (id: string) => {
+  const next = new Set(expandedIds.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  expandedIds.value = next
+}
 
 const STATUS_CLASSES: Record<StaffingIncidentStatus, string> = {
   activo: 'text-success',

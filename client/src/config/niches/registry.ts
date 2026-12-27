@@ -245,6 +245,9 @@ export const NICHES: Record<string, NicheDefinition> = {
     },
     featureLocks: {
       pos: false,
+      inventario: false,
+      productos: false,
+      proveedores: false,
     },
     locale: 'en',
     currencyMode: 'single',
