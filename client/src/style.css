@@ -58,9 +58,14 @@
   --color-info: #7B9279;
   --color-info-light: #EBF1E9;
 
-  /* Velo visual del Login (claro) */
-  --login-img-filter: none;
-  --login-veil-stroke: rgba(90, 112, 88, 0.24);
+  /* Arte vectorial del Login (claro) */
+  --login-art-glow: rgba(123, 146, 121, 0.22);
+  --login-art-glow-2: rgba(182, 166, 140, 0.16);
+  --login-art-grid: rgba(90, 112, 88, 0.11);
+  --login-art-line: rgba(90, 112, 88, 0.32);
+  --login-art-line-strong: rgba(74, 98, 72, 0.54);
+  --login-art-fill: rgba(123, 146, 121, 0.11);
+  --login-art-dot: #698067;
 
   /* Cards botánicas del calendario (claro) */
   --cal-danger-bg: #fbf0ee;
@@ -136,9 +141,14 @@
   --color-info: #8FA48C;
   --color-info-light: #242D24;
 
-  /* Velo visual del Login (oscuro) */
-  --login-img-filter: brightness(0.42) saturate(0.72) contrast(1.04);
-  --login-veil-stroke: rgba(158, 179, 155, 0.18);
+  /* Arte vectorial del Login (oscuro) */
+  --login-art-glow: rgba(143, 164, 140, 0.17);
+  --login-art-glow-2: rgba(176, 160, 134, 0.08);
+  --login-art-grid: rgba(158, 179, 155, 0.085);
+  --login-art-line: rgba(158, 179, 155, 0.26);
+  --login-art-line-strong: rgba(182, 202, 179, 0.48);
+  --login-art-fill: rgba(143, 164, 140, 0.09);
+  --login-art-dot: #9EB39B;
 
   /* Cards botánicas del calendario (oscuro) */
   --cal-danger-bg: #251919;
