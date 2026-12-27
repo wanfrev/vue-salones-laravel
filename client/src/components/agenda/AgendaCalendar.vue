@@ -288,116 +288,116 @@
                   <div class="absolute -left-[4px] -top-[3.5px] h-2 w-2 rounded-full bg-primary" />
                   <div class="h-px w-full bg-primary/65" />
                 </div>
-                <!-- Cards (minimalistas, planas, sin barra lateral) -->
+                <!-- Cards — Opción C: Botánica con Chips (tinte cálido + etiqueta de servicio) -->
                 <div v-for="appt in col.appointments" :key="appt.id"
-                  v-memo="[appt.id, appt.status, appt.clientName, appt.service, appt.petName, appt.employeeName, appt.time, appt.segKey, appt.top, appt.height, appt.left, appt.width, dragState?.apptId === appt.id && dragState.moved, dragState?.apptId === appt.id ? dragState.previewTop : null]"
+                  v-memo="[appt.id, appt.status, appt.clientName, appt.service, appt.petName, appt.employeeName, appt.time, appt.durationMinutes, appt.displayPrice, appt.segKey, appt.top, appt.height, appt.left, appt.width, dragState?.apptId === appt.id && dragState.moved, dragState?.apptId === appt.id ? dragState.previewTop : null]"
                   data-testid="calendar-card"
-                  class="group absolute z-[2] select-none overflow-hidden rounded-lg hover:z-[12]"
+                  class="botanical-card group absolute z-[2] select-none overflow-hidden rounded-xl border hover:z-[12]"
                   :class="[
-                    cardBgClass(appt.status),
-                    dragState?.apptId === appt.id && dragState.moved ? 'ring-2 ring-primary shadow-xl z-[25] cursor-grabbing' : 'transition-colors duration-150',
+                    cardToneClass(appt.status),
+                    dragState?.apptId === appt.id && dragState.moved ? 'ring-2 ring-primary shadow-xl z-[25] cursor-grabbing' : 'transition-[transform,filter] duration-150 hover:-translate-y-[1px] hover:brightness-[1.03]',
                     isDraggable(appt) ? (dragState?.apptId === appt.id ? '' : 'cursor-grab') : 'cursor-pointer'
                   ]"
-                  :style="{ top: `${dragState?.apptId === appt.id ? dragState.previewTop : appt.top}px`, height: `${Math.max(Math.round(appt.height) - 3, MIN_CARD_HEIGHT)}px`, left: `calc(${appt.left}% + 3px)`, width: `calc(${appt.width}% - 6px)` }"
+                  :style="{ top: `${dragState?.apptId === appt.id ? dragState.previewTop : appt.top}px`, height: `${Math.max(Math.round(appt.height) - 4, MIN_CARD_HEIGHT)}px`, left: `calc(${appt.left}% + 3px)`, width: `calc(${appt.width}% - 6px)` }"
                   @pointerenter="hoverEnter(appt.id, () => appt, $event.currentTarget as Element)"
                   @pointerleave="hoverLeave()"
                   @pointerdown="onCardPointerDown(appt, col, $event)"
                   @click.stop="showDetailPopup(appt, $event)"
                   @contextmenu.prevent="toggleStatusMenu(appt, $event)">
-                  <!-- Ultra-compacta (< 42px, ej. 15–20 min): 1 renglón limpio -->
-                  <div v-if="appt.height < 42" class="flex h-full items-center gap-1.5 px-2 text-[11px] leading-none">
-                    <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full" :class="statusDotClass(appt.status)" />
-                    <span class="shrink-0 font-medium tabular-nums whitespace-nowrap text-text-secondary">{{
-                      dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : appt.time }}</span>
-                    <span class="min-w-0 flex-1 truncate font-semibold text-text"
+                  <!-- Ultra-corta (< 44px, ej. 15–20 min): 1 renglón con nombre + chip de servicio + hora -->
+                  <div v-if="appt.height < 44" class="flex h-full items-center gap-1.5 px-2 text-[11px] leading-none">
+                    <span class="min-w-0 flex-1 truncate font-bold text-text"
                       :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</span>
-                    <span v-if="appt.employeeInitials && viewMode === 'week'"
-                      class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white"
-                      :style="{ background: appt.employeeColor }">{{ appt.employeeInitials }}</span>
+                    <span class="hidden max-w-[42%] truncate rounded px-1.5 py-0.5 text-[10px] font-medium sm:inline-block botanical-chip-soft">{{ appt.groupServices?.length ? appt.groupServices[0] : appt.service }}</span>
+                    <span class="shrink-0 font-semibold tabular-nums whitespace-nowrap botanical-accent">{{
+                      dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : compactTime(appt.time) }}</span>
                   </div>
-                  <!-- Compacta (42px–61px, ej. 30 min): 2 renglones con hora, cliente y servicio -->
-                  <div v-else-if="appt.height < 62" class="flex h-full flex-col justify-center gap-0.5 px-2.5 py-1 text-xs leading-tight">
-                    <div class="flex min-w-0 items-center justify-between gap-1">
-                      <div class="flex min-w-0 items-center gap-1.5">
-                        <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full" :class="statusDotClass(appt.status)" />
-                        <span class="text-[10.5px] font-medium tabular-nums whitespace-nowrap text-text-secondary">{{
-                          dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : appt.time }}</span>
-                        <span v-if="appt.employeeInitials && viewMode === 'week'"
-                          class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white"
-                          :style="{ background: appt.employeeColor }">{{ appt.employeeInitials }}</span>
-                      </div>
+                  <!-- Corta (44px–71px, ej. 30 min): nombre + hora arriba, chip de servicio + cobrar abajo -->
+                  <div v-else-if="appt.height < 72" class="flex h-full flex-col justify-center gap-1 px-2.5 py-1 text-xs leading-none">
+                    <div class="flex min-w-0 items-center justify-between gap-1.5">
+                      <span class="min-w-0 truncate text-[12px] font-bold tracking-tight text-text"
+                        :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</span>
+                      <span class="shrink-0 text-[11px] font-semibold tabular-nums whitespace-nowrap botanical-accent">{{
+                        dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : compactTime(appt.time) }}</span>
+                    </div>
+                    <div class="flex min-w-0 items-center justify-between gap-1.5">
+                      <span class="min-w-0 truncate rounded-md px-1.5 py-0.5 text-[10.5px] font-medium botanical-chip-soft">{{ appt.groupServices?.length ? appt.groupServices.join(' + ') : appt.service }}</span>
                       <button v-if="appt.status !== 'paid' && !isInactiveStatus(appt.status)"
-                        class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded transition-colors"
-                        :class="checkoutBtnClass(appt.status)" title="Cobrar" @click.stop="emitCheckout(appt.raw.id)">
+                        class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded transition-colors botanical-pay-btn"
+                        title="Cobrar" @click.stop="emitCheckout(appt.raw.id)">
                         <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
                           stroke-linecap="round" stroke-linejoin="round">
                           <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                         </svg>
                       </button>
-                    </div>
-                    <div class="flex min-w-0 items-baseline gap-1">
-                      <span class="truncate text-[12px] font-semibold tracking-tight text-text"
-                        :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</span>
-                      <span class="truncate text-[10px] text-text-secondary">· {{ appt.groupServices?.length ? appt.groupServices.join(' + ') : appt.service }}</span>
+                      <span v-else-if="appt.status === 'paid'" class="shrink-0 text-[11px] font-bold botanical-accent" title="Pagada">✓</span>
                     </div>
                   </div>
-                  <!-- Media (62px–87px, ej. 45 min): 3 renglones con botón cobrar -->
-                  <div v-else-if="appt.height < CARD_FULL_MIN_HEIGHT" class="flex h-full flex-col justify-center gap-0.5 px-2.5 py-1.5 text-xs leading-tight">
-                    <div class="flex min-w-0 items-center justify-between gap-1">
+                  <!-- Media (72px–95px, ej. 45 min): nombre + estado, chip de servicio, hora/duración + cobrar -->
+                  <div v-else-if="appt.height < CARD_FULL_MIN_HEIGHT" class="flex h-full flex-col justify-between px-2.5 py-1.5 text-xs leading-tight">
+                    <div class="min-w-0">
+                      <div class="flex min-w-0 items-center justify-between gap-1.5">
+                        <span class="min-w-0 truncate text-[12.5px] font-bold tracking-tight text-text"
+                          :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</span>
+                        <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold botanical-chip-soft">{{ shortStatusLabel(appt.status) }}</span>
+                      </div>
+                      <div class="mt-1 flex min-w-0">
+                        <span class="max-w-full truncate rounded-md px-1.5 py-0.5 text-[10.5px] font-medium text-text botanical-chip">{{ appt.groupServices?.length ? appt.groupServices.join(' + ') : appt.service }}</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="truncate text-[10.5px] font-semibold tabular-nums botanical-accent">{{
+                        dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : `${appt.time}${appt.durationMinutes ? ` · ${appt.durationMinutes}m` : ''}` }}</span>
+                      <button v-if="appt.status !== 'paid' && !isInactiveStatus(appt.status)"
+                        class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md transition-colors botanical-pay-btn"
+                        title="Cobrar" @click.stop="emitCheckout(appt.raw.id)">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                          stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                        </svg>
+                      </button>
+                      <span v-else-if="appt.status === 'paid' && appt.displayPrice" class="shrink-0 text-[10.5px] font-bold tabular-nums botanical-accent">${{ appt.displayPrice.toFixed(0) }}</span>
+                    </div>
+                  </div>
+                  <!-- Completa (>= 96px, ej. 60 min+): nombre + badge estado, chips de servicios, pie con hora·duración + cobrar/precio -->
+                  <div v-else class="flex h-full flex-col justify-between px-2.5 py-2 text-xs leading-tight sm:px-3">
+                    <div class="min-w-0">
+                      <div class="flex min-w-0 items-center justify-between gap-1.5">
+                        <span class="min-w-0 truncate text-[12.5px] font-bold tracking-tight text-text sm:text-[13px]"
+                          :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</span>
+                        <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold botanical-chip-soft">{{ shortStatusLabel(appt.status) }}</span>
+                      </div>
+                      <div v-if="appt.petName" class="mt-0.5 truncate text-[10.5px] font-semibold text-primary">{{ appt.petName }}</div>
+                      <div class="mt-1.5 flex flex-wrap gap-1">
+                        <template v-if="appt.segments.length > 1">
+                          <span v-for="sg in appt.segments.slice(0, appt.height >= 150 ? 3 : 2)" :key="sg.name + sg.endMs"
+                            class="max-w-full truncate rounded-md px-1.5 py-0.5 text-[10.5px] font-medium text-text botanical-chip">
+                            {{ sg.name }} <span class="opacity-70 tabular-nums">· {{ sg.minutes }}m</span>
+                          </span>
+                          <span v-if="appt.segments.length > (appt.height >= 150 ? 3 : 2)"
+                            class="rounded-md px-1.5 py-0.5 text-[10px] font-semibold botanical-chip-soft">+{{ appt.segments.length - (appt.height >= 150 ? 3 : 2) }} más</span>
+                        </template>
+                        <span v-else class="max-w-full truncate rounded-md px-1.5 py-0.5 text-[11px] font-medium text-text botanical-chip">{{ appt.service }}</span>
+                      </div>
+                    </div>
+                    <div class="mt-auto flex items-center justify-between gap-1.5 pt-1.5">
                       <div class="flex min-w-0 items-center gap-1.5">
-                        <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full" :class="statusDotClass(appt.status)" />
-                        <span class="text-[10.5px] font-medium tabular-nums whitespace-nowrap text-text-secondary">{{
-                          dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : appt.time }}</span>
+                        <span class="truncate text-[11px] font-semibold tabular-nums botanical-accent">{{
+                          dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : `${appt.time}${appt.durationMinutes ? ` · ${appt.durationMinutes}m` : ''}` }}</span>
                         <span v-if="appt.employeeInitials && viewMode === 'week'"
                           class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white"
                           :style="{ background: appt.employeeColor }">{{ appt.employeeInitials }}</span>
                       </div>
                       <button v-if="appt.status !== 'paid' && !isInactiveStatus(appt.status)"
-                        class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md transition-colors"
-                        :class="checkoutBtnClass(appt.status)" title="Cobrar" @click.stop="emitCheckout(appt.raw.id)">
+                        class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md transition-colors botanical-pay-btn"
+                        title="Cobrar" @click.stop="emitCheckout(appt.raw.id)">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
                           stroke-linecap="round" stroke-linejoin="round">
                           <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                         </svg>
                       </button>
+                      <span v-else-if="appt.status === 'paid' && appt.displayPrice" class="shrink-0 text-[11px] font-bold tabular-nums botanical-accent">${{ appt.displayPrice.toFixed(2) }}</span>
                     </div>
-                    <div class="truncate text-[12.5px] font-semibold tracking-tight text-text"
-                      :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</div>
-                    <div class="truncate text-[11px] text-text-secondary">{{ appt.groupServices?.length ? appt.groupServices.join(' + ') : appt.service }}</div>
-                  </div>
-                  <!-- Completa (>= 88px, ej. 60 min+): cabecera + cliente + mascota/servicios + profesional -->
-                  <div v-else class="flex h-full flex-col px-2.5 py-2 text-xs leading-tight sm:px-3">
-                    <div class="flex items-center justify-between gap-1 min-w-0">
-                      <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="h-1.5 w-1.5 rounded-full flex-shrink-0"
-                          :class="statusDotClass(appt.status)" />
-                        <span
-                          class="text-[10.5px] font-medium text-text-secondary tabular-nums whitespace-nowrap sm:text-[11px]">{{
-                          dragState?.apptId === appt.id && dragState.moved ? dragPreviewLabel() : appt.time }}</span>
-                        <span v-if="appt.employeeInitials && viewMode === 'week'"
-                          class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white"
-                          :style="{ background: appt.employeeColor }">{{ appt.employeeInitials }}</span>
-                      </div>
-                      <button v-if="appt.status !== 'paid' && !isInactiveStatus(appt.status)"
-                        class="flex h-5 w-5 items-center justify-center rounded-md transition-colors flex-shrink-0"
-                        :class="checkoutBtnClass(appt.status)" title="Cobrar" @click.stop="emitCheckout(appt.raw.id)">
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
-                          stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
-                        </svg>
-                      </button>
-                    </div>
-                    <div class="mt-0.5 truncate text-[12.5px] font-semibold tracking-tight text-text sm:text-[13px] leading-snug"
-                      :class="isInactiveStatus(appt.status) ? 'line-through text-text-muted' : ''">{{ appt.clientName }}</div>
-                    <div v-if="appt.petName" class="text-[10px] text-primary font-medium truncate sm:text-[11px] leading-tight">{{ appt.petName }}</div>
-                    <template v-if="appt.segments.length > 1">
-                      <div v-for="sg in appt.segments.slice(0, appt.height >= 140 ? 3 : 2)" :key="sg.name + sg.endMs"
-                        class="mt-0.5 truncate text-[10.5px] text-text-secondary sm:text-[11px] leading-tight">{{ sg.name }} <span class="text-text-muted tabular-nums">· {{ sg.minutes }}m</span></div>
-                      <div v-if="appt.segments.length > (appt.height >= 140 ? 3 : 2)" class="text-[10px] text-text-muted leading-tight">+{{ appt.segments.length - (appt.height >= 140 ? 3 : 2) }} más</div>
-                      <div v-if="appt.totalPrice != null && appt.height >= 120" class="mt-0.5 text-[10.5px] font-semibold text-text tabular-nums sm:text-[11px] leading-tight">${{ appt.totalPrice.toFixed(2) }} · {{ appt.totalMinutes }} min</div>
-                    </template>
-                    <div v-else class="mt-0.5 truncate text-[11px] text-text-secondary leading-tight">{{ appt.service }}</div>
-                    <div v-if="appt.employeeName && appt.height >= 110 && viewMode === 'week'" class="mt-auto pt-0.5 truncate text-[10px] text-text-muted leading-tight">{{ appt.employeeName }}</div>
                   </div>
                 </div>
               </div>
@@ -645,11 +645,11 @@ const globalSearchRows = computed(() => {
 // ---- Constants ----
 const DEFAULT_START_HOUR = 7
 const DEFAULT_END_HOUR = 21
-const HOUR_HEIGHT = 96
-// Por debajo de 88px la tarjeta no cabe completa; con 88px toda cita de 1 hora (96px) sí muestra la vista completa.
-const CARD_FULL_MIN_HEIGHT = 88
-// 24px = 15 min a HOUR_HEIGHT=96: evita que citas cortas seguidas se solapen visualmente.
-const MIN_CARD_HEIGHT = 24
+const HOUR_HEIGHT = 112
+// Con 112px/h una cita de 30 min mide 52px (muestra nombre, hora y chip de servicio) y una de 60 min mide 108px (>= 96px: vista completa).
+const CARD_FULL_MIN_HEIGHT = 96
+// 26px ≈ 15 min a HOUR_HEIGHT=112: evita que citas cortas seguidas se solapen visualmente.
+const MIN_CARD_HEIGHT = 26
 const MIN_VISUAL_DURATION_MS = 15 * 60_000
 
 // La grilla arrancaba fija a las 7am: cualquier cita antes de esa hora quedaba con
@@ -916,12 +916,17 @@ function mapAppt(a: any, svcMap: Map<string, any>, empName: string, groupMemberM
   const groupServices = isGroup
      ? groupAllMembers.map((m: any) => svcMap.get(m.service_id)?.name || businessStore.terminology.service)
     : undefined
+  const durationMinutes = Math.max(0, Math.round((endMs - start.getTime()) / 60000))
+  const totalPrice = segments.length > 1 ? segments.reduce((sum, sg) => sum + (sg.price ?? 0), 0) : undefined
+  const singlePrice = Number(a.price_override ?? svc?.price ?? 0)
+  const displayPrice = totalPrice ?? (singlePrice > 0 ? singlePrice : undefined)
   return {
     id: a.id,
     clientName: a.client?.full_name || a.clients?.full_name || 'Cliente',
-     service: svc?.name || businessStore.terminology.service,
+    petName: a.pet?.name || a.pets?.name || undefined,
+    service: svc?.name || businessStore.terminology.service,
     time: dateToHHmm12(start),
-    top: Math.max(0, (topMin / 60) * HOUR_HEIGHT + 1),
+    top: Math.max(0, (topMin / 60) * HOUR_HEIGHT + 2),
     height: ((endMs - start.getTime()) / 60000 / 60) * HOUR_HEIGHT,
     startMs: start.getTime(),
     endMs,
@@ -936,8 +941,10 @@ function mapAppt(a: any, svcMap: Map<string, any>, empName: string, groupMemberM
     groupServices,
     segments,
     segKey: segments.map(sg => `${sg.minutes}:${sg.price ?? ''}`).join('|'),
-    totalPrice: segments.length > 1 ? segments.reduce((sum, sg) => sum + (sg.price ?? 0), 0) : undefined,
-    totalMinutes: segments.length > 1 ? Math.round((endMs - start.getTime()) / 60000) : undefined,
+    totalPrice,
+    totalMinutes: segments.length > 1 ? durationMinutes : undefined,
+    durationMinutes,
+    displayPrice,
   }
 }
 
@@ -1032,38 +1039,25 @@ const periodOccupancy = computed(() => {
   return teamOccupancy(rows)
 })
 
-// ---- Card styling (superficies planas, mates y opacas sin barra lateral) ----
+// ---- Card styling (Opción C: Botánica con Chips — tonos naturales opacos sin barra lateral) ----
 const isInactiveStatus = (s: string) => s === 'cancelled' || s === 'no_show'
-const statusColors: Record<string, { bg: string; dot: string; checkout: string }> = {
-  confirmed: {
-    bg: 'bg-warning-light border border-warning/20 hover:border-warning/40',
-    dot: 'bg-warning',
-    checkout: 'bg-warning/15 text-warning hover:bg-warning hover:text-text-inverse',
-  },
-  pending: {
-    bg: 'bg-danger-light border border-danger/20 hover:border-danger/40',
-    dot: 'bg-danger',
-    checkout: 'bg-danger/15 text-danger hover:bg-danger hover:text-text-inverse',
-  },
-  paid: {
-    bg: 'bg-success-light border border-success/20 hover:border-success/40',
-    dot: 'bg-success',
-    checkout: 'bg-transparent text-transparent',
-  },
-  cancelled: {
-    bg: 'bg-surface-muted border border-border text-text-muted',
-    dot: 'bg-danger/60',
-    checkout: 'bg-transparent text-transparent',
-  },
-  no_show: {
-    bg: 'bg-surface-muted border border-border text-text-muted',
-    dot: 'bg-danger/60',
-    checkout: 'bg-transparent text-transparent',
-  },
+const statusColors: Record<string, { tone: string; dot: string }> = {
+  confirmed: { tone: 'botanical-warning', dot: 'bg-warning' },
+  pending: { tone: 'botanical-danger', dot: 'bg-danger' },
+  paid: { tone: 'botanical-success', dot: 'bg-success' },
+  cancelled: { tone: 'botanical-muted', dot: 'bg-danger/60' },
+  no_show: { tone: 'botanical-muted', dot: 'bg-danger/60' },
 }
-const cardBgClass = (s: string) => statusColors[s]?.bg || 'bg-surface-elevated border border-border'
+const cardToneClass = (s: string) => statusColors[s]?.tone || 'botanical-muted'
 const statusDotClass = (s: string) => statusColors[s]?.dot || 'bg-primary'
-const checkoutBtnClass = (s: string) => statusColors[s]?.checkout || ''
+const compactTime = (t: string) => t.replace(' AM', 'a').replace(' PM', 'p')
+const shortStatusLabel = (s: string) => {
+  if (s === 'paid') return 'Pagada'
+  if (s === 'confirmed') return 'Conf.'
+  if (s === 'pending') return 'Pend.'
+  if (s === 'cancelled' || s === 'no_show') return 'Canc.'
+  return getStatusLabel(s)
+}
 
 // ---- Interactions ----
 function onColumnClick(col: GridColumn, e: MouseEvent) {
@@ -1338,5 +1332,92 @@ onMounted(() => {
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* Opción C — Botánica con Chips: superficies 100% opacas con tonos terrosos de Luma */
+.botanical-card {
+  background-color: var(--card-bg);
+  border-color: var(--card-border);
+}
+
+.botanical-accent {
+  color: var(--card-accent);
+}
+
+.botanical-chip {
+  background-color: var(--card-chip);
+}
+
+.botanical-chip-soft {
+  background-color: var(--card-soft-chip);
+  color: var(--card-accent);
+}
+
+.botanical-pay-btn {
+  background-color: var(--card-soft-chip);
+  color: var(--card-accent);
+}
+
+.botanical-pay-btn:hover {
+  background-color: var(--card-accent);
+  color: var(--color-text-inverse);
+}
+
+/* Modo claro */
+.botanical-danger {
+  --card-bg: #fbf0ee;
+  --card-border: rgba(180, 76, 67, 0.32);
+  --card-accent: #a63d35;
+  --card-chip: #f2d5d1;
+  --card-soft-chip: rgba(180, 76, 67, 0.13);
+}
+
+.botanical-warning {
+  --card-bg: #fbf5e7;
+  --card-border: rgba(163, 114, 36, 0.34);
+  --card-accent: #8a5c14;
+  --card-chip: #f2e1bc;
+  --card-soft-chip: rgba(163, 114, 36, 0.14);
+}
+
+.botanical-success {
+  --card-bg: #eef6f0;
+  --card-border: rgba(66, 122, 87, 0.32);
+  --card-accent: #2f6945;
+  --card-chip: #d5e8db;
+  --card-soft-chip: rgba(66, 122, 87, 0.13);
+}
+
+.botanical-muted {
+  --card-bg: var(--color-surface-muted);
+  --card-border: var(--color-border);
+  --card-accent: var(--color-text-muted);
+  --card-chip: var(--color-bg-secondary);
+  --card-soft-chip: var(--color-bg-secondary);
+}
+
+/* Modo oscuro */
+:global(.dark) .botanical-danger {
+  --card-bg: #251919;
+  --card-border: rgba(229, 147, 138, 0.34);
+  --card-accent: #e5938a;
+  --card-chip: #3d2220;
+  --card-soft-chip: rgba(229, 147, 138, 0.16);
+}
+
+:global(.dark) .botanical-warning {
+  --card-bg: #231e15;
+  --card-border: rgba(226, 190, 116, 0.34);
+  --card-accent: #e2be74;
+  --card-chip: #3a2e1a;
+  --card-soft-chip: rgba(226, 190, 116, 0.16);
+}
+
+:global(.dark) .botanical-success {
+  --card-bg: #16221b;
+  --card-border: rgba(141, 197, 159, 0.34);
+  --card-accent: #8dc59f;
+  --card-chip: #203628;
+  --card-soft-chip: rgba(141, 197, 159, 0.16);
 }
 </style>
