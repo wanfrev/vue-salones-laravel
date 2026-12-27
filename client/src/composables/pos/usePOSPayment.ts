@@ -8,6 +8,12 @@ import { ALREADY_CHARGED_HINT, ALREADY_CHARGED_MESSAGE } from '../../lib/posErro
 import { recordSale, recordDirectSale, recordDirectServiceSale, recordStandaloneTip, posKeys, type CasheaPayload } from '../../services/posService'
 import { useCasheaDraft } from './useCasheaDraft'
 import { spreadOver } from '../../components/pos/cashea'
+import {
+  allocateGiftCards,
+  buildGiftCardBreakdown,
+  distributeBreakdownAcrossShares,
+  type GiftCardBalance,
+} from '../../business/giftCardAllocation'
 import type { PaymentMethod } from '../../types/database'
 import type { POSProductItem, PaymentBreakdownItem } from '../../types/pos'
 
@@ -33,7 +39,57 @@ export function usePOSPayment() {
   /** Which currency the cashier actually entered the tip in — display/capture only, `tipAmount` stays USD. */
   const tipCurrency = ref<'USD' | 'VES'>('USD')
   const paymentsBreakdown = ref<PaymentBreakdownItem[]>([])
-  const selectedGiftCardId = ref<string | null>(null)
+  const selectedGiftCardIds = ref<string[]>([])
+  /** Compatibilidad con callers heredados que leen/escriben una sola Gift Card. */
+  const selectedGiftCardId = computed<string | null>({
+    get: () => selectedGiftCardIds.value.find(Boolean) ?? null,
+    set: (val) => {
+      selectedGiftCardIds.value = val ? [val] : []
+    },
+  })
+  const addGiftCardSlot = () => {
+    selectedGiftCardIds.value.push('')
+  }
+  const removeGiftCardSlot = (idx: number) => {
+    selectedGiftCardIds.value.splice(idx, 1)
+    if (selectedGiftCardIds.value.length === 0 && paymentMethod.value === 'gift_card') {
+      selectedGiftCardIds.value = ['']
+    }
+  }
+  const setGiftCardSlot = (idx: number, id: string) => {
+    if (idx < 0) return
+    while (selectedGiftCardIds.value.length <= idx) {
+      selectedGiftCardIds.value.push('')
+    }
+    selectedGiftCardIds.value[idx] = id
+  }
+  const convertGiftCardsToMixed = (activeCards: GiftCardBalance[], totalToCover: number) => {
+    const result = allocateGiftCards(selectedGiftCardIds.value, activeCards, totalToCover)
+    const rows: PaymentBreakdownItem[] = result.allocations
+      .filter(a => a.used > 0)
+      .map(a => ({
+        method: 'gift_card',
+        currency: 'USD',
+        inputAmount: a.used,
+        amount: a.used,
+        gift_card_id: a.id,
+        giftCardId: a.id,
+      }))
+    if (result.shortfall > 0) {
+      rows.push({
+        method: 'cash',
+        currency: 'USD',
+        inputAmount: result.shortfall,
+        amount: result.shortfall,
+      })
+    }
+    if (rows.length === 0) {
+      rows.push({ method: 'cash', currency: 'USD', inputAmount: 0, amount: 0 })
+    }
+    paymentMethod.value = 'mixed'
+    paymentsBreakdown.value = rows
+    selectedGiftCardIds.value = []
+  }
   /** Banco elegido para un metodo unico (pago_movil/transfer/punto_venta) en bolivares — en un
    *  pago mixto cada linea de paymentsBreakdown lleva su propio bank_id/bank_name en su lugar. */
   const selectedBankId = ref<string | null>(null)
@@ -132,6 +188,11 @@ export function usePOSPayment() {
     } else {
       paymentsBreakdown.value = []
     }
+    if (method === 'gift_card') {
+      if (selectedGiftCardIds.value.length === 0) selectedGiftCardIds.value = ['']
+    } else {
+      selectedGiftCardIds.value = []
+    }
     if (!isBankMethod(method)) {
       selectedBankId.value = null
     }
@@ -152,7 +213,7 @@ export function usePOSPayment() {
     tipAmount.value = 0
     tipCurrency.value = 'USD'
     paymentsBreakdown.value = []
-    selectedGiftCardId.value = null
+    selectedGiftCardIds.value = []
     selectedBankId.value = null
     paidDate.value = ''
     discountPercent.value = 0
@@ -168,6 +229,7 @@ export function usePOSPayment() {
     tipCurrency?: 'USD' | 'VES'
     paymentsBreakdown?: PaymentBreakdownItem[]
     selectedGiftCardId?: string | null
+    selectedGiftCardIds?: string[]
     selectedBankId?: string | null
   }) => {
     paymentMethod.value = snapshot.paymentMethod ?? 'cash'
@@ -176,7 +238,11 @@ export function usePOSPayment() {
     tipAmount.value = snapshot.tipAmount ?? 0
     tipCurrency.value = snapshot.tipCurrency ?? 'USD'
     paymentsBreakdown.value = snapshot.paymentsBreakdown ?? []
-    selectedGiftCardId.value = snapshot.selectedGiftCardId ?? null
+    if (Array.isArray(snapshot.selectedGiftCardIds)) {
+      selectedGiftCardIds.value = [...snapshot.selectedGiftCardIds]
+    } else {
+      selectedGiftCardIds.value = snapshot.selectedGiftCardId ? [snapshot.selectedGiftCardId] : []
+    }
     selectedBankId.value = snapshot.selectedBankId ?? null
   }
 
@@ -451,6 +517,7 @@ export function usePOSPayment() {
     members?: any[]
     groupPrice?: number
     tipAllocations?: Record<string, number>
+    giftCards?: GiftCardBalance[]
   }): Promise<{ success: boolean; transactions?: Array<{ id: string, receipt_code?: string }> }> => {
     const method = paymentMethod.value
     // Cashea: lo cobrado por Cashea (122, 124...) puede ser más que el precio; la diferencia se suma al
@@ -466,6 +533,7 @@ export function usePOSPayment() {
     const breakdownSource = paymentsBreakdown.value.map(item => withUsdAmount(item, exchangeRt))
     const pMethodObj = paymentMethods.value.find(m => m.value === method)
     const paymentCurrency = pMethodObj?.currency ?? otherCurrency.value
+    const activeGiftCards = params.giftCards ?? []
 
     let payloads: Array<{
       appointmentId: string
@@ -485,7 +553,7 @@ export function usePOSPayment() {
       let remainingService = params.serviceAmount
       const productsTotal = params.productsAmount
 
-      for (let i = 0; i < groupIds.length; i++) {
+      const memberMeta = groupIds.map((id, i) => {
         const isLast = i === groupIds.length - 1
         const proportion = members[i].price / groupPrice
         const serviceShare = isLast
@@ -503,43 +571,66 @@ export function usePOSPayment() {
         const fullTip = employeeId ? (tipAllocations?.[employeeId] ?? 0) : 0
         const memberServices = members.filter((m: any) => m.employeeId === employeeId).length
         const memberTip = Number((memberServices > 0 ? fullTip / memberServices : 0).toFixed(2))
+        return { id, serviceShare, memberAmount, memberDiscount, memberPayable, productsForThis, memberTip }
+      })
 
+      const memberPayables = memberMeta.map(m => m.memberPayable)
+      const totalGroupPayable = cents(memberPayables.reduce((sum, v) => sum + v, 0))
+
+      const distributedGiftCards = method === 'gift_card'
+        ? distributeBreakdownAcrossShares(
+            buildGiftCardBreakdown(selectedGiftCardIds.value, activeGiftCards, totalGroupPayable),
+            memberPayables,
+          )
+        : null
+
+      const normalizedMixed = method === 'mixed'
+        ? breakdownSource.map(item => {
+            const gcId = item.method === 'gift_card' ? (item.gift_card_id ?? item.giftCardId ?? selectedGiftCardId.value) : undefined
+            return {
+              ...item,
+              gift_card_id: gcId,
+              giftCardId: gcId,
+            }
+          })
+        : null
+      const mixedShares = tipAmount.value > 0
+        ? memberMeta.map(m => cents(m.memberPayable + m.memberTip))
+        : memberPayables
+      const distributedMixed = normalizedMixed
+        ? distributeBreakdownAcrossShares(normalizedMixed, mixedShares)
+        : null
+
+      for (let i = 0; i < memberMeta.length; i++) {
+        const m = memberMeta[i]
         let memberBreakdown: PaymentBreakdownItem[]
-        if (method !== 'mixed') {
+        if (method === 'gift_card' && distributedGiftCards) {
+          memberBreakdown = distributedGiftCards[i]
+        } else if (method === 'mixed' && distributedMixed) {
+          memberBreakdown = distributedMixed[i]
+        } else {
           memberBreakdown = [{
             method,
-            inputAmount: paymentCurrency === 'VES' ? memberPayable * exchangeRt : memberPayable,
+            inputAmount: paymentCurrency === 'VES' ? m.memberPayable * exchangeRt : m.memberPayable,
             currency: paymentCurrency as 'USD' | 'VES',
-            amount: memberPayable,
-            gift_card_id: method === 'gift_card' ? selectedGiftCardId.value : undefined,
-            giftCardId: method === 'gift_card' ? selectedGiftCardId.value : undefined,
+            amount: m.memberPayable,
             bank_id: isBankMethod(method) ? selectedBankId.value : undefined,
             bank_name: isBankMethod(method) ? bankName(selectedBankId.value) : undefined,
           }]
-        } else {
-          // Lo escrito en el pago mixto suma lo cobrable (valor − descuento + propina): se reparte según lo que paga cada uno.
-          const grand = params.serviceAmount + productsTotal + tipAmount.value - discountFor(params.serviceAmount) || 1
-          memberBreakdown = breakdownSource.map((item) => ({
-            ...item,
-            inputAmount: Number(((memberPayable / grand) * item.inputAmount).toFixed(2)),
-            amount: Number(((memberPayable / grand) * item.amount).toFixed(2)),
-            gift_card_id: item.method === 'gift_card' ? (item.gift_card_id || selectedGiftCardId.value) : undefined,
-            giftCardId: item.method === 'gift_card' ? (item.gift_card_id || selectedGiftCardId.value) : undefined,
-          }))
         }
 
-        memberBreakdown = [...memberBreakdown, ...discountLine(memberDiscount)]
+        memberBreakdown = [...memberBreakdown, ...discountLine(m.memberDiscount)]
 
         payloads.push({
-          appointmentId: groupIds[i],
-          serviceAmount: i === 0 ? serviceShare : memberAmount,
-          productsAmount: productsForThis,
+          appointmentId: m.id,
+          serviceAmount: i === 0 ? m.serviceShare : m.memberAmount,
+          productsAmount: m.productsForThis,
           method: method as PaymentMethod,
           products: i === 0 ? params.products : [],
           notes,
           exchangeRate: exchangeRt,
           paymentsBreakdown: memberBreakdown,
-          tipAmount: memberTip,
+          tipAmount: m.memberTip,
           tipCurrency: tipCurrency.value,
         })
       }
@@ -549,23 +640,26 @@ export function usePOSPayment() {
       const payable = cents(totalAmount - discount)
       let breakdown: PaymentBreakdownItem[]
 
-      if (method !== 'mixed') {
+      if (method === 'gift_card') {
+        breakdown = buildGiftCardBreakdown(selectedGiftCardIds.value, activeGiftCards, payable)
+      } else if (method !== 'mixed') {
         breakdown = [{
           method,
           inputAmount: paymentCurrency === 'VES' ? payable * exchangeRt : payable,
           currency: paymentCurrency as 'USD' | 'VES',
           amount: payable,
-          gift_card_id: method === 'gift_card' ? selectedGiftCardId.value : undefined,
-          giftCardId: method === 'gift_card' ? selectedGiftCardId.value : undefined,
           bank_id: isBankMethod(method) ? selectedBankId.value : undefined,
           bank_name: isBankMethod(method) ? bankName(selectedBankId.value) : undefined,
         }]
       } else {
-        breakdown = breakdownSource.map(item => ({
-          ...item,
-          gift_card_id: item.method === 'gift_card' ? (item.gift_card_id || selectedGiftCardId.value) : undefined,
-          giftCardId: item.method === 'gift_card' ? (item.gift_card_id || selectedGiftCardId.value) : undefined,
-        }))
+        breakdown = breakdownSource.map(item => {
+          const gcId = item.method === 'gift_card' ? (item.gift_card_id ?? item.giftCardId ?? selectedGiftCardId.value) : undefined
+          return {
+            ...item,
+            gift_card_id: gcId,
+            giftCardId: gcId,
+          }
+        })
       }
 
       breakdown = [...breakdown, ...discountLine(discount)]
@@ -610,6 +704,7 @@ export function usePOSPayment() {
     taxRate?: number
     taxAmount?: number
     catalogOrderId?: string | null
+    giftCards?: GiftCardBalance[]
   }): Promise<{ success: boolean; transactions?: Array<{ id: string, receipt_code?: string }> }> => {
     const method = paymentMethod.value
     const notes = paymentNotes.value
@@ -617,23 +712,26 @@ export function usePOSPayment() {
     const paymentCurrency = pMethodObj?.currency ?? otherCurrency.value
 
     let breakdown: PaymentBreakdownItem[]
-    if (method !== 'mixed') {
+    if (method === 'gift_card') {
+      breakdown = buildGiftCardBreakdown(selectedGiftCardIds.value, params.giftCards ?? [], params.totalAmount)
+    } else if (method !== 'mixed') {
       breakdown = [{
         method,
         inputAmount: paymentCurrency === 'VES' ? params.totalAmount * params.exchangeRate : params.totalAmount,
         currency: paymentCurrency as 'USD' | 'VES',
         amount: params.totalAmount,
-        gift_card_id: method === 'gift_card' ? selectedGiftCardId.value : undefined,
-        giftCardId: method === 'gift_card' ? selectedGiftCardId.value : undefined,
         bank_id: isBankMethod(method) ? selectedBankId.value : undefined,
         bank_name: isBankMethod(method) ? bankName(selectedBankId.value) : undefined,
       }]
     } else {
-      breakdown = paymentsBreakdown.value.map(item => ({
-        ...withUsdAmount(item, params.exchangeRate),
-        gift_card_id: item.method === 'gift_card' ? (item.gift_card_id || selectedGiftCardId.value) : undefined,
-        giftCardId: item.method === 'gift_card' ? (item.gift_card_id || selectedGiftCardId.value) : undefined,
-      }))
+      breakdown = paymentsBreakdown.value.map(item => {
+        const gcId = item.method === 'gift_card' ? (item.gift_card_id ?? item.giftCardId ?? selectedGiftCardId.value) : undefined
+        return {
+          ...withUsdAmount(item, params.exchangeRate),
+          gift_card_id: gcId,
+          giftCardId: gcId,
+        }
+      })
     }
 
     try {
@@ -681,6 +779,7 @@ export function usePOSPayment() {
     products: POSProductItem[]
     exchangeRate: number
     tipAmount?: number
+    giftCards?: GiftCardBalance[]
   }): Promise<{ success: boolean; transactions?: Array<{ id: string, receipt_code?: string }> }> => {
     const method = paymentMethod.value
     const notes = paymentNotes.value
@@ -699,23 +798,26 @@ export function usePOSPayment() {
     const payable = cents(totalAmount - discount)
 
     let breakdown: PaymentBreakdownItem[]
-    if (method !== 'mixed') {
+    if (method === 'gift_card') {
+      breakdown = buildGiftCardBreakdown(selectedGiftCardIds.value, params.giftCards ?? [], payable)
+    } else if (method !== 'mixed') {
       breakdown = [{
         method,
         inputAmount: paymentCurrency === 'VES' ? payable * params.exchangeRate : payable,
         currency: paymentCurrency as 'USD' | 'VES',
         amount: payable,
-        gift_card_id: method === 'gift_card' ? selectedGiftCardId.value : undefined,
-        giftCardId: method === 'gift_card' ? selectedGiftCardId.value : undefined,
         bank_id: isBankMethod(method) ? selectedBankId.value : undefined,
         bank_name: isBankMethod(method) ? bankName(selectedBankId.value) : undefined,
       }]
     } else {
-      breakdown = paymentsBreakdown.value.map(item => ({
-        ...withUsdAmount(item, params.exchangeRate),
-        gift_card_id: item.method === 'gift_card' ? (item.gift_card_id || selectedGiftCardId.value) : undefined,
-        giftCardId: item.method === 'gift_card' ? (item.gift_card_id || selectedGiftCardId.value) : undefined,
-      }))
+      breakdown = paymentsBreakdown.value.map(item => {
+        const gcId = item.method === 'gift_card' ? (item.gift_card_id ?? item.giftCardId ?? selectedGiftCardId.value) : undefined
+        return {
+          ...withUsdAmount(item, params.exchangeRate),
+          gift_card_id: gcId,
+          giftCardId: gcId,
+        }
+      })
     }
 
     breakdown = [...breakdown, ...discountLine(discount)]
@@ -765,6 +867,11 @@ export function usePOSPayment() {
     reset,
     loadState,
     selectedGiftCardId,
+    selectedGiftCardIds,
+    addGiftCardSlot,
+    removeGiftCardSlot,
+    setGiftCardSlot,
+    convertGiftCardsToMixed,
     selectedBankId,
     isBankMethod,
     banks,

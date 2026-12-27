@@ -33,6 +33,7 @@ export interface PaymentBreakdownItem {
   currency: 'USD' | 'VES'
   amount: number
   gift_card_id?: string | null
+  giftCardId?: string | null
   bank_id?: string | null
   bank_name?: string | null
 }

@@ -343,36 +343,7 @@ class PosService
                 'paid_at' => $paidAt ?? now(),
             ]);
 
-            if (is_array($paymentsBreakdown)) {
-                foreach ($paymentsBreakdown as $split) {
-                    if (isset($split['method']) && $split['method'] === 'gift_card') {
-                        $gcId = $split['gift_card_id'] ?? $split['giftCardId'] ?? null;
-                        $gc = null;
-                        if (!empty($gcId)) {
-                            $gc = \App\Models\GiftCard::find($gcId);
-                        }
-                        if (!$gc && !empty($businessId)) {
-                            $gc = \App\Models\GiftCard::where('business_id', $businessId)
-                                ->where('status', 'active')
-                                ->where('amount', '>', 0)
-                                ->orderByDesc('created_at')
-                                ->first();
-                        }
-                        if ($gc && $gc->status === 'active') {
-                            $deduct = (float) ($split['amount'] ?? $split['inputAmount'] ?? 0);
-                            if ($deduct > 0) {
-                                $gc->amount = max(0.0, (float) $gc->amount - $deduct);
-                                if ($gc->amount <= 0.001) {
-                                    $gc->amount = 0.0;
-                                    $gc->status = 'redeemed';
-                                    $gc->redeemed_at = now();
-                                }
-                                $gc->save();
-                            }
-                        }
-                    }
-                }
-            }
+            $this->deductGiftCardsFromBreakdown($paymentsBreakdown, $businessId);
 
             if (!empty($products)) {
                 $defaultLocation = $this->inventoryService->getDefaultLocation(
@@ -718,36 +689,7 @@ class PosService
             }
             $tx = Transaction::create($txPayload);
 
-            if (is_array($paymentsBreakdown)) {
-                foreach ($paymentsBreakdown as $split) {
-                    if (isset($split['method']) && $split['method'] === 'gift_card') {
-                        $gcId = $split['gift_card_id'] ?? $split['giftCardId'] ?? null;
-                        $gc = null;
-                        if (!empty($gcId)) {
-                            $gc = \App\Models\GiftCard::find($gcId);
-                        }
-                        if (!$gc && !empty($businessId)) {
-                            $gc = \App\Models\GiftCard::where('business_id', $businessId)
-                                ->where('status', 'active')
-                                ->where('amount', '>', 0)
-                                ->orderByDesc('created_at')
-                                ->first();
-                        }
-                        if ($gc && $gc->status === 'active') {
-                            $deduct = (float) ($split['amount'] ?? $split['inputAmount'] ?? 0);
-                            if ($deduct > 0) {
-                                $gc->amount = max(0.0, (float) $gc->amount - $deduct);
-                                if ($gc->amount <= 0.001) {
-                                    $gc->amount = 0.0;
-                                    $gc->status = 'redeemed';
-                                    $gc->redeemed_at = now();
-                                }
-                                $gc->save();
-                            }
-                        }
-                    }
-                }
-            }
+            $this->deductGiftCardsFromBreakdown($paymentsBreakdown, $businessId);
 
             $defaultLocation = $this->inventoryService->getDefaultLocation(
                 $businessId,
@@ -1009,23 +951,38 @@ class PosService
             }
 
             $lastTxId = null;
-            $tipsPerAppt = count($createdAppointments) > 0 && $tipAmount ? round($tipAmount / count($createdAppointments), 2) : 0;
+            $apptCount = count($createdAppointments);
+            $tipsPerAppt = $apptCount > 0 && $tipAmount ? round($tipAmount / $apptCount, 2) : 0;
+            $allocatedInput = [];
+            $allocatedAmount = [];
 
             foreach ($createdAppointments as $index => $item) {
                 $isFirst = ($index === 0);
+                $isLast = ($index === $apptCount - 1);
                 $appt = $item['appointment'];
                 $price = $item['price'];
 
-                $proportion = $totalServicesAmount > 0 ? ($price / $totalServicesAmount) : (1 / count($createdAppointments));
+                $proportion = $totalServicesAmount > 0 ? ($price / $totalServicesAmount) : (1 / $apptCount);
                 
                 $itemBreakdown = [];
                 if (is_array($paymentsBreakdown)) {
-                    foreach ($paymentsBreakdown as $bItem) {
+                    foreach ($paymentsBreakdown as $bIdx => $bItem) {
                         $inputAmt = isset($bItem['inputAmount']) ? (float) $bItem['inputAmount'] : (float) ($bItem['amount'] ?? 0);
                         $amt = isset($bItem['amount']) ? (float) $bItem['amount'] : 0;
+
+                        if ($isLast) {
+                            $lineInput = round(max(0.0, $inputAmt - ($allocatedInput[$bIdx] ?? 0.0)), 2);
+                            $lineAmount = round(max(0.0, $amt - ($allocatedAmount[$bIdx] ?? 0.0)), 2);
+                        } else {
+                            $lineInput = round($inputAmt * $proportion, 2);
+                            $lineAmount = round($amt * $proportion, 2);
+                            $allocatedInput[$bIdx] = round(($allocatedInput[$bIdx] ?? 0.0) + $lineInput, 2);
+                            $allocatedAmount[$bIdx] = round(($allocatedAmount[$bIdx] ?? 0.0) + $lineAmount, 2);
+                        }
+
                         $itemBreakdown[] = array_merge($bItem, [
-                            'inputAmount' => round($inputAmt * $proportion, 2),
-                            'amount' => round($amt * $proportion, 2),
+                            'inputAmount' => $lineInput,
+                            'amount' => $lineAmount,
                         ]);
                     }
                 }
@@ -1279,6 +1236,56 @@ class PosService
             $credit->created_at = $createdAt;
         }
         $credit->save();
+    }
+
+    /**
+     * Descuenta cada línea `gift_card` de `payments_breakdown` de forma atómica y aislada por negocio.
+     * Cuando se envía un `gift_card_id` explícito, nunca hace fallback a otra tarjeta del negocio.
+     *
+     * @param  array<int, array<string, mixed>>|null  $paymentsBreakdown
+     */
+    private function deductGiftCardsFromBreakdown(?array $paymentsBreakdown, string $businessId): void
+    {
+        if (!is_array($paymentsBreakdown) || $businessId === '') {
+            return;
+        }
+
+        foreach ($paymentsBreakdown as $split) {
+            if (($split['method'] ?? null) !== 'gift_card') {
+                continue;
+            }
+
+            $deduct = round((float) ($split['amount'] ?? $split['inputAmount'] ?? 0), 2);
+            if ($deduct <= 0) {
+                continue;
+            }
+
+            $gcId = trim((string) ($split['gift_card_id'] ?? $split['giftCardId'] ?? ''));
+            if ($gcId !== '') {
+                $gc = \App\Models\GiftCard::where('business_id', $businessId)
+                    ->where('id', $gcId)
+                    ->lockForUpdate()
+                    ->first();
+            } else {
+                // Fallback heredado únicamente si el payload no incluyó ningún ID de Gift Card.
+                $gc = \App\Models\GiftCard::where('business_id', $businessId)
+                    ->where('status', 'active')
+                    ->where('amount', '>', 0)
+                    ->orderByDesc('created_at')
+                    ->lockForUpdate()
+                    ->first();
+            }
+
+            if ($gc && $gc->status === 'active') {
+                $gc->amount = round(max(0.0, (float) $gc->amount - $deduct), 2);
+                if ($gc->amount <= 0.001) {
+                    $gc->amount = 0.0;
+                    $gc->status = 'redeemed';
+                    $gc->redeemed_at = now();
+                }
+                $gc->save();
+            }
+        }
     }
 
     /** Fecha de cobro elegida por el cajero -> momento UTC (null = hoy). Ver PaymentDate::resolve. */

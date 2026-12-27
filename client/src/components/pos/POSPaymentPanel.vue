@@ -444,32 +444,16 @@
           </div>
         </div>
 
-        <div v-if="needsGiftCardSelect" class="space-y-2 mt-4">
-          <label class="block text-xs sm:text-sm font-medium text-text">Gift Card a consumir</label>
-          <select
-            :value="selectedGiftCardId"
-            @change="$emit('update:selected-gift-card-id', ($event.target as HTMLSelectElement).value)"
-            class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs sm:text-sm font-medium text-text outline-none focus:border-primary truncate"
-          >
-            <option value="">-- Selecciona una Gift Card --</option>
-            <option v-for="gc in activeGiftCards" :key="gc.id" :value="gc.id">
-              [{{ gc.code || 'SIN CÓDIGO' }}] {{ gc.recipientName }} (De: {{ gc.buyerName || 'Anónimo' }}) — Saldo: ${{ gc.amount.toFixed(2) }}
-            </option>
-          </select>
-
-          <div v-if="selectedGC" class="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-1">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-medium text-text-muted">Saldo disponible actual:</span>
-              <span class="font-bold text-success text-sm tabular-nums">{{ formatDual(selectedGC.amount) }}</span>
-            </div>
-            <div v-if="selectedGC.amount < grandTotal" class="text-[11px] text-warning font-medium">
-              ⚠️ El saldo de la gift card ({{ formatDual(selectedGC.amount) }}) es menor al total a cobrar ({{ formatDual(grandTotal) }}). Se consumirá el 100% de la gift card.
-            </div>
-            <div v-else class="text-[11px] text-success font-medium">
-              ✅ Saldo suficiente. Nuevo saldo tras el cobro: {{ formatDual(selectedGC.amount - grandTotal) }}.
-            </div>
-          </div>
-        </div>
+        <POSGiftCardSelector
+          v-if="businessStore.features.gift_cards && paymentMethod === 'gift_card'"
+          :selected-gift-card-ids="resolvedGiftCardIds"
+          :active-gift-cards="resolvedActiveGiftCards"
+          :grand-total="grandTotal"
+          @update:slot="onGiftCardSlotUpdate"
+          @add-slot="$emit('add-gift-card-slot')"
+          @remove-slot="$emit('remove-gift-card-slot', $event)"
+          @complete-with-mixed="$emit('complete-gift-cards-mixed')"
+        />
 
         <div v-if="paymentMethod === 'mixed'" class="space-y-2 border-t border-border-subtle pt-3 mt-4">
           <label class="block text-xs sm:text-sm font-medium text-text">Distribución del pago</label>
@@ -477,6 +461,7 @@
           <div class="grid grid-cols-[1fr_3.8rem_1fr_auto] gap-1.5 items-center">
             <select
               v-model="split.method"
+              @change="onSplitMethodChange(idx)"
               class="w-full min-w-0 rounded-lg border border-border bg-surface px-2 py-2 text-xs text-text outline-none focus:border-primary truncate"
             >
               <option v-for="m in mixedMethods" :key="m.value" :value="m.value">{{ m.label }}</option>
@@ -513,6 +498,22 @@
             <option value="">-- Banco (opcional) --</option>
             <option v-for="b in banks" :key="b.id" :value="b.id">{{ b.name }}</option>
           </select>
+          <div v-if="split.method === 'gift_card' && businessStore.features.gift_cards" class="space-y-1">
+            <select
+              :value="split.gift_card_id ?? split.giftCardId ?? ''"
+              @change="onSplitGiftCardChange(idx, ($event.target as HTMLSelectElement).value)"
+              class="w-full rounded-lg border bg-surface px-2 py-2 text-xs text-text outline-none focus:border-primary truncate"
+              :class="mixedGiftCardErrorFor(idx) ? 'border-danger' : 'border-border'"
+            >
+              <option value="">-- Selecciona Gift Card --</option>
+              <option v-for="gc in resolvedActiveGiftCards" :key="gc.id" :value="gc.id">
+                [{{ gc.code || 'SIN CÓDIGO' }}] {{ gc.recipientName || 'Cliente' }} — Saldo: ${{ Number(gc.amount).toFixed(2) }}
+              </option>
+            </select>
+            <p v-if="mixedGiftCardHintFor(idx)" class="px-1 text-[11px] tabular-nums" :class="mixedGiftCardErrorFor(idx) ? 'text-danger font-medium' : 'text-text-muted'">
+              {{ mixedGiftCardHintFor(idx) }}
+            </p>
+          </div>
           </template>
           <div class="flex items-center justify-between text-xs pt-1">
             <button @click="$emit('add-split')" class="text-primary hover:text-primary-hover transition-theme font-medium">
@@ -592,6 +593,8 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useCurrency } from '../../composables/common/useCurrency'
 import { DualAmount } from '../common'
 import CasheaFields from './CasheaFields.vue'
+import POSGiftCardSelector, { type POSGiftCardOption } from './POSGiftCardSelector.vue'
+import { validateMixedGiftCardSplits } from '../../business/giftCardAllocation'
 import { formatDate, toTitleCase } from '../../lib/formatters'
 import { useAuth } from '../../composables/common/useAuth'
 import { useGiftCards } from '../../composables/giftCards/useGiftCards'
@@ -635,6 +638,8 @@ const props = defineProps<{
   isRetailOnly?: boolean
   retailClientName?: string | null
   selectedGiftCardId?: string | null
+  selectedGiftCardIds?: string[]
+  activeGiftCards?: POSGiftCardOption[]
   selectedBankId?: string | null
   banks?: { id: string; name: string }[]
   isBankMethod?: (method: PaymentMethod) => boolean
@@ -691,6 +696,10 @@ const emit = defineEmits<{
   'remove-item': [idx: number]
   'update:are-products-included': [value: boolean]
   'update:selected-gift-card-id': [value: string | null]
+  'update:gift-card-slot': [idx: number, id: string]
+  'add-gift-card-slot': []
+  'remove-gift-card-slot': [idx: number]
+  'complete-gift-cards-mixed': []
   'update:selected-bank-id': [value: string | null]
   'update:paid-date': [value: string]
   'add-suggested-product': [product: any]
@@ -700,8 +709,20 @@ const emit = defineEmits<{
 const { formatDual, formatUSD, formatVES, exchangeRate } = useCurrency()
 const { authStore } = useAuth()
 const businessId = computed(() => authStore.businessId)
-const { activeGiftCards } = useGiftCards(businessId)
+const { activeGiftCards: fetchedActiveGiftCards } = useGiftCards(businessId)
 const businessStore = useBusinessStore()
+
+const resolvedActiveGiftCards = computed<POSGiftCardOption[]>(() =>
+  props.activeGiftCards ?? fetchedActiveGiftCards.value,
+)
+const resolvedGiftCardIds = computed<string[]>(() => {
+  if (props.selectedGiftCardIds) return props.selectedGiftCardIds
+  return props.selectedGiftCardId ? [props.selectedGiftCardId] : ['']
+})
+const onGiftCardSlotUpdate = (idx: number, id: string) => {
+  emit('update:gift-card-slot', idx, id)
+  if (idx === 0) emit('update:selected-gift-card-id', id || null)
+}
 
 const cartRef = computed(() => props.cart)
 const { suggestions: suggestedProducts } = useProductSuggestions(cartRef)
@@ -715,6 +736,72 @@ const onSplitBankChange = (idx: number, bankId: string) => {
   if (!split) return
   split.bank_id = bankId || null
   split.bank_name = bankId ? (props.banks ?? []).find(b => b.id === bankId)?.name ?? null : null
+}
+
+const onSplitMethodChange = (idx: number) => {
+  const split = props.paymentsBreakdown[idx]
+  if (!split) return
+  if (split.method === 'gift_card') {
+    split.currency = 'USD'
+  } else {
+    split.gift_card_id = null
+    split.giftCardId = null
+  }
+}
+
+const onSplitGiftCardChange = (idx: number, gcId: string) => {
+  const split = props.paymentsBreakdown[idx]
+  if (!split) return
+  split.gift_card_id = gcId || null
+  split.giftCardId = gcId || null
+  if (!gcId) return
+
+  split.currency = 'USD'
+  const card = resolvedActiveGiftCards.value.find(g => g.id === gcId)
+  if (!card) return
+
+  if (!split.inputAmount || split.inputAmount <= 0) {
+    const safeRate = exchangeRate.value > 0 ? exchangeRate.value : 1
+    let usedOnSameCard = 0
+    let otherSplitsUsd = 0
+    props.paymentsBreakdown.forEach((other, i) => {
+      if (i === idx) return
+      const otherUsd = other.currency === 'VES' ? (Number(other.inputAmount) || 0) / safeRate : (Number(other.inputAmount) || 0)
+      otherSplitsUsd += otherUsd
+      if (other.method === 'gift_card' && (other.gift_card_id ?? other.giftCardId) === gcId) {
+        usedOnSameCard += otherUsd
+      }
+    })
+    const cardAvailable = Math.max(0, Number(card.amount) - usedOnSameCard)
+    const remainingToCover = Math.max(0, props.grandTotal - otherSplitsUsd)
+    split.inputAmount = Math.round(Math.min(cardAvailable, remainingToCover) * 100) / 100
+  }
+}
+
+const mixedGiftCardValidation = computed(() =>
+  props.paymentMethod === 'mixed'
+    ? validateMixedGiftCardSplits(props.paymentsBreakdown, resolvedActiveGiftCards.value, exchangeRate.value)
+    : { valid: true, missingCardIndices: [], exceededCardIds: {} },
+)
+
+const mixedGiftCardErrorFor = (idx: number): boolean => {
+  if (mixedGiftCardValidation.value.missingCardIndices.includes(idx)) return true
+  const split = props.paymentsBreakdown[idx]
+  const gcId = split?.gift_card_id ?? split?.giftCardId ?? ''
+  return Boolean(gcId && mixedGiftCardValidation.value.exceededCardIds[gcId])
+}
+
+const mixedGiftCardHintFor = (idx: number): string => {
+  const split = props.paymentsBreakdown[idx]
+  if (!split || split.method !== 'gift_card') return ''
+  const gcId = split.gift_card_id ?? split.giftCardId ?? ''
+  if (!gcId) return 'Selecciona una Gift Card para esta línea'
+  const exceeded = mixedGiftCardValidation.value.exceededCardIds[gcId]
+  if (exceeded) {
+    return `Excede el saldo disponible (${formatUSD(exceeded.assigned)} asignados / ${formatUSD(exceeded.available)} disp.)`
+  }
+  const card = resolvedActiveGiftCards.value.find(g => g.id === gcId)
+  return card ? `Saldo disponible: ${formatUSD(Number(card.amount))}` : ''
 }
 
 // The exact number the cashier typed, in whatever currency is currently selected — kept as
@@ -748,16 +835,6 @@ const handleTipCurrencyChange = (currency: 'USD' | 'VES') => {
   emit('update:tip-currency', currency)
   emitTipAmountFor(currency)
 }
-
-const needsGiftCardSelect = computed(() =>
-  businessStore.features.gift_cards &&
-  (props.paymentMethod === 'gift_card' ||
-  (props.paymentMethod === 'mixed' && props.paymentsBreakdown.some(b => b.method === 'gift_card')))
-)
-
-const selectedGC = computed(() =>
-  activeGiftCards.value.find(g => g.id === props.selectedGiftCardId)
-)
 
 // Tap-to-type exact quantity (retail cart rows). Tapping the qty number swaps it for a
 // numeric input; blur/Enter commits, Escape discards. One index editable at a time.
