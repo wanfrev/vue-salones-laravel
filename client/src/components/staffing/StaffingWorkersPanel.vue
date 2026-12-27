@@ -14,7 +14,7 @@
       {{ t('workers.empty') }}
     </div>
 
-    <div v-else class="divide-y divide-border-subtle rounded-xl border border-border-subtle">
+    <div v-else class="divide-y divide-border-subtle rounded-lg border border-border-subtle">
       <div v-for="worker in workers" :key="worker.id"
         class="flex items-center justify-between gap-3 px-4 py-3">
         <div class="min-w-0">

@@ -2,7 +2,7 @@
   <ModalBase :is-open="isOpen" :title="t('recibo.title', { name: employeeName })" size="xl" @close="emit('close')">
     <div id="admin-recibo-printable" class="space-y-6">
       <!-- Header / Employee Info Card -->
-      <div v-if="!isStaffingView" class="rounded-xl border border-border bg-surface p-4 sm:p-6">
+      <div v-if="!isStaffingView" class="rounded-lg border border-border bg-surface p-4 sm:p-6">
         <div class="text-center border-b border-border pb-4 mb-4">
           <h2 class="text-xl font-bold text-text">{{ businessName || 'Salón' }}</h2>
           <p class="text-xs text-text-muted mt-0.5">{{ t('recibo.subtitle') }}</p>
@@ -76,7 +76,7 @@
             </div>
 
             <!-- Custom date range (como en pago de nómina) -->
-            <div v-else-if="selectedPeriod === 'custom'" class="mt-3.5 p-3.5 sm:p-4 rounded-xl border border-border bg-bg-secondary/40 space-y-3">
+            <div v-else-if="selectedPeriod === 'custom'" class="mt-3.5 p-3.5 sm:p-4 rounded-lg border border-border bg-bg-secondary/40 space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-text-muted">Servicios desde</label>
@@ -334,7 +334,7 @@
       </div>
 
       <!-- Staffing niche: hours/company/OT recibo, weekly -->
-      <div v-else class="rounded-xl border border-border bg-surface p-4 sm:p-6">
+      <div v-else class="rounded-lg border border-border bg-surface p-4 sm:p-6">
         <div class="text-center border-b border-border pb-4 mb-4">
           <h2 class="text-xl font-bold text-text">{{ businessName || 'Delta Work Force' }}</h2>
           <p class="text-xs text-text-muted mt-0.5">{{ t('recibo.subtitle') }}</p>
@@ -499,14 +499,14 @@
         <button
           type="button"
           @click="emit('close')"
-          class="rounded-xl px-4 py-2.5 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary active:scale-95"
+          class="rounded-md px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
         >
           {{ t('recibo.close') }}
         </button>
         <button
           type="button"
           @click="triggerPrint"
-          class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover shadow-sm hover:shadow active:scale-95"
+          class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
         >
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />

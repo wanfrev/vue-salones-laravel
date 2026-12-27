@@ -1,7 +1,7 @@
 <template>
   <header class="mb-4 flex items-center justify-between gap-3">
     <div class="flex min-w-0 items-center gap-2">
-      <StarIcon class="h-4 w-4 shrink-0 text-primary" />
+      <NavScissorsIcon class="h-4 w-4 shrink-0 text-primary" />
       <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">{{ businessStore.terminology.servicePlural || 'Servicios' }}</h1>
     </div>
     <div class="flex shrink-0 items-center gap-2">
@@ -16,7 +16,7 @@
       />
       <button
         @click="handleNewServicio"
-        class="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-lg shadow-primary/20 transition-theme hover:bg-primary-hover"
+        class="flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
       >
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -26,7 +26,7 @@
     </div>
   </header>
 
-  <section class="mb-5 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <section class="mb-5 overflow-hidden rounded-lg border border-border bg-surface">
     <ServiceSummary
       :plural="businessStore.terminology.servicePlural || 'Servicios'"
       :activos="totalServicios"
@@ -43,7 +43,7 @@
           type="text"
           :placeholder="viewTab === 'historial' ? 'Buscar servicio realizado (ej. keratina, balayage)...' : 'Buscar por nombre o categoría...'"
           @input="onSearchInput(($event.target as HTMLInputElement).value)"
-          class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2.5 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
+          class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
         />
       </div>
     </div>
@@ -210,7 +210,8 @@ import { deleteServicio, listServicios, saveServicio, serviciosKeys } from '../s
 import { addBusinessCategory } from '../services/equipoService'
 import { addBranchCategory } from '../services/equipoService'
 import type { Servicio, ServicioFormData } from '../types/servicio'
-import { StarIcon, MagnifierIcon } from '@solar-icons/vue/linear'
+import { MagnifierIcon } from '@solar-icons/vue/linear'
+import { NavScissorsIcon } from '../components/layout/navIcons'
 
 const { authStore } = useAuth()
 const businessStore = useBusinessStore()

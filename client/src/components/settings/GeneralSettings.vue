@@ -8,13 +8,12 @@
         <div class="flex flex-wrap gap-3">
           <button
             v-for="opt in themeOptions" :key="opt.value" type="button"
-            class="card-hairline flex min-w-[90px] flex-1 cursor-pointer flex-col items-center gap-2 rounded-xl p-3.5 transition-all duration-200"
-            :class="themeStore.mode === opt.value ? 'border-primary' : 'hover:border-border-strong'"
-            :style="themeStore.mode === opt.value ? { backgroundColor: 'rgba(134, 156, 132, 0.1)' } : {}"
+            class="flex min-w-[90px] flex-1 cursor-pointer flex-col items-center gap-2 rounded-md border p-3 transition-colors"
+            :class="themeStore.mode === opt.value ? 'border-primary/40 bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'border-border bg-surface hover:border-border-strong'"
             @click="themeStore.setMode(opt.value)"
           >
-            <component :is="opt.icon" class="h-6 w-6 transition-colors" :class="themeStore.mode === opt.value ? 'text-primary' : 'text-text-muted'" />
-            <span class="text-xs font-semibold" :class="themeStore.mode === opt.value ? 'text-primary' : 'text-text'">{{ t(opt.labelKey) }}</span>
+            <component :is="opt.icon" class="h-5 w-5 transition-colors" :class="themeStore.mode === opt.value ? 'text-primary' : 'text-text-muted'" />
+            <span class="text-xs font-semibold" :class="themeStore.mode === opt.value ? 'text-[var(--color-nav-active-text)]' : 'text-text'">{{ t(opt.labelKey) }}</span>
           </button>
         </div>
 
@@ -24,12 +23,11 @@
           <div class="flex flex-wrap gap-3" role="radiogroup" :aria-label="t('settings.language.title')">
             <button
               v-for="opt in locales" :key="opt.value" type="button" role="radio" :aria-checked="locale === opt.value"
-              class="card-hairline flex min-w-[90px] flex-1 cursor-pointer items-center justify-center rounded-xl p-3.5 transition-all duration-200"
-              :class="locale === opt.value ? 'border-primary' : 'hover:border-border-strong'"
-              :style="locale === opt.value ? { backgroundColor: 'rgba(134, 156, 132, 0.1)' } : {}"
+              class="flex min-w-[90px] flex-1 cursor-pointer items-center justify-center rounded-md border p-3 transition-colors"
+              :class="locale === opt.value ? 'border-primary/40 bg-[var(--color-nav-active)]' : 'border-border bg-surface hover:border-border-strong'"
               @click="setLocale(opt.value)"
             >
-              <span class="text-xs font-semibold" :class="locale === opt.value ? 'text-primary' : 'text-text'">{{ opt.label }}</span>
+              <span class="text-xs font-semibold" :class="locale === opt.value ? 'text-[var(--color-nav-active-text)]' : 'text-text'">{{ opt.label }}</span>
             </button>
           </div>
         </div>
@@ -40,13 +38,13 @@
 
           <button
             type="button" role="switch" :aria-checked="themeStore.highVisibility"
-            class="card-hairline flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl p-3.5 text-left transition-all duration-200"
-            :class="themeStore.highVisibility ? 'border-primary bg-primary/10 ring-2 ring-primary/20' : 'hover:border-border-strong'"
+            class="flex w-full cursor-pointer items-center justify-between gap-4 rounded-md border p-3.5 text-left transition-colors"
+            :class="themeStore.highVisibility ? 'border-primary/40 bg-[var(--color-nav-active)]' : 'border-border bg-surface hover:border-border-strong'"
             @click="themeStore.toggleHighVisibility()"
           >
             <div class="flex min-w-0 items-center gap-3">
               <span
-                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors"
                 :class="themeStore.highVisibility ? 'bg-primary text-text-inverse' : 'bg-bg-secondary text-text-muted'"
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -56,9 +54,9 @@
               </span>
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="text-sm font-bold text-text">{{ t('settings.access.highVisibility') }}</span>
+                  <span class="text-sm font-semibold text-text">{{ t('settings.access.highVisibility') }}</span>
                   <span
-                    class="rounded-full border px-2 py-0.5 text-[10px] font-bold transition-colors"
+                    class="rounded border px-1.5 py-0.5 text-[10px] font-semibold transition-colors"
                     :class="themeStore.highVisibility ? 'border-primary bg-primary text-text-inverse' : 'border-border bg-bg-secondary text-text-muted'"
                   >{{ themeStore.highVisibility ? t('settings.access.on') : t('settings.access.off') }}</span>
                 </div>
@@ -86,7 +84,7 @@
                 :placeholder="t(field.placeholderKey)" :aria-label="t(field.placeholderKey)"
                 :autocomplete="field.model === 'newPassword' ? 'new-password' : 'current-password'"
                 :disabled="passwordLoading"
-                class="w-full rounded-lg border border-border bg-surface-elevated py-2 pl-9 pr-9 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
+                class="w-full rounded-md border border-border bg-surface-elevated py-2 pl-9 pr-9 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
               />
               <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" :d="field.icon" />
@@ -109,7 +107,7 @@
             <button
               type="submit"
               :disabled="passwordLoading || !passwordForm.currentPassword || passwordForm.newPassword.length < 6"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-text-inverse shadow-sm shadow-primary/15 transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+              class="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               <svg v-if="passwordLoading" class="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />

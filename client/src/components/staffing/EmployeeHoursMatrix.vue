@@ -1,10 +1,10 @@
 <template>
   <div class="p-3 sm:p-4">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="inline-flex divide-x divide-border overflow-hidden rounded-xl border border-border text-xs font-medium">
+      <div class="inline-flex divide-x divide-border overflow-hidden rounded-md border border-border text-xs font-medium">
         <button v-for="tab in VIEW_TABS" :key="tab.value" type="button"
           class="px-3 py-2 transition-colors"
-          :class="view === tab.value ? 'bg-primary/10 font-semibold text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
+          :class="view === tab.value ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
           @click="view = tab.value">
           {{ tab.label }}
         </button>
@@ -14,12 +14,12 @@
         <div class="relative">
           <MagnifierIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <input v-model="employeeSearch" type="text" :placeholder="t('reports.searchEmployee')"
-            class="w-40 rounded-xl border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 sm:w-48" />
+            class="w-40 rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 sm:w-48" />
         </div>
-        <div class="inline-flex divide-x divide-border overflow-hidden rounded-xl border border-border text-xs font-medium">
+        <div class="inline-flex divide-x divide-border overflow-hidden rounded-md border border-border text-xs font-medium">
           <button v-for="tab in TABS" :key="tab.label" type="button"
             class="px-3 py-2 transition-colors"
-            :class="active === tab.value ? 'bg-primary/10 font-semibold text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
+            :class="active === tab.value ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
             @click="active = tab.value">
             {{ tab.label }}
           </button>
@@ -43,23 +43,23 @@
         <div class="relative">
           <MagnifierIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <input v-model="companySearch" type="text" :placeholder="t('reports.searchCompany')"
-            class="w-40 rounded-xl border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 sm:w-48" />
+            class="w-40 rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 sm:w-48" />
         </div>
-        <div class="inline-flex divide-x divide-border overflow-hidden rounded-xl border border-border text-xs font-medium">
+        <div class="inline-flex divide-x divide-border overflow-hidden rounded-md border border-border text-xs font-medium">
           <button v-for="p in PERIOD_TABS" :key="p.value" type="button"
             class="px-3 py-2 transition-colors"
-            :class="period === p.value ? 'bg-primary/10 font-semibold text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
+            :class="period === p.value ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
             @click="period = p.value">
             {{ p.label }}
           </button>
         </div>
 
         <input v-if="period === 'week'" v-model="weekStart" type="date"
-          class="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+          class="rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
         <span v-if="period === 'week'" class="text-xs text-text-muted">{{ weekStart ? formatDateUS(weekStart) : '—' }}</span>
 
         <select v-if="period === 'month'" v-model.number="month"
-          class="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
+          class="rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
           <option v-for="(label, i) in MONTH_LABELS" :key="i" :value="i + 1">{{ label }}</option>
         </select>
 

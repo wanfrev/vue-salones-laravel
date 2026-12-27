@@ -1,11 +1,11 @@
 <template>
   <FeatureGate :gate="{ capability: 'staffing.reports' }">
     <header class="mb-4 flex items-center gap-2">
-      <DocumentIcon class="h-4 w-4 shrink-0 text-primary" />
+      <NavReportIcon class="h-4 w-4 shrink-0 text-primary" />
       <h1 class="text-xl font-bold tracking-tight text-text sm:text-2xl">{{ t('reports.title') }}</h1>
     </header>
 
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-border bg-surface">
       <div class="scroll-thin flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border-subtle px-2 sm:px-3" role="tablist" :aria-label="t('reports.tabsAria')">
         <button v-for="tab in TABS" :key="tab.value" type="button" role="tab" :aria-selected="activeTab === tab.value"
           class="relative shrink-0 whitespace-nowrap px-3 py-2.5 text-sm font-medium transition-colors"
@@ -36,7 +36,7 @@ import WeeklyCompanyReport from '../components/staffing/WeeklyCompanyReport.vue'
 import EmployeeHoursMatrix from '../components/staffing/EmployeeHoursMatrix.vue'
 import ReceivablesAgingReport from '../components/staffing/ReceivablesAgingReport.vue'
 import ProfitabilityReport from '../components/staffing/ProfitabilityReport.vue'
-import { DocumentIcon } from '@solar-icons/vue/linear'
+import { NavReportIcon } from '../components/layout/navIcons'
 import { useI18n } from '../i18n'
 
 type ReportTab = 'monthly' | 'weekly' | 'hours' | 'receivables' | 'profitability'

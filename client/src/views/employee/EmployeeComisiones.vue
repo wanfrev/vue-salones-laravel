@@ -38,15 +38,15 @@
 
       <!-- Summary Cards -->
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <div class="rounded-xl border border-border bg-surface p-4">
+        <div class="rounded-lg border border-border bg-surface p-4">
           <p class="text-xs font-medium uppercase tracking-wider text-text-muted">Servicios realizados</p>
           <p class="mt-1 text-2xl font-bold text-text">{{ earnings.length }}</p>
         </div>
-        <div class="rounded-xl border border-border bg-surface p-4">
+        <div class="rounded-lg border border-border bg-surface p-4">
           <p class="text-xs font-medium uppercase tracking-wider text-text-muted">Total facturado</p>
           <p class="mt-1 text-2xl font-bold text-text">${{ totalBilled }}</p>
         </div>
-        <div class="rounded-xl border border-border bg-surface p-4">
+        <div class="rounded-lg border border-border bg-surface p-4">
           <p class="text-xs font-medium uppercase tracking-wider text-text-muted">Tus ganancias</p>
           <p class="mt-1 text-2xl font-bold text-primary">${{ totalEarned }}</p>
           <p v-if="payInfo" class="mt-0.5 text-xs text-text-muted">
@@ -56,7 +56,7 @@
       </div>
 
       <!-- Earnings Table -->
-      <div class="overflow-hidden rounded-xl border border-border bg-surface">
+      <div class="overflow-hidden rounded-lg border border-border bg-surface">
         <div class="border-b border-border bg-bg-secondary px-4 py-3">
           <h3 class="text-sm font-semibold text-text">Detalle de ganancias</h3>
         </div>
@@ -112,7 +112,7 @@
       </div>
 
       <!-- Payment Records -->
-      <div v-if="payments.length > 0" class="overflow-hidden rounded-xl border border-border bg-surface">
+      <div v-if="payments.length > 0" class="overflow-hidden rounded-lg border border-border bg-surface">
         <div class="border-b border-border bg-bg-secondary px-4 py-3">
           <h3 class="text-sm font-semibold text-text">Pagos recibidos</h3>
         </div>

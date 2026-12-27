@@ -8,7 +8,7 @@
           type="text"
           placeholder="Buscar..."
           :title="searchHint"
-          class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
+          class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
           @input="emit('search', ($event.target as HTMLInputElement).value)"
         />
       </div>
@@ -31,7 +31,7 @@
               :class="dateClass"
               @change="emit('setFilterDate', ($event.target as HTMLInputElement).value || null)"
             />
-            <span v-else class="whitespace-nowrap rounded-xl border border-border bg-surface px-3 py-2 text-center text-sm text-text">{{ todayLabel }}</span>
+            <span v-else class="whitespace-nowrap rounded-md border border-border bg-surface px-3 py-2 text-center text-sm text-text">{{ todayLabel }}</span>
             <button type="button" :class="arrowClass" :title="stepTitle(1)" :aria-label="stepTitle(1)" @click="step(1)">
               <ArrowRightIcon class="h-4 w-4" />
             </button>
@@ -61,7 +61,7 @@
             />
           </div>
 
-          <div class="inline-flex divide-x divide-border overflow-hidden rounded-xl border border-border text-xs font-medium">
+          <div class="inline-flex divide-x divide-border overflow-hidden rounded-md border border-border text-xs font-medium">
             <button v-for="m in modes" :key="m.key" type="button" :class="modeClass(m.active)" @click="emit(m.key)">{{ m.label }}</button>
           </div>
         </template>
@@ -137,6 +137,6 @@ const modes = computed(() => [
 
 const modeClass = (active: boolean) =>
   `px-3 py-2 transition-colors ${active ? 'bg-primary/10 font-semibold text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'}`
-const arrowClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-secondary transition-theme hover:border-border-strong hover:bg-bg-secondary hover:text-text'
-const dateClass = 'rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15'
+const arrowClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-text-secondary transition-theme hover:border-border-strong hover:bg-bg-secondary hover:text-text'
+const dateClass = 'rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15'
 </script>

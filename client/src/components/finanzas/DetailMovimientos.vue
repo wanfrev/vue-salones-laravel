@@ -226,7 +226,7 @@ const confirmDeleteServicio = async () => {
 </script>
 
 <template>
-  <div class="mb-4 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <div class="mb-4 overflow-hidden rounded-lg border border-border bg-surface">
     <!-- Encabezado -->
     <div class="border-b border-border-subtle px-4 py-3">
       <h3 class="flex items-center gap-2 text-sm font-semibold text-text sm:text-base">
@@ -285,14 +285,14 @@ const confirmDeleteServicio = async () => {
       </div>
       <div class="flex items-center gap-2 self-end sm:ml-auto sm:self-auto">
         <button v-if="activeDetailTab === 'gastos'" @click="expensesCtx.openNew()"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover">
+          class="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 4v16m8-8H4" />
           </svg>
           <span class="hidden sm:inline">Registrar gasto</span><span class="sm:hidden">+ Gasto</span>
         </button>
         <button v-if="activeDetailTab === 'servicios'" @click="servicioModalRef?.open()"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover">
+          class="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 4v16m8-8H4" />
           </svg>
@@ -315,7 +315,7 @@ const confirmDeleteServicio = async () => {
         <div class="border-b border-border-subtle px-3 py-3 sm:px-4">
           <div class="relative">
             <input v-model="cobrosSearch" type="text" :placeholder="`Buscar por ${detailBusinessStore.terminology.client.toLowerCase()}, ${detailBusinessStore.terminology.employee.toLowerCase()} o ${detailBusinessStore.terminology.service.toLowerCase()}...`"
-              class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2.5 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
+              class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
             <div class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />

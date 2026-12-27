@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" data-testid="gc-payment-modal" @click.self="emit('cancel')">
-      <form class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl" @submit.prevent="submit">
+      <form class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-xl" @submit.prevent="submit">
         <div class="mb-4">
           <h2 class="text-lg font-semibold text-text">{{ giftCard.payment ? 'Cambiar el cobro' : 'Registrar cobro' }}</h2>
           <p class="text-sm text-text-muted">{{ giftCard.code }} · {{ giftCard.recipientName }}</p>
@@ -16,18 +16,18 @@
             v-model="paidDate"
             type="date"
             :max="today"
-            class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
+            class="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
             data-testid="gc-paid-date"
           />
           <p class="mt-1 text-xs text-text-muted">Déjala vacía si se cobró hoy.</p>
         </div>
 
         <div class="mt-5 flex items-center justify-end gap-3">
-          <button type="button" class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary hover:bg-bg-secondary" @click="emit('cancel')">Cancelar</button>
+          <button type="button" class="rounded-md border border-border px-4 py-2 text-sm font-semibold text-text-secondary hover:bg-bg-secondary" @click="emit('cancel')">Cancelar</button>
           <button
             type="submit"
             :disabled="saving || !!error"
-            class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+            class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             data-testid="gc-payment-save"
           >{{ saving ? 'Guardando...' : 'Guardar cobro' }}</button>
         </div>

@@ -10,7 +10,7 @@
           <div class="mt-2.5 flex flex-wrap items-center gap-2">
             <span
               v-for="(offset, idx) in reminderOffsets" :key="idx"
-              class="flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-elevated py-1 pl-3 pr-1.5 text-xs font-bold text-text"
+              class="flex items-center gap-1.5 rounded-md border border-border-strong bg-surface-elevated py-1 pl-2.5 pr-1.5 text-xs font-semibold text-text"
             >
               {{ formatOffsetLabel(offset) }}
               <button type="button" :disabled="updating" aria-label="Quitar recordatorio"
@@ -47,7 +47,7 @@
           <div class="min-w-0">
             <div class="mb-1 flex flex-wrap items-center gap-2">
               <p class="text-sm font-semibold text-text">En este navegador</p>
-              <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-bold" :class="pushBadge.class">
+              <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold" :class="pushBadge.class">
                 <span class="h-1.5 w-1.5 rounded-full bg-current opacity-70"></span>
                 {{ pushBadge.label }}
               </span>

@@ -1,13 +1,13 @@
 <template>
   <DirectoryHeader :title="plural" :total="team.length" :singular="singular" :plural="pluralLower">
     <button v-if="canEditEmployeeRate && !businessStore.isSingleCurrency" @click="showEmployeeRateModal = true"
-      class="flex items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-semibold text-text shadow-sm transition-theme hover:bg-bg-secondary">
+      class="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold text-text transition-theme hover:bg-bg-secondary">
       <DollarIcon class="h-4 w-4" />
       <span class="hidden sm:inline">{{ t('equipo.rateButton') }}</span>
-      <span v-if="businessStore.employeeExchangeRate" class="ml-1 rounded-md bg-warning/10 px-1.5 py-0.5 text-[10px] font-bold text-warning tabular-nums">{{ businessStore.employeeExchangeRate }}</span>
+      <span v-if="businessStore.employeeExchangeRate" class="ml-1 rounded bg-warning/10 px-1.5 py-0.5 text-[10px] font-semibold text-warning tabular-nums">{{ businessStore.employeeExchangeRate }}</span>
     </button>
     <button @click="handleNewEmpleado"
-      class="flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover">
+      class="flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
       <AddCircleIcon class="h-4 w-4" />
       <span>{{ t('equipo.new') }}<span class="hidden sm:inline">&nbsp;{{ employeeWord }}</span></span>
     </button>
@@ -30,13 +30,13 @@
     to be editable from this page too, but that duplicated Nómina and the two views could drift
     out of sync — hours now live only in Nómina (see /admin/nomina).
   -->
-  <section v-if="isStaffing" class="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm lg:p-5">
+  <section v-if="isStaffing" class="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4 lg:p-5">
     <div>
       <p class="text-sm font-semibold text-text">{{ t('equipo.hoursTitle') }}</p>
       <p class="text-xs text-text-muted">{{ t('equipo.hoursIntro') }}</p>
     </div>
     <router-link to="/admin/nomina"
-      class="shrink-0 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
+      class="shrink-0 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
       {{ t('equipo.goToPayroll') }}
     </router-link>
   </section>

@@ -20,6 +20,8 @@ vi.mock('../../services/branchesService', async (orig) => ({ ...(await orig<obje
  * up for which kind of business must not change — only wording and layout were meant to.
  */
 function originalPermissionKeys(s: ReturnType<typeof useBusinessStore>): string[] {
+  if (isStaffingNiche(s.nicheType)) return []
+
   const f = s.features
   const single = s.isSingleCurrency
   const keys: string[] = []
@@ -61,6 +63,7 @@ const scenarios: { name: string; niche: string; features?: Record<string, unknow
   { name: 'salon without POS, products or inventory', niche: 'salon', features: { pos: false, productos: false, inventario: false } },
   { name: 'tienda', niche: 'tienda' },
   { name: 'staffing', niche: 'staffing' },
+  { name: 'staffing with legacy inventory flag in DB', niche: 'staffing', features: { inventario: true, proveedores: true, productos: true } },
   { name: 'barberia with daily report', niche: 'barberia', features: { manual_reports: true } },
 ]
 

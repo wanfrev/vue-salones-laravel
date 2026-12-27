@@ -39,7 +39,7 @@
       </select>
 
       <button v-if="activeFilters" type="button" data-testid="clear-filters"
-        class="rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20" @click="clearFilters()">
+        class="rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20" @click="clearFilters()">
         Limpiar filtros ({{ activeFilters }})
       </button>
       <span v-if="isFetching && !isLoading" class="text-xs text-text-muted" role="status">Actualizando…</span>
@@ -54,7 +54,7 @@
         {{ t.label }} <span class="text-text-muted">· {{ t.count }}</span>
       </button>
       <button v-if="productId" type="button" data-testid="product-chip"
-        class="shrink-0 rounded-full border border-primary bg-primary/10 px-3 py-1 text-xs font-medium text-primary" @click="productId = null">
+        class="shrink-0 rounded-md border border-primary/35 bg-[var(--color-nav-active)] px-2.5 py-1 text-xs font-semibold text-[var(--color-nav-active-text)]" @click="productId = null">
         Producto: {{ productName || 'elegido' }} ✕
       </button>
     </div>
@@ -71,7 +71,7 @@
     </div>
 
     <div v-else-if="!movements.length" class="px-4 py-14 text-center" data-testid="movements-empty">
-      <div class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-bg-secondary"><BoxIcon class="h-7 w-7 text-text-muted" /></div>
+      <NavInventoryIcon class="mx-auto h-8 w-8 text-text-muted/60" />
       <h3 class="mt-3 text-base font-medium text-text">Sin movimientos</h3>
       <p class="mt-1 text-sm text-text-muted">{{ filters.q ? `No hay movimientos de «${filters.q}» con estos filtros.` : 'No hay movimientos con estos filtros.' }}</p>
       <p class="mt-1 text-xs text-text-muted">Prueba con otro período (hasta 12 meses) o quita algún filtro.</p>
@@ -124,10 +124,10 @@
 
       <div v-if="page > 1 || hasMore" class="flex items-center justify-between border-t border-border-subtle px-4 py-2.5 text-xs">
         <button type="button" data-testid="page-prev" :disabled="page <= 1"
-          class="rounded-lg border border-border px-3 py-1.5 font-semibold text-text-secondary hover:bg-bg-secondary disabled:opacity-40" @click="page = Math.max(1, page - 1)">Anterior</button>
+          class="rounded-md border border-border px-3 py-1.5 font-semibold text-text-secondary hover:bg-bg-secondary disabled:opacity-40" @click="page = Math.max(1, page - 1)">Anterior</button>
         <span class="text-text-muted">Página {{ page }}</span>
         <button type="button" data-testid="page-next" :disabled="!hasMore"
-          class="rounded-lg border border-border px-3 py-1.5 font-semibold text-text-secondary hover:bg-bg-secondary disabled:opacity-40" @click="page = page + 1">Siguiente</button>
+          class="rounded-md border border-border px-3 py-1.5 font-semibold text-text-secondary hover:bg-bg-secondary disabled:opacity-40" @click="page = page + 1">Siguiente</button>
       </div>
     </template>
 
@@ -137,7 +137,7 @@
 
 <script setup lang="ts">
 import { computed, ref, toRef } from 'vue'
-import { BoxIcon } from '@solar-icons/vue/linear'
+import { NavInventoryIcon } from '../layout/navIcons'
 import { formatDate, formatDateTime, formatMovementType } from '../../lib/formatters'
 import { useInventoryMovements, type MovementRow } from '../../composables/inventory/useInventoryMovements'
 import MovementDetailModal from './MovementDetailModal.vue'
@@ -182,10 +182,10 @@ const onFilterProduct = (id: string, name: string) => {
   selected.value = null
 }
 
-const selectClass = 'rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text outline-none focus:border-primary'
+const selectClass = 'rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text outline-none focus:border-primary'
 const chipClass = (on: boolean) =>
-  ['shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-    on ? 'border-primary bg-primary/10 text-primary' : 'border-border text-text-secondary hover:bg-bg-secondary']
+  ['shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+    on ? 'border-primary/35 bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)] font-semibold' : 'border-border text-text-secondary hover:bg-bg-secondary']
 
 // Fecha · Producto · Tipo · Cantidad · Costo · Quién (el producto toma el sobrante).
 const gridClass = 'lg:grid lg:grid-cols-[8.5rem_minmax(0,1.6fr)_6.5rem_4.5rem_5rem_minmax(0,1.2fr)] lg:items-center lg:gap-3'

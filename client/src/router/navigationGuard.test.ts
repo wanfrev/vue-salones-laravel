@@ -26,7 +26,8 @@ function makeCtx(overrides: Partial<NavContext> = {}): NavContext {
     // flag (default false in production) — leaving it true by default would make every
     // /dashboard/* test below look like the "empleados solo ven su recibo" mode is active.
     hasFeature: (key) => key !== 'employees_recibo_only',
-    hasCapability: () => true,
+    // Same for staffing.timesheets: a salon/general fixture should not look like a staffing niche.
+    hasCapability: (c) => c !== 'staffing.timesheets',
     ...overrides,
   }
 }
@@ -241,7 +242,7 @@ describe('resolveNavigation — meta.gate: capability (replaces the /consultorio
 
   it('blocks an employee with can_access_consultorio explicitly false', () => {
     const result = resolveNavigation(employeeConsultorio, makeCtx({
-      hasCapability: () => true,
+      hasCapability: (c) => c === 'clients.pets',
       profile: makeProfile({ can_access_consultorio: false }),
     }))
     expect(result).toBe('/dashboard/agenda')
@@ -275,9 +276,33 @@ describe('resolveNavigation — meta.gate: feature (replaces the /dashboard/clie
     // Guards against a redirect loop: /dashboard/agenda is itself gated on `agenda`, so
     // sending an agenda-less employee there would bounce a second time. Recibo (not historial)
     // because historial is a service-history list — meaningless with servicios off too (the
-    // staffing/tienda case), whereas recibo has no gate and applies to any employee.
-    const result = resolveNavigation(clientesTarget, makeCtx({ hasFeature: () => false }))
+    // tienda case), whereas recibo has no gate for non-staffing niches.
+    const result = resolveNavigation(clientesTarget, makeCtx({ hasFeature: () => false, hasCapability: () => false }))
     expect(result).toBe('/dashboard/recibo')
+  })
+})
+
+describe('resolveNavigation — staffing empleado (no /dashboard/recibo)', () => {
+  const staffingEmployeeCtx = (overrides: Partial<NavContext> = {}) => makeCtx({
+    role: 'empleado',
+    hasFeature: () => false,
+    hasCapability: (c) => c === 'staffing.timesheets' || c === 'staffing.crm',
+    ...overrides,
+  })
+
+  it('redirects a staffing empleado from / to /dashboard/crm', () => {
+    expect(resolveNavigation(target('/', { public: true }), staffingEmployeeCtx())).toBe('/dashboard/crm')
+  })
+
+  it('redirects a staffing empleado away from /dashboard/recibo to /dashboard/crm without looping', () => {
+    const reciboTarget = target('/dashboard/recibo', { requiresAuth: true, gate: { hideIfCapability: 'staffing.timesheets' as any } })
+    expect(resolveNavigation(reciboTarget, staffingEmployeeCtx())).toBe('/dashboard/crm')
+    expect(resolveNavigation(reciboTarget, staffingEmployeeCtx({ hasFeature: (k) => k === 'employees_recibo_only' }))).toBe('/dashboard/crm')
+  })
+
+  it('allows a staffing empleado through /dashboard/crm even if employees_recibo_only is true', () => {
+    const crmTarget = target('/dashboard/crm', { requiresAuth: true, gate: { capability: 'staffing.crm' as any } })
+    expect(resolveNavigation(crmTarget, staffingEmployeeCtx({ hasFeature: (k) => k === 'employees_recibo_only' }))).toBeUndefined()
   })
 })
 

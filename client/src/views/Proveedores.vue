@@ -1,19 +1,17 @@
 <template>
   <FeatureGate feature="proveedores">
-    <header class="mb-5 lg:mb-6">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-          <BagIcon class="h-3.5 w-3.5" />
-          <span>Proveedores</span>
-        </div>
-        <button
-          @click="suppliersCtx.openNew()"
-          class="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-lg shadow-primary/20 transition-theme hover:bg-primary-hover"
-        >
-          <AddCircleIcon class="h-4 w-4" />
-          <span>Nuevo proveedor</span>
-        </button>
+    <header class="mb-4 flex items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-2">
+        <NavSuppliersIcon class="h-4 w-4 shrink-0 text-primary" />
+        <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">Proveedores</h1>
       </div>
+      <button
+        @click="suppliersCtx.openNew()"
+        class="flex shrink-0 items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
+      >
+        <AddCircleIcon class="h-4 w-4" />
+        <span>Nuevo proveedor</span>
+      </button>
     </header>
 
     <!-- Top KPI Metrics -->
@@ -26,7 +24,7 @@
           v-model="searchQuery"
           type="text"
           placeholder="Buscar por nombre, empresa o teléfono..."
-          class="w-full rounded-xl border border-border bg-surface pl-9 pr-3 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
+          class="w-full rounded-md border border-border bg-surface pl-9 pr-3 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
         />
         <div class="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none">
           <MagnifierIcon class="h-4 w-4" />
@@ -35,41 +33,41 @@
 
       <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
         <!-- Status Filter Tabs -->
-        <div class="flex rounded-xl border border-border bg-surface p-0.5 shadow-sm">
+        <div class="flex rounded-md border border-border bg-surface p-0.5">
           <button
             type="button"
             @click="statusFilter = 'all'"
-            class="rounded-lg px-3 py-1.5 text-xs font-medium transition-theme"
-            :class="statusFilter === 'all' ? 'bg-primary text-text-inverse shadow-sm' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
+            class="rounded-[5px] px-3 py-1.5 text-xs font-medium transition-theme"
+            :class="statusFilter === 'all' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)] font-semibold' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
           >
             Todos ({{ suppliersCtx.suppliers.value.length }})
           </button>
           <button
             type="button"
             @click="statusFilter = 'debt'"
-            class="rounded-lg px-3 py-1.5 text-xs font-medium transition-theme"
-            :class="statusFilter === 'debt' ? 'bg-primary text-text-inverse shadow-sm' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
+            class="rounded-[5px] px-3 py-1.5 text-xs font-medium transition-theme"
+            :class="statusFilter === 'debt' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)] font-semibold' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
           >
             Con deuda ({{ suppliersCtx.kpiMetrics.value.withDebt }})
           </button>
           <button
             type="button"
             @click="statusFilter = 'paid'"
-            class="rounded-lg px-3 py-1.5 text-xs font-medium transition-theme"
-            :class="statusFilter === 'paid' ? 'bg-primary text-text-inverse shadow-sm' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
+            class="rounded-[5px] px-3 py-1.5 text-xs font-medium transition-theme"
+            :class="statusFilter === 'paid' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)] font-semibold' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
           >
             Al día ({{ suppliersCtx.suppliers.value.length - suppliersCtx.kpiMetrics.value.withDebt }})
           </button>
         </div>
 
         <!-- View Switcher -->
-        <div class="flex rounded-xl border border-border bg-surface p-0.5 shadow-sm">
+        <div class="flex rounded-md border border-border bg-surface p-0.5">
           <button
             type="button"
             title="Vista de tarjetas"
             @click="viewMode = 'cards'"
-            class="rounded-lg p-1.5 text-xs font-medium transition-theme"
-            :class="viewMode === 'cards' ? 'bg-primary text-text-inverse shadow-sm' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
+            class="rounded-[5px] p-1.5 text-xs font-medium transition-theme"
+            :class="viewMode === 'cards' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)] font-semibold' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
@@ -79,8 +77,8 @@
             type="button"
             title="Vista de tabla"
             @click="viewMode = 'table'"
-            class="rounded-lg p-1.5 text-xs font-medium transition-theme"
-            :class="viewMode === 'table' ? 'bg-primary text-text-inverse shadow-sm' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
+            class="rounded-[5px] p-1.5 text-xs font-medium transition-theme"
+            :class="viewMode === 'table' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)] font-semibold' : 'text-text-secondary hover:text-text hover:bg-bg-secondary'"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -100,9 +98,7 @@
 
     <!-- Empty State -->
     <div v-else-if="suppliersCtx.suppliers.value.length === 0" class="flex flex-col items-center justify-center py-16 text-center">
-      <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-bg-secondary mb-4">
-        <BagIcon class="h-7 w-7 text-text-muted" />
-      </div>
+      <NavSuppliersIcon class="mb-3 h-8 w-8 text-text-muted/60" />
       <p class="text-lg font-semibold text-text">No hay proveedores</p>
       <p class="mt-1 text-sm text-text-muted">Agrega tu primer proveedor para empezar a registrar mercancía y gestionar deudas.</p>
     </div>
@@ -126,7 +122,7 @@
     </div>
 
     <!-- TABLE VIEW -->
-    <div v-else class="overflow-hidden rounded-xl border border-border bg-surface">
+    <div v-else class="overflow-hidden rounded-lg border border-border bg-surface">
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
@@ -143,7 +139,7 @@
             <tr v-for="supplier in filteredSuppliers" :key="supplier.id" class="transition-colors hover:bg-bg-secondary/50">
               <td class="px-4 py-3.5">
                 <div class="flex items-center gap-3">
-                  <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                  <div class="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--color-nav-active)] text-sm font-semibold text-[var(--color-nav-active-text)]">
                     {{ getInitials(supplier.fullName) }}
                   </div>
                   <div>
@@ -155,7 +151,7 @@
               <td class="px-4 py-3.5 text-sm text-text-secondary hidden sm:table-cell">{{ supplier.company || '—' }}</td>
               <td class="px-4 py-3.5 text-sm text-text-secondary hidden md:table-cell">{{ supplier.phone || '—' }}</td>
               <td class="px-4 py-3.5 text-center text-xs text-text-secondary hidden lg:table-cell">
-                <span class="rounded-full bg-bg-secondary px-2.5 py-1 font-medium">
+                <span class="rounded-md bg-bg-secondary px-2 py-0.5 font-medium">
                   {{ supplier.invoiceCount }} fact. ({{ formatUSD(supplier.invoicesTotal) }})
                 </span>
               </td>
@@ -179,21 +175,21 @@
                 <div class="flex items-center justify-center gap-1.5">
                   <button
                     @click="handleAbonar(supplier.id)"
-                    class="rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary transition-theme hover:bg-primary/20"
+                    class="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition-theme hover:bg-primary/20"
                     title="Abonar a este proveedor"
                   >
                     Abonar
                   </button>
                   <button
                     @click="suppliersCtx.openEdit(supplier)"
-                    class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary"
+                    class="rounded-md p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary"
                     title="Editar"
                   >
                     <PenIcon class="h-4 w-4" />
                   </button>
                   <button
                     @click="suppliersCtx.handleDelete(supplier.id)"
-                    class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
+                    class="rounded-md p-1.5 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
                     title="Eliminar"
                   >
                     <TrashBin2Icon class="h-4 w-4" />
@@ -334,12 +330,12 @@ import SupplierKpis from '../components/suppliers/SupplierKpis.vue'
 import SupplierCard from '../components/suppliers/SupplierCard.vue'
 import SupplierPaymentModal from '../components/finanzas/SupplierPaymentModal.vue'
 import {
-  BagIcon,
   AddCircleIcon,
   PenIcon,
   TrashBin2Icon,
   MagnifierIcon,
 } from '@solar-icons/vue/linear'
+import { NavSuppliersIcon } from '../components/layout/navIcons'
 
 const { authStore } = useAuth()
 const businessId = computed(() => authStore.businessId)

@@ -6,11 +6,11 @@
         <div class="relative">
           <MagnifierIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <input v-model="search" type="text" :placeholder="t('reports.searchCompanyOrProject')"
-            class="w-44 rounded-xl border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 sm:w-56" />
+            class="w-44 rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 sm:w-56" />
         </div>
         <label class="text-[11px] font-bold uppercase tracking-wider text-text-muted" for="weekly-report-week">{{ t('reports.weekly.weekFrom') }}</label>
         <input id="weekly-report-week" v-model="weekStart" type="date"
-          class="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+          class="rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
         <span class="text-xs text-text-muted">{{ weekStart ? formatDateUS(weekStart) : '—' }}</span>
       </div>
     </div>

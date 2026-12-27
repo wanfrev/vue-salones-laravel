@@ -50,7 +50,7 @@
             <tr v-for="invoice in filteredInvoices" :key="invoice.id">
               <td class="px-3 py-2 font-medium text-text">{{ invoice.invoice_number }}</td>
               <td class="px-3 py-2 text-text-secondary">
-                <span v-if="invoice.project_id" class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                <span v-if="invoice.project_id" class="rounded bg-[var(--color-nav-active)] px-2 py-0.5 text-xs font-medium text-[var(--color-nav-active-text)]">
                   {{ projectNameById[invoice.project_id] ?? t('billing.projectFallback') }}
                 </span>
                 <span v-else class="text-text-muted">{{ t('billing.general') }}</span>
@@ -58,11 +58,11 @@
               <td class="px-3 py-2 text-text-secondary">{{ formatDateUS(invoice.issue_date.slice(0, 10)) }}</td>
               <td class="px-3 py-2 text-text-secondary">
                 {{ formatDateUS(invoice.due_date.slice(0, 10)) }}
-                <span v-if="isOverdue(invoice)" class="ml-1 rounded-full bg-danger/10 px-1.5 py-0.5 text-[10px] font-semibold text-danger">{{ t('billing.overdue') }}</span>
+                <span v-if="isOverdue(invoice)" class="ml-1 rounded bg-danger/10 px-1.5 py-0.5 text-[10px] font-semibold text-danger">{{ t('billing.overdue') }}</span>
               </td>
               <td class="px-3 py-2 text-right tabular-nums text-text">{{ formatUSD(invoice.total) }}</td>
               <td class="px-3 py-2">
-                <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold" :class="statusClass(invoice.status)">
+                <span class="rounded px-2 py-0.5 text-[10px] font-semibold" :class="statusClass(invoice.status)">
                   {{ t(`billing.status.${invoice.status}` as MessageKey) }}
                 </span>
               </td>

@@ -121,7 +121,7 @@ const confirmDelete = (p: StaffingProject) => {
 
     <Teleport to="body">
       <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="showModal = false">
-        <div class="w-full max-w-sm rounded-xl border border-border bg-surface p-5 shadow-xl">
+        <div class="w-full max-w-sm rounded-lg border border-border bg-surface p-5 shadow-lg">
           <h2 class="mb-4 text-lg font-semibold text-text">{{ form.id ? t('projects.edit') : t('projects.new') }}</h2>
           <form @submit.prevent="saveMutation.mutate()" class="space-y-4">
             <div>

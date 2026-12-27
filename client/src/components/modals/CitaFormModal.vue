@@ -172,7 +172,7 @@
        <FormTextarea v-model="formData.notes" label="Notas" :placeholder="`Notas adicionales sobre la ${t.appointment.toLowerCase()}...`" :rows="2" :error="errors.notes" />
 
       <!-- BLOQUE HISTORIA CLÍNICA VETERINARIA -->
-      <div v-if="showPetSelector && formData.petId" class="space-y-4 rounded-xl border border-primary/20 bg-primary/5 p-4 mt-4">
+      <div v-if="showPetSelector && formData.petId" class="space-y-4 rounded-lg border border-primary/20 bg-primary/5 p-4 mt-4">
         <div class="flex items-center gap-2 mb-2">
           <svg class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
@@ -200,7 +200,7 @@
       </div>
 
       <!-- BLOQUE 4: PRODUCTOS / INSUMOS ASOCIADOS (Vet y Odontología) -->
-      <div v-if="showAssociatedProducts" class="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-3.5">
+      <div v-if="showAssociatedProducts" class="space-y-3 rounded-lg border border-primary/20 bg-primary/5 p-3.5">
         <div class="flex items-center justify-between">
           <div>
             <label class="text-xs font-bold uppercase tracking-wider text-primary">Productos / Insumos a usar en la cita</label>

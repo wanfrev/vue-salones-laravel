@@ -5,7 +5,7 @@
       <header class="mb-4 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <CalendarIcon class="h-4 w-4 shrink-0 text-primary" />
+            <NavAgendaIcon class="h-4 w-4 shrink-0 text-primary" />
             <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">Agenda</h1>
           </div>
           <p class="mt-0.5 truncate text-sm text-text-muted">{{ todayLabel }}</p>
@@ -15,7 +15,7 @@
           <ShareLinkButton :employees="shareLinkEmployees" />
           <button
             @click="handleNewCita"
-            class="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-text-inverse shadow-lg shadow-primary/20 transition-theme hover:bg-primary-hover sm:gap-2 sm:px-4"
+            class="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover sm:gap-2 sm:px-3.5"
             :aria-label="`Nueva ${(businessStore.terminology.appointment || 'cita').toLowerCase()}`"
           >
             <AddCircleIcon class="h-4 w-4" />
@@ -24,7 +24,7 @@
         </div>
       </header>
 
-      <section class="mb-4 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+      <section class="mb-4 overflow-hidden rounded-lg border border-border bg-surface">
         <AgendaSummaryStrip
           :stats="stats"
           :status-filter="statusFilter"
@@ -123,7 +123,8 @@ import AgendaSummaryStrip from '../components/agenda/AgendaSummaryStrip.vue'
 import AgendaFilters from '../components/agenda/AgendaFilters.vue'
 import type { Cita, PaymentEditContext } from '../types/cita'
 import type { PaymentMethod } from '../types/database'
-import { CalendarIcon, AddCircleIcon } from '@solar-icons/vue/linear'
+import { AddCircleIcon } from '@solar-icons/vue/linear'
+import { NavAgendaIcon } from '../components/layout/navIcons'
 
 const { authStore } = useAuth()
 const businessStore = useBusinessStore()

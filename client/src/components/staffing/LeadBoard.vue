@@ -2,11 +2,11 @@
   <div>
     <header class="mb-4 flex items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-2">
-        <ChatRoundLineIcon class="h-4 w-4 shrink-0 text-primary" />
+        <NavChatIcon class="h-4 w-4 shrink-0 text-primary" />
         <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">{{ t('crm.title') }}</h1>
       </div>
       <button
-        class="flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover"
+        class="flex shrink-0 items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
         @click="ctx.openNew()">
         <AddCircleIcon class="h-4 w-4" />
         <span>{{ t('crm.newLead') }}</span>
@@ -14,7 +14,7 @@
     </header>
 
     <!-- Stats strip -->
-    <dl class="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border-subtle shadow-sm lg:grid-cols-4">
+    <dl class="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border-subtle lg:grid-cols-4">
       <div class="bg-surface px-4 py-3">
         <dt class="text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('crm.stat.total') }}</dt>
         <dd class="text-lg font-bold tabular-nums text-text">{{ ownerFilteredLeads.length }}</dd>
@@ -38,36 +38,36 @@
       <div class="relative min-w-0 flex-1 sm:max-w-xs">
         <MagnifierIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
         <input v-model="search" type="text" :placeholder="t('crm.search')" :aria-label="t('crm.searchAria')"
-          class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2.5 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
+          class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
       </div>
 
       <div class="flex items-center gap-2">
         <div v-if="viewMode === 'table'" class="scroll-thin flex gap-1 overflow-x-auto overflow-y-hidden pb-0.5">
           <button
             @click="statusFilter = 'all'"
-            class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors"
-            :class="statusFilter === 'all' ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
+            class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+            :class="statusFilter === 'all' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
           >
             {{ t('crm.filterAll', { n: ownerFilteredLeads.length }) }}
           </button>
           <button
             v-for="opt in LEAD_STATUS_OPTIONS" :key="opt.value"
             @click="statusFilter = opt.value"
-            class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors"
-            :class="statusFilter === opt.value ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
+            class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+            :class="statusFilter === opt.value ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
           >
             {{ t('crm.filterStatus', { label: statusLabel(opt.value), n: countByStatus(opt.value) }) }}
           </button>
         </div>
 
-        <div class="inline-flex shrink-0 divide-x divide-border overflow-hidden rounded-xl border border-border">
+        <div class="inline-flex shrink-0 divide-x divide-border overflow-hidden rounded-md border border-border">
           <button type="button" :title="t('crm.boardView')" :aria-label="t('crm.boardView')" class="p-2 transition-colors"
-            :class="viewMode === 'kanban' ? 'bg-primary/10 text-primary' : 'text-text-muted hover:bg-bg-secondary hover:text-text'"
+            :class="viewMode === 'kanban' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'text-text-muted hover:bg-bg-secondary hover:text-text'"
             @click="viewMode = 'kanban'">
             <Widget5Icon class="h-4 w-4" />
           </button>
           <button type="button" :title="t('crm.tableView')" :aria-label="t('crm.tableView')" class="p-2 transition-colors"
-            :class="viewMode === 'table' ? 'bg-primary/10 text-primary' : 'text-text-muted hover:bg-bg-secondary hover:text-text'"
+            :class="viewMode === 'table' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'text-text-muted hover:bg-bg-secondary hover:text-text'"
             @click="viewMode = 'table'">
             <ListIcon class="h-4 w-4" />
           </button>
@@ -75,7 +75,7 @@
       </div>
     </div>
 
-    <div v-if="ctx.isLoading.value" class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm" aria-busy="true">
+    <div v-if="ctx.isLoading.value" class="overflow-hidden rounded-lg border border-border bg-surface" aria-busy="true">
       <p class="sr-only">{{ t('crm.loading') }}</p>
       <div v-for="n in 4" :key="n" class="flex items-center gap-4 border-b border-border-subtle px-4 py-3.5 last:border-b-0">
         <span class="h-3 w-32 animate-pulse rounded bg-bg-secondary" />
@@ -85,9 +85,7 @@
     </div>
 
     <div v-else-if="ownerFilteredLeads.length === 0" class="flex flex-col items-center justify-center py-16 text-center">
-      <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-bg-secondary">
-        <ChatRoundLineIcon class="h-7 w-7 text-text-muted" />
-      </div>
+      <NavChatIcon class="mb-3 h-7 w-7 text-text-muted/70" />
       <p class="text-lg font-semibold text-text">{{ t('crm.empty') }}</p>
       <p class="mt-1 text-sm text-text-muted">{{ t('crm.emptyHint') }}</p>
     </div>
@@ -96,7 +94,7 @@
     <div v-else-if="viewMode === 'kanban'" class="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
       <div class="flex items-start gap-3" style="min-width: max-content">
         <div v-for="col in columns" :key="col.value"
-          class="flex w-72 shrink-0 flex-col rounded-2xl bg-bg-secondary/60 p-2.5 transition-theme"
+          class="flex w-72 shrink-0 flex-col rounded-lg bg-bg-secondary/60 p-2.5 transition-theme"
           :class="{ 'bg-primary/5 ring-2 ring-primary/30': dragOverStatus === col.value }"
           @dragover.prevent="dragOverStatus = col.value"
           @dragleave="dragOverStatus = dragOverStatus === col.value ? null : dragOverStatus"
@@ -107,7 +105,7 @@
               <span class="h-2 w-2 rounded-full" :class="col.dot" />
               {{ col.label }}
             </span>
-            <span class="rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-bold text-text-muted">
+            <span class="rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-text-muted">
               {{ col.leads.length }}
             </span>
           </div>
@@ -137,7 +135,7 @@
       <p class="text-sm text-text-muted">{{ t('crm.emptyFilter') }}</p>
     </div>
 
-    <div v-else class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div v-else class="overflow-hidden rounded-lg border border-border bg-surface">
       <div class="scroll-thin overflow-x-auto overflow-y-hidden">
         <table class="w-full text-sm">
           <thead>
@@ -165,7 +163,7 @@
               </td>
               <td class="whitespace-nowrap px-3 py-2.5">
                 <span class="flex items-center gap-1.5">
-                  <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
+                  <span class="flex h-6 w-6 items-center justify-center rounded bg-[var(--color-nav-active)] text-[10px] font-semibold text-[var(--color-nav-active-text)]">
                     {{ getInitials(lead.ownerName) }}
                   </span>
                   <span class="text-text-secondary">{{ lead.ownerName || '—' }}</span>
@@ -218,7 +216,7 @@
     <Teleport to="body">
       <div v-if="ctx.showModal.value" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
         @click.self="ctx.closeModal">
-        <div class="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl">
+        <div class="max-h-full w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-6 shadow-lg">
           <div class="mb-5">
             <h2 class="text-lg font-semibold text-text">
               {{ ctx.editingId.value ? t('crm.form.titleEdit') : t('crm.form.titleNew') }}
@@ -302,7 +300,7 @@
                 {{ t('common.cancel') }}
               </button>
               <button type="submit" :disabled="ctx.isSaving.value"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
                 {{ ctx.isSaving.value ? t('common.saving') : t('common.save') }}
               </button>
             </div>
@@ -322,8 +320,9 @@ import LeadCard from './LeadCard.vue'
 import { useI18n, type MessageKey } from '../../i18n'
 import type { LeadPriority, LeadStatus } from '../../types/database'
 import {
-  ChatRoundLineIcon, AddCircleIcon, PenIcon, TrashBin2Icon, MagnifierIcon, ListIcon, Widget5Icon,
+  AddCircleIcon, PenIcon, TrashBin2Icon, MagnifierIcon, ListIcon, Widget5Icon,
 } from '@solar-icons/vue/linear'
+import { NavChatIcon } from '../layout/navIcons'
 
 const props = defineProps<{
   businessId: string | null

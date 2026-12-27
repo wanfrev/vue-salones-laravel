@@ -479,40 +479,102 @@ class StaffingReportService
      * "Reportes" screens); Finanzas' own "Ganancia" is computed by the caller as ingresos - gastos,
      * not from this field — see Finanzas.vue's profitTotal.
      *
-     * @return array{invoiceTotal: float, employerCost: float, otherExpenses: float, margin: float}
+     * @return array{
+     *     invoiceTotal: float,
+     *     employerCost: float,
+     *     otherExpenses: float,
+     *     margin: float,
+     *     paidInvoices: list<array<string, mixed>>,
+     *     payrollWeeks: list<array<string, mixed>>,
+     *     weeklyExpenses: list<array<string, mixed>>
+     * }
      */
     public function financeSummaryForPeriod(string $businessId, string $periodStart, string $periodEnd): array
     {
         $invoiceRows = DB::table('staffing_invoices as si')
+            ->join('staffing_companies as sc', 'sc.id', '=', 'si.company_id')
             ->leftJoin('staffing_company_payments as scp', 'scp.invoice_id', '=', 'si.id')
             ->where('si.business_id', $businessId)
             ->whereIn('si.status', [StaffingInvoice::STATUS_PAID, StaffingInvoice::STATUS_PARTIAL])
             ->whereBetween('si.issue_date', [$periodStart, $periodEnd])
-            ->groupBy('si.id', 'si.status', 'si.total')
-            ->selectRaw('si.status, si.total, COALESCE(SUM(scp.amount), 0) as paid_amount')
+            ->groupBy('si.id', 'si.invoice_number', 'si.issue_date', 'si.status', 'si.total', 'sc.name')
+            ->orderByDesc('si.issue_date')
+            ->orderByDesc('si.invoice_number')
+            ->selectRaw('si.id, si.invoice_number, si.issue_date, si.status, si.total, sc.name as company_name, COALESCE(SUM(scp.amount), 0) as paid_amount')
             ->get();
+
+        $paidInvoices = $invoiceRows->map(function ($row): array {
+            $collected = $row->status === StaffingInvoice::STATUS_PAID
+                ? (float) $row->total
+                : (float) $row->paid_amount;
+
+            return [
+                'id' => $row->id,
+                'invoiceNumber' => $row->invoice_number,
+                'companyName' => $row->company_name,
+                'issueDate' => $this->normalizeDate($row->issue_date),
+                'status' => $row->status,
+                'total' => round((float) $row->total, 2),
+                'collectedAmount' => round($collected, 2),
+            ];
+        })->values()->all();
 
         $invoiceTotal = (float) $invoiceRows->sum(
             fn ($row) => $row->status === StaffingInvoice::STATUS_PAID ? (float) $row->total : (float) $row->paid_amount
         );
 
-        $row = DB::table('staffing_timesheet_entries as ste')
+        $payrollRows = DB::table('staffing_timesheet_entries as ste')
             ->join('staffing_timesheets as st', 'st.id', '=', 'ste.timesheet_id')
+            ->join('staffing_companies as sc', 'sc.id', '=', 'st.company_id')
             ->where('st.business_id', $businessId)
             ->whereBetween('st.week_start', [$periodStart, $periodEnd])
-            ->selectRaw('SUM(ste.employer_cost) as employer_cost, SUM(ste.margin) as margin')
-            ->first();
+            ->groupBy('st.id', 'st.company_id', 'sc.name', 'st.week_start', 'st.status')
+            ->orderByDesc('st.week_start')
+            ->orderBy('sc.name')
+            ->selectRaw('st.id as timesheet_id, st.company_id, sc.name as company_name, st.week_start, st.status, COUNT(DISTINCT ste.employee_id) as worker_count, SUM(ste.employer_cost) as employer_cost, SUM(ste.margin) as margin')
+            ->get();
 
-        $otherExpenses = (float) DB::table('staffing_weekly_expenses')
-            ->where('business_id', $businessId)
-            ->whereBetween('week_start', [$periodStart, $periodEnd])
-            ->sum('amount');
+        $payrollWeeks = $payrollRows->map(fn ($row): array => [
+            'timesheetId' => $row->timesheet_id,
+            'companyId' => $row->company_id,
+            'companyName' => $row->company_name,
+            'weekStart' => $this->normalizeDate($row->week_start),
+            'status' => $row->status,
+            'workerCount' => (int) $row->worker_count,
+            'employerCost' => round((float) $row->employer_cost, 2),
+        ])->values()->all();
+
+        $employerCost = (float) $payrollRows->sum(fn ($row) => (float) ($row->employer_cost ?? 0.0));
+        $margin = (float) $payrollRows->sum(fn ($row) => (float) ($row->margin ?? 0.0));
+
+        $weeklyExpenseRows = DB::table('staffing_weekly_expenses as swe')
+            ->join('staffing_companies as sc', 'sc.id', '=', 'swe.company_id')
+            ->where('swe.business_id', $businessId)
+            ->whereBetween('swe.week_start', [$periodStart, $periodEnd])
+            ->orderByDesc('swe.week_start')
+            ->orderBy('sc.name')
+            ->select('swe.id', 'swe.company_id', 'sc.name as company_name', 'swe.week_start', 'swe.amount', 'swe.notes')
+            ->get();
+
+        $weeklyExpenses = $weeklyExpenseRows->map(fn ($row): array => [
+            'id' => $row->id,
+            'companyId' => $row->company_id,
+            'companyName' => $row->company_name,
+            'weekStart' => $this->normalizeDate($row->week_start),
+            'amount' => round((float) $row->amount, 2),
+            'notes' => $row->notes ?? '',
+        ])->values()->all();
+
+        $otherExpenses = (float) $weeklyExpenseRows->sum(fn ($row) => (float) $row->amount);
 
         return [
             'invoiceTotal' => $invoiceTotal,
-            'employerCost' => (float) ($row->employer_cost ?? 0.0),
+            'employerCost' => $employerCost,
             'otherExpenses' => $otherExpenses,
-            'margin' => (float) ($row->margin ?? 0.0),
+            'margin' => $margin,
+            'paidInvoices' => $paidInvoices,
+            'payrollWeeks' => $payrollWeeks,
+            'weeklyExpenses' => $weeklyExpenses,
         ];
     }
 

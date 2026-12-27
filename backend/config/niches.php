@@ -167,6 +167,9 @@ return [
             ],
             'feature_locks' => [
                 'pos' => false,
+                'inventario' => false,
+                'productos' => false,
+                'proveedores' => false,
             ],
             'locale' => 'en',
             'currency_mode' => 'single',

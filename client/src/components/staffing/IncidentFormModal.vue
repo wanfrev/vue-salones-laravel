@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6" @click.self="emit('close')">
-      <div class="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div class="w-full max-w-lg rounded-lg border border-border bg-surface p-6 shadow-lg">
         <div class="mb-5">
           <h2 class="text-lg font-semibold text-text">{{ isEditing ? t('incidents.form.titleEdit') : t('incidents.form.titleNew') }}</h2>
         </div>
@@ -34,12 +34,12 @@
               <input id="inc-date" v-model="form.incidentDate" type="date" required :class="inputClass" />
             </div>
             <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="inc-followup">Follow up</label>
+              <label class="mb-1 block text-sm font-medium text-text" for="inc-followup">{{ t('incidents.col.followUp') }}</label>
               <input id="inc-followup" v-model="form.followUpDate" type="date" :class="inputClass" />
             </div>
           </div>
           <div>
-            <label class="mb-1 block text-sm font-medium text-text" for="inc-comments">Comments</label>
+            <label class="mb-1 block text-sm font-medium text-text" for="inc-comments">{{ t('incidents.col.comments') }}</label>
             <textarea id="inc-comments" v-model="form.comments" rows="3" :class="inputClass" />
           </div>
           <div class="grid grid-cols-2 gap-3">
@@ -50,7 +50,7 @@
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="inc-drugtest">Drug Test</label>
+              <label class="mb-1 block text-sm font-medium text-text" for="inc-drugtest">{{ t('incidents.col.drugTest') }}</label>
               <select id="inc-drugtest" v-model="form.drugTestResult" :class="inputClass">
                 <option :value="null">{{ t('incidents.drug.undefined') }}</option>
                 <option v-for="d in DRUG_TEST_OPTIONS" :key="d.value" :value="d.value">{{ t(`incidents.drug.${d.value}` as MessageKey) }}</option>
@@ -71,7 +71,7 @@
               {{ t('common.cancel') }}
             </button>
             <button type="submit" :disabled="saving"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+              class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               {{ saving ? t('common.saving') : t('common.save') }}
             </button>
           </div>

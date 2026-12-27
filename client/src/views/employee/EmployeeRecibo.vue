@@ -1,7 +1,7 @@
 <template>
   <AppLayout>
     <div id="recibo-content" class="max-w-2xl mx-auto">
-      <div class="rounded-xl border border-border bg-surface p-6 sm:p-8">
+      <div class="rounded-lg border border-border bg-surface p-6 sm:p-8">
         <!-- Header -->
         <div class="text-center border-b border-border pb-6 mb-6">
           <h2 class="text-xl font-bold text-text">{{ businessName || 'Salón' }}</h2>
@@ -70,7 +70,7 @@
             </div>
 
             <!-- Custom date range (como en pago de nómina) -->
-            <div v-else-if="selectedPeriod === 'custom'" class="mt-3.5 p-3.5 sm:p-4 rounded-xl border border-border bg-bg-secondary/40 space-y-3">
+            <div v-else-if="selectedPeriod === 'custom'" class="mt-3.5 p-3.5 sm:p-4 rounded-lg border border-border bg-bg-secondary/40 space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-text-muted">Servicios desde</label>

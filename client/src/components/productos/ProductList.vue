@@ -1,8 +1,6 @@
 <template>
   <div v-if="products.length === 0" class="px-4 py-14 text-center">
-    <div class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-bg-secondary">
-      <BoxIcon class="h-7 w-7 text-text-muted" />
-    </div>
+    <NavInventoryIcon class="mx-auto h-8 w-8 text-text-muted/60" />
     <h3 class="mt-3 text-base font-medium text-text">No hay productos</h3>
     <p class="mt-1 text-sm text-text-muted">Agrega tu primer producto al inventario.</p>
   </div>
@@ -30,7 +28,7 @@
             :src="resolveApiUrl(producto.imageUrl) || ''"
             :alt="producto.name"
             loading="lazy"
-            class="h-10 w-10 shrink-0 rounded-lg border border-border object-cover bg-bg-secondary"
+            class="h-10 w-10 shrink-0 rounded-md border border-border object-cover bg-bg-secondary"
           />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
@@ -38,7 +36,7 @@
               <span v-if="producto.status === 'Inactivo'" class="shrink-0 text-[11px] font-semibold text-text-muted">· Inactivo</span>
               <span
                 v-else-if="showCatalogControls && producto.showInPublicCatalog && producto.isSellable"
-                class="hidden shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary sm:inline-block"
+                class="hidden shrink-0 rounded-md bg-[var(--color-nav-active)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-nav-active-text)] sm:inline-block"
               >
                 Catálogo
               </span>
@@ -89,7 +87,7 @@
             :disabled="togglingCatalogIds?.has(producto.id)"
             :class="[
               iconButton,
-              producto.showInPublicCatalog ? '!text-primary bg-primary/10 hover:bg-primary/20' : '',
+              producto.showInPublicCatalog ? '!text-[var(--color-nav-active-text)] bg-[var(--color-nav-active)] hover:bg-primary/20' : '',
             ]"
             :title="producto.showInPublicCatalog ? 'Ocultar del catálogo público' : 'Mostrar en catálogo público'"
             :aria-label="producto.showInPublicCatalog ? 'Ocultar del catálogo público' : 'Mostrar en catálogo público'"
@@ -123,7 +121,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { AddCircleIcon, BoxIcon } from '@solar-icons/vue/linear'
+import { AddCircleIcon } from '@solar-icons/vue/linear'
+import { NavInventoryIcon } from '../layout/navIcons'
 import { useCurrency } from '../../composables/common/useCurrency'
 import { resolveApiUrl } from '../../lib/api'
 
@@ -154,5 +153,5 @@ const actionCount = computed(() =>
 const gridClass = 'lg:grid lg:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_5.5rem_var(--actions-w)] lg:items-center lg:gap-3'
 const headClass = 'text-[11px] font-bold uppercase tracking-wider text-text-muted'
 const labelClass = 'mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted lg:hidden'
-const iconButton = 'rounded-lg p-1.5 text-text-muted transition-colors hover:bg-bg-secondary hover:text-primary'
+const iconButton = 'rounded-md p-1.5 text-text-muted transition-colors hover:bg-bg-secondary hover:text-primary'
 </script>

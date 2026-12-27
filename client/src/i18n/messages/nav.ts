@@ -38,6 +38,10 @@ export const nav = defineMessages(
     'nav.Notificaciones': 'Notificaciones',
     'nav.Sucursales': 'Sucursales',
     'nav.Nuevo': 'Nuevo',
+    'nav.Día a día': 'Día a día',
+    'nav.Salón': 'Salón',
+    'nav.Gestión': 'Gestión',
+    'nav.Negocio': 'Negocio',
   },
   {
     'nav.Calendario': 'Calendar',
@@ -75,5 +79,9 @@ export const nav = defineMessages(
     'nav.Notificaciones': 'Notifications',
     'nav.Sucursales': 'Branches',
     'nav.Nuevo': 'New',
+    'nav.Día a día': 'Daily',
+    'nav.Salón': 'Salon',
+    'nav.Gestión': 'Operations',
+    'nav.Negocio': 'Business',
   },
 )

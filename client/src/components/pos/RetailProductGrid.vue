@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col h-full bg-surface border border-border rounded-2xl overflow-hidden shadow-sm">
+  <div class="flex flex-col h-full bg-surface border border-border rounded-lg overflow-hidden">
     <div v-if="showSearch" class="flex items-center gap-3 border-b border-border p-2.5 sm:p-3">
       <div class="relative min-w-0 flex-1">
         <input
@@ -7,7 +7,7 @@
           v-model="search"
           type="text"
           placeholder="Buscar por nombre, SKU o código de barras..."
-          class="w-full rounded-lg border border-border bg-surface pl-9 pr-8 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
+          class="w-full rounded-md border border-border bg-surface pl-9 pr-8 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
           @keydown.enter.prevent="onSearchEnter"
         />
         <div class="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted">
@@ -31,8 +31,8 @@
       <span class="hidden shrink-0 pr-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted md:inline">Categorías</span>
       <button
         @click="selectedCategory = 'all'"
-        class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition duration-200"
-        :class="selectedCategory === 'all' ? 'bg-primary text-text-inverse shadow-md shadow-primary/20' : 'bg-surface border border-border text-text-secondary hover:text-text hover:border-primary/50'"
+        class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+        :class="selectedCategory === 'all' ? 'border border-primary/35 bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'bg-surface border border-border text-text-secondary hover:text-text hover:border-primary/50'"
       >
         Todos
       </button>
@@ -40,8 +40,8 @@
         v-for="cat in categories"
         :key="cat"
         @click="selectedCategory = cat"
-        class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition duration-200"
-        :class="selectedCategory === cat ? 'bg-primary text-text-inverse shadow-md shadow-primary/20' : 'bg-surface border border-border text-text-secondary hover:text-text hover:border-primary/50'"
+        class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+        :class="selectedCategory === cat ? 'border border-primary/35 bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'bg-surface border border-border text-text-secondary hover:text-text hover:border-primary/50'"
       >
         {{ cat }}
       </button>
@@ -63,23 +63,23 @@
           @click="onProductClick(product)"
           role="button"
           tabindex="0"
-          class="group relative flex h-full min-h-[148px] flex-col items-start rounded-2xl border-2 bg-surface p-3 text-left transition duration-150 sm:min-h-[160px] sm:p-4"
+          class="group relative flex h-full min-h-[148px] flex-col items-start rounded-lg border bg-surface p-3 text-left transition-colors sm:min-h-[160px] sm:p-4"
           :class="[
             Number(product.available_qty ?? 0) > 0
-              ? 'border-border hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-0.5 cursor-pointer'
+              ? 'border-border hover:border-primary/60 hover:bg-bg-secondary/20 cursor-pointer'
               : 'border-border/50 opacity-60 cursor-not-allowed bg-bg-secondary pointer-events-none'
           ]"
         >
           <!-- In-cart quantity badge: live feedback that this product is already on the ticket -->
           <div
             v-if="cartQty(product.id) > 0"
-            class="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-text-inverse text-xs font-bold shadow-md ring-2 ring-surface z-10"
+            class="absolute -top-2 -right-2 flex h-6 min-w-[24px] items-center justify-center rounded-md bg-primary px-1.5 text-text-inverse text-xs font-bold ring-2 ring-surface z-10 tabular-nums"
           >
             {{ cartQty(product.id) }}
           </div>
 
           <!-- Out-of-stock ribbon -->
-          <div v-if="Number(product.available_qty ?? 0) <= 0" class="absolute top-2 right-2 rounded-full bg-danger/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-danger">
+          <div v-if="Number(product.available_qty ?? 0) <= 0" class="absolute top-2 right-2 rounded-md bg-danger/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-danger">
             Agotado
           </div>
 
@@ -103,7 +103,7 @@
             <div class="flex flex-col gap-1.5 w-full">
               <div
                 v-if="!isRetailOnly || !product.unit_price_2"
-                class="w-full flex flex-col gap-0.5 bg-primary/5 border border-primary/20 rounded-lg px-3 py-2 text-primary"
+                class="w-full flex flex-col gap-0.5 bg-primary/5 border border-primary/20 rounded-md px-3 py-2 text-primary"
               >
                 <span class="text-[9px] font-bold uppercase text-primary/60">Precio</span>
                 <span class="text-sm sm:text-base font-bold leading-tight">{{ formatUSD(product.unit_price) }}</span>
@@ -113,7 +113,7 @@
               <template v-else>
                 <div class="grid grid-cols-2 gap-1.5">
                   <div
-                    class="flex flex-col items-center justify-center gap-0.5 bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-lg py-2 px-1 transition-colors min-w-0"
+                    class="flex flex-col items-center justify-center gap-0.5 bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-md py-2 px-1 transition-colors min-w-0"
                   >
                     <span class="text-[9px] font-bold text-primary/70 uppercase">P1</span>
                     <span class="text-xs sm:text-sm font-bold text-primary leading-tight truncate max-w-full">{{ formatUSD(product.unit_price) }}</span>
@@ -122,7 +122,7 @@
                   <button
                     @click.stop="onProductClick(product, 2)"
                     :disabled="Number(product.available_qty ?? 0) <= 0"
-                    class="flex flex-col items-center justify-center gap-0.5 bg-surface hover:bg-bg-secondary border border-border rounded-lg py-2 px-1 transition-colors disabled:opacity-50 min-w-0"
+                    class="flex flex-col items-center justify-center gap-0.5 bg-surface hover:bg-bg-secondary border border-border rounded-md py-2 px-1 transition-colors disabled:opacity-50 min-w-0"
                   >
                     <span class="text-[9px] font-bold text-text-muted uppercase">P2</span>
                     <span class="text-xs sm:text-sm font-bold text-text leading-tight truncate max-w-full">{{ formatUSD(product.unit_price_2) }}</span>

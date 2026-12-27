@@ -8,12 +8,12 @@
         <SettingToggle v-if="!businessStore.isSingleCurrency" setting-key="encargados_change_employee_rate" :copy="copy.encargados_change_employee_rate" />
         <SettingToggle v-if="features.agenda" setting-key="disable_employee_commission_edit" :copy="copy.disable_employee_commission_edit" />
         <SettingToggle v-if="features.pos" setting-key="encargado_product_commission_enabled" :copy="copy.encargado_product_commission_enabled" />
-        <SettingToggle setting-key="encargados_edit_clients" :copy="copy.encargados_edit_clients" />
+        <SettingToggle v-if="!isStaffing" setting-key="encargados_edit_clients" :copy="copy.encargados_edit_clients" />
         <SettingToggle v-if="features.agenda || features.pos" setting-key="encargados_view_financial_summary" :copy="copy.encargados_view_financial_summary" />
       </SettingsGroup>
 
       <!-- Empleados -->
-      <SettingsGroup :title="groups.employees.title" :description="groups.employees.description" :icon="ICONS.employees" class="py-6 first:pt-0">
+      <SettingsGroup v-if="showEmployees" :title="groups.employees.title" :description="groups.employees.description" :icon="ICONS.employees" class="py-6 first:pt-0">
         <SettingToggle setting-key="employees_see_clients" :copy="copy.employees_see_clients" />
         <SettingToggle setting-key="hide_client_phone_from_employees" :copy="copy.hide_client_phone_from_employees" />
         <SettingToggle setting-key="employees_recibo_only" :copy="copy.employees_recibo_only" />
@@ -34,6 +34,9 @@
         <SettingToggle v-if="features.pos" setting-key="courtesy_charge_enabled" :copy="copy.courtesy_charge_enabled" />
         <SettingToggle v-if="features.pos" setting-key="discount_enabled" :copy="copy.discount_enabled" />
       </SettingsGroup>
+      <div v-if="!hasAnyGroup" class="py-6 text-center text-sm text-text-muted">
+        {{ english ? 'There are no configurable team permissions for this business type yet.' : 'Aún no hay permisos de equipo configurables para este tipo de negocio.' }}
+      </div>
     </div>
   </SettingsSection>
 
@@ -87,15 +90,18 @@ const section = computed(() => (english.value ? sectionCopyEn(termsEn) : section
 // Each switch only means something for niches with the matching capability — a tienda or staffing
 // business has no agenda, no dual currency, etc. Hiding the whole group (not just its switches)
 // avoids leaving an empty heading.
+const isStaffing = computed(() => isStaffingNiche(businessStore.nicheType))
 const showEncargados = computed(() =>
-  features.value.inventario || !businessStore.isSingleCurrency || features.value.agenda || features.value.pos,
+  !isStaffing.value && (features.value.inventario || !businessStore.isSingleCurrency || features.value.agenda || features.value.pos),
 )
+const showEmployees = computed(() => !isStaffing.value)
 const showPayroll = computed(() =>
-  !isTiendaNiche(businessStore.nicheType) && !isStaffingNiche(businessStore.nicheType) && !businessStore.isSingleCurrency,
+  !isTiendaNiche(businessStore.nicheType) && !isStaffing.value && !businessStore.isSingleCurrency,
 )
 const showPos = computed(() =>
   features.value.agenda || (features.value.manual_reports && features.value.pos),
 )
+const hasAnyGroup = computed(() => showEncargados.value || showEmployees.value || showPayroll.value || showPos.value)
 
 const showPayrollWarning = ref(false)
 const confirmPayrollWarning = async () => {

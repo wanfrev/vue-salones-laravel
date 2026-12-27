@@ -1,12 +1,10 @@
 <template>
-  <div class="rounded-xl border border-border bg-surface h-full flex flex-col">
+  <div class="rounded-lg border border-border bg-surface h-full flex flex-col">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-5 sm:pt-5 shrink-0">
       <div class="flex items-center gap-2.5">
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-danger/10 text-danger">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-          </svg>
-        </div>
+        <svg class="h-4 w-4 shrink-0 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
         <div>
           <h3 class="text-sm font-semibold text-text">Gastos del Mes</h3>
           <p class="text-xs text-text-secondary">Egresos fijos y variables</p>
@@ -14,12 +12,12 @@
       </div>
       <div class="flex items-center gap-2">
         <button v-if="canViewAllExpenses" type="button"
-          class="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-theme hover:bg-bg-secondary hover:text-text hover:border-border-strong"
+          class="rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-theme hover:bg-bg-secondary hover:text-text hover:border-border-strong"
           @click="emit('view-all')">
           Ver todos
         </button>
         <button @click="expensesCtx.openNew"
-          class="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
+          class="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
@@ -52,11 +50,9 @@
 
     <div v-else-if="expenses.length === 0" class="py-8 text-center flex-1 flex items-center justify-center">
       <div class="flex flex-col items-center gap-2">
-        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-bg-secondary mb-1">
-          <svg class="h-5 w-5 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
-          </svg>
-        </div>
+        <svg class="h-6 w-6 text-text-muted/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+        </svg>
         <p class="text-sm text-text-muted">No hay gastos en este período</p>
       </div>
     </div>
@@ -71,7 +67,7 @@
               <div class="font-medium text-text text-sm">{{ expense.name }}</div>
             </div>
             <span :class="[
-              'rounded-full px-2 py-0.5 text-xs shrink-0',
+              'rounded-md px-2 py-0.5 text-xs shrink-0',
               expense.category === 'Fijos' ? 'bg-info/10 text-info' :
                 expense.category === 'Insumos' ? 'bg-warning/10 text-warning' :
                   'bg-primary/10 text-primary'
@@ -86,7 +82,7 @@
             </div>
             <div class="flex items-center gap-1">
               <button @click="expensesCtx.openEdit(expense)"
-                class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary"
+                class="rounded-md p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary"
                 title="Editar gasto">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -94,7 +90,7 @@
                 </svg>
               </button>
               <button @click="expensesCtx.handleDelete(expense.id)"
-                class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
+                class="rounded-md p-1.5 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
                 title="Eliminar gasto">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

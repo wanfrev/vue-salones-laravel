@@ -22,6 +22,8 @@ export interface DisplayAppointment {
   segKey: string
   totalPrice?: number
   totalMinutes?: number
+  durationMinutes?: number
+  displayPrice?: number
 }
 
 /** Una columna de la grilla de día (una profesional) o de semana (un día). */

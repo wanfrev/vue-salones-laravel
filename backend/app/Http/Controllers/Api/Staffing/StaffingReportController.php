@@ -126,7 +126,15 @@ class StaffingReportController
     {
         $p = $request->user()?->load('profile')?->profile;
         if (!$p || !$p->business_id) {
-            return response()->json(['invoiceTotal' => 0, 'employerCost' => 0, 'margin' => 0]);
+            return response()->json([
+                'invoiceTotal' => 0,
+                'employerCost' => 0,
+                'otherExpenses' => 0,
+                'margin' => 0,
+                'paidInvoices' => [],
+                'payrollWeeks' => [],
+                'weeklyExpenses' => [],
+            ]);
         }
 
         $data = $request->validate([

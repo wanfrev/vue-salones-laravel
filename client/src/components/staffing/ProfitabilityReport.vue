@@ -3,13 +3,13 @@
     <div class="flex flex-wrap items-end gap-3">
       <div>
         <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted" for="prof-start">{{ t('reports.profit.from') }}</label>
-        <input id="prof-start" v-model="periodStart" type="date" class="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+        <input id="prof-start" v-model="periodStart" type="date" class="rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
       </div>
       <div>
         <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted" for="prof-end">{{ t('reports.profit.to') }}</label>
-        <input id="prof-end" v-model="periodEnd" type="date" class="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+        <input id="prof-end" v-model="periodEnd" type="date" class="rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
       </div>
-      <div class="inline-flex divide-x divide-border overflow-hidden rounded-xl border border-border text-xs font-medium">
+      <div class="inline-flex divide-x divide-border overflow-hidden rounded-md border border-border text-xs font-medium">
         <button v-for="p in PRESETS" :key="p.label" type="button"
           class="px-3 py-2 text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
           @click="applyPreset(p.days)">{{ p.label }}</button>
@@ -28,7 +28,7 @@
       </p>
 
       <template v-else>
-        <div v-if="report.totals" class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border-subtle bg-border-subtle sm:grid-cols-4">
+        <div v-if="report.totals" class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-4">
           <div class="bg-surface px-3 py-2.5">
             <p class="text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('reports.profit.invoiced') }}</p>
             <p class="text-base font-bold tabular-nums text-text">{{ formatUSD(report.totals.revenue) }}</p>
@@ -49,7 +49,7 @@
 
         <section v-for="block in blocks" :key="block.title">
           <h3 class="mb-2 text-sm font-semibold text-text">{{ block.title }}</h3>
-          <div class="scroll-thin overflow-x-auto overflow-y-hidden rounded-xl border border-border-subtle">
+          <div class="scroll-thin overflow-x-auto overflow-y-hidden rounded-lg border border-border-subtle">
             <table class="w-full text-sm">
               <thead>
                 <tr class="border-b border-border-subtle bg-bg-secondary/30 text-left text-[11px] font-bold uppercase tracking-wider text-text-muted">

@@ -2,18 +2,18 @@
   <FeatureGate :gate="{ capability: 'staffing.timesheets' }">
     <header class="mb-4 flex items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-2">
-        <BuildingsIcon class="h-4 w-4 shrink-0 text-primary" />
+        <NavBuildingIcon class="h-4 w-4 shrink-0 text-primary" />
         <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">{{ t('empresas.title') }}</h1>
       </div>
       <button
-        class="flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover"
+        class="flex shrink-0 items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
         @click="ctx.openNew()">
         <AddCircleIcon class="h-4 w-4" />
         <span>{{ t('empresas.new') }}</span>
       </button>
     </header>
 
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-border bg-surface">
       <div class="flex flex-col border-b border-border-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:pr-3">
         <div class="scroll-thin flex min-w-0 gap-1 overflow-x-auto overflow-y-hidden border-b border-border-subtle px-2 sm:border-b-0 sm:px-3" role="tablist" :aria-label="t('empresas.tabs.aria')">
           <button v-for="tab in STATUS_TABS" :key="tab.value" type="button" role="tab" :aria-selected="activeStatusTab === tab.value"
@@ -47,14 +47,14 @@
               type="text"
               :placeholder="t('empresas.search')"
               :aria-label="t('empresas.searchAria')"
-              class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2.5 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
+              class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
             />
           </div>
         </div>
 
         <ul v-if="ctx.isLoading.value" class="divide-y divide-border-subtle" aria-busy="true">
           <li v-for="n in 4" :key="n" class="flex items-center gap-3 px-3 py-3.5 sm:px-4">
-            <span class="h-9 w-9 shrink-0 animate-pulse rounded-full bg-bg-secondary" />
+            <span class="h-9 w-9 shrink-0 animate-pulse rounded-md bg-bg-secondary" />
             <span class="flex-1 space-y-2">
               <span class="block h-3 w-1/3 animate-pulse rounded bg-bg-secondary" />
               <span class="block h-2.5 w-1/2 animate-pulse rounded bg-bg-secondary" />
@@ -64,9 +64,7 @@
 
         <div v-else-if="filteredCompanies.length === 0"
           class="flex flex-col items-center justify-center px-4 py-16 text-center">
-          <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-bg-secondary">
-            <BuildingsIcon class="h-7 w-7 text-text-muted" />
-          </div>
+          <NavBuildingIcon class="mb-3 h-7 w-7 text-text-muted/70" />
           <p class="text-base font-medium text-text">
             {{ searchQuery ? t('empresas.noResults') : t(`empresas.empty.${activeStatusTab}`) }}
           </p>
@@ -81,7 +79,7 @@
               <button type="button" class="flex min-w-0 flex-1 items-center gap-3 text-left"
                 :aria-expanded="expandedId === company.id"
                 @click="toggle(company.id)">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--color-nav-active)] text-sm font-semibold text-[var(--color-nav-active-text)]">
                   {{ getInitials(company.name) }}
                 </span>
                 <span class="min-w-0">
@@ -140,7 +138,7 @@
     <Teleport to="body">
       <div v-if="ctx.showModal.value" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
         @click.self="ctx.closeModal">
-        <div class="max-h-full w-full max-w-4xl overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl">
+        <div class="max-h-full w-full max-w-4xl overflow-y-auto rounded-lg border border-border bg-surface p-6 shadow-lg">
           <div class="mb-5">
             <h2 class="text-lg font-semibold text-text">
               {{ ctx.editingId.value ? t('empresas.form.titleEdit') : t('empresas.form.titleNew') }}
@@ -217,7 +215,7 @@
                 <p class="mt-1 text-[10px] text-text-muted">{{ t('empresas.form.taxHint') }}</p>
               </div>
 
-              <div v-else class="grid gap-3 rounded-xl border border-border p-3 sm:grid-cols-3">
+              <div v-else class="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-3">
                 <div>
                   <label class="mb-1 block text-sm font-medium text-text" for="emp-tax-threshold">{{ t('empresas.form.threshold') }}</label>
                   <input id="emp-tax-threshold" v-model.number="taxTierThreshold" type="number" min="0" step="1"
@@ -248,7 +246,7 @@
                   :options="ROUNDING_OPTIONS" />
               </div>
 
-              <div class="rounded-xl border border-border p-3">
+              <div class="rounded-lg border border-border p-3">
                 <div class="mb-2 flex items-center justify-between">
                   <div>
                     <p class="text-sm font-medium text-text">{{ t('empresas.form.rolesTitle') }}</p>
@@ -325,7 +323,7 @@
 
               <div class="space-y-2">
                 <div v-for="(proj, i) in ctx.form.value.projects" :key="i"
-                  class="flex items-center gap-3 rounded-xl border border-border/70 bg-bg-secondary/10 p-3">
+                  class="flex items-center gap-3 rounded-lg border border-border/70 bg-bg-secondary/10 p-3">
                   <div class="flex-1">
                     <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted">{{ t('empresas.form.projectName') }}</label>
                     <input v-model="proj.name" type="text" :class="inputClass" :placeholder="t('empresas.form.projectPlaceholder')" required />
@@ -375,7 +373,7 @@
                 {{ t('common.cancel') }}
               </button>
               <button type="submit" :disabled="ctx.isSaving.value"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
                 {{ ctx.isSaving.value ? t('common.saving') : t('common.save') }}
               </button>
             </div>
@@ -401,7 +399,8 @@ import StaffingWorkersPanel from '../components/staffing/StaffingWorkersPanel.vu
 import HeadcountMatrix from '../components/staffing/HeadcountMatrix.vue'
 import { SHIFT_OPTIONS, type StaffingCompanyRow, type StaffingCompanyStatus } from '../services/staffing/staffingService'
 import { useI18n, type MessageKey } from '../i18n'
-import { BuildingsIcon, AddCircleIcon, PenIcon, TrashBin2Icon, MagnifierIcon } from '@solar-icons/vue/linear'
+import { AddCircleIcon, PenIcon, TrashBin2Icon, MagnifierIcon } from '@solar-icons/vue/linear'
+import { NavBuildingIcon } from '../components/layout/navIcons'
 
 const inputClass =
   'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30'

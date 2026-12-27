@@ -1,19 +1,19 @@
 <template>
-  <div class="space-y-2 rounded-xl border border-border-subtle bg-bg-secondary/40 p-2.5 text-xs">
+  <div class="space-y-2 rounded-lg border border-border-subtle bg-bg-secondary/40 p-2.5 text-xs">
     <div class="flex items-center justify-between gap-2">
       <span class="font-medium text-text-secondary">Descuento</span>
       <div class="flex items-center gap-1.5">
-        <div class="inline-flex rounded-lg border border-border bg-surface p-0.5">
+        <div class="inline-flex rounded-md border border-border bg-surface p-0.5">
           <button
             type="button"
-            class="rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors"
-            :class="discountType === 'percent' ? 'bg-primary text-text-inverse' : 'text-text-muted hover:text-text'"
+            class="rounded-[5px] px-2 py-0.5 text-[11px] font-semibold transition-colors"
+            :class="discountType === 'percent' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'text-text-muted hover:text-text'"
             @click="emit('update:discount-type', 'percent')"
           >%</button>
           <button
             type="button"
-            class="rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors"
-            :class="discountType === 'fixed' ? 'bg-primary text-text-inverse' : 'text-text-muted hover:text-text'"
+            class="rounded-[5px] px-2 py-0.5 text-[11px] font-semibold transition-colors"
+            :class="discountType === 'fixed' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'text-text-muted hover:text-text'"
             @click="emit('update:discount-type', 'fixed')"
           >$</button>
         </div>
@@ -25,7 +25,7 @@
           step="0.01"
           placeholder="0"
           aria-label="Descuento de tienda"
-          class="w-20 rounded-lg border border-border bg-surface px-2 py-1 text-right text-xs font-medium tabular-nums text-text outline-none focus:border-primary"
+          class="w-20 rounded-md border border-border bg-surface px-2 py-1 text-right text-xs font-medium tabular-nums text-text outline-none focus:border-primary"
           @input="onInput(($event.target as HTMLInputElement).value)"
         />
       </div>

@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col h-full p-3.5 sm:p-4 lg:min-h-0 min-w-0">
     <div class="flex items-center gap-2.5 mb-3 sm:mb-4 shrink-0 pb-3 border-b border-border-subtle">
-      <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+      <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2z" />
         </svg>
@@ -263,13 +263,13 @@
                   type="button"
                   @click="handleTipCurrencyChange('USD')"
                   class="rounded-md px-2.5 py-1.5 text-xs font-semibold transition-theme"
-                  :class="tipCurrency === 'VES' ? 'text-text-muted hover:text-text' : 'bg-surface text-primary shadow-sm'"
+                  :class="tipCurrency === 'VES' ? 'text-text-muted hover:text-text' : 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]'"
                 >$</button>
                 <button
                   type="button"
                   @click="handleTipCurrencyChange('VES')"
                   class="rounded-md px-2.5 py-1.5 text-xs font-semibold transition-theme"
-                  :class="tipCurrency === 'VES' ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text'"
+                  :class="tipCurrency === 'VES' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'text-text-muted hover:text-text'"
                 >Bs</button>
               </div>
             </div>
@@ -434,12 +434,12 @@
             <button
               @click="$emit('update:otherCurrency', 'USD')"
               class="flex-1 rounded-md py-1.5 text-xs font-medium transition-theme"
-              :class="otherCurrency === 'USD' ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text'"
+              :class="otherCurrency === 'USD' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'text-text-muted hover:text-text'"
             >USD ($)</button>
             <button
               @click="$emit('update:otherCurrency', 'VES')"
               class="flex-1 rounded-md py-1.5 text-xs font-medium transition-theme"
-              :class="otherCurrency === 'VES' ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text'"
+              :class="otherCurrency === 'VES' ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]' : 'text-text-muted hover:text-text'"
             >VES (Bs)</button>
           </div>
         </div>
@@ -457,7 +457,7 @@
             </option>
           </select>
 
-          <div v-if="selectedGC" class="rounded-xl border border-primary/30 bg-primary/5 p-3 space-y-1">
+          <div v-if="selectedGC" class="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-1">
             <div class="flex items-center justify-between text-xs">
               <span class="font-medium text-text-muted">Saldo disponible actual:</span>
               <span class="font-bold text-success text-sm tabular-nums">{{ formatDual(selectedGC.amount) }}</span>
@@ -539,7 +539,7 @@
           type="button"
           @click="$emit('hold-sale')"
           :disabled="isProcessing"
-          class="w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary disabled:opacity-50"
+          class="w-full flex items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary disabled:opacity-50"
         >
           <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -550,7 +550,7 @@
           v-if="isTipMode"
           @click="$emit('process-tip')"
           :disabled="isProcessing || !canPay"
-          class="w-full flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-text-inverse transition-theme hover:bg-primary-hover disabled:opacity-50"
+          class="w-full flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:opacity-50"
         >
           <svg v-if="isProcessing" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -562,7 +562,7 @@
           v-else
           @click="$emit('process-payment')"
           :disabled="isProcessing || !canPay"
-          class="w-full flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-text-inverse transition-theme hover:bg-primary-hover disabled:opacity-50"
+          class="w-full flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:opacity-50"
         >
           <svg v-if="isProcessing" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

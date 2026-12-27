@@ -2,12 +2,12 @@
   <div class="mx-auto flex h-full max-w-7xl flex-col space-y-4">
     <header class="flex items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-2">
-        <svg class="h-4 w-4 shrink-0 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+        <NavReportIcon class="h-4 w-4 shrink-0 text-primary" />
         <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">Reportes</h1>
       </div>
       <button
         @click="openModal()"
-        class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-text-inverse shadow-lg shadow-primary/20 transition-theme hover:bg-primary-hover active:scale-95"
+        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
       >
         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -19,7 +19,7 @@
     <ReportesFinancialDashboard />
 
     <!-- Lista de reportes -->
-    <section class="flex min-h-[400px] flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <section class="flex min-h-[400px] flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface">
       <div class="border-b border-border-subtle px-3 py-3 sm:px-4">
         <div class="relative sm:max-w-sm">
           <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -29,7 +29,7 @@
             v-model="searchQuery"
             type="text"
             placeholder="Buscar por fecha, tasa o usuario..."
-            class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2.5 pl-9 pr-8 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
+            class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-8 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
           />
           <button
             v-if="searchQuery"
@@ -54,25 +54,19 @@
         </div>
       </div>
       <div v-else-if="!reports || reports.length === 0" class="flex flex-1 flex-col items-center justify-center p-12 text-center">
-        <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-bg-secondary text-text-muted">
-          <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        </div>
+        <NavReportIcon class="mb-3 h-8 w-8 text-text-muted/60" />
         <h3 class="text-lg font-medium text-text">No hay reportes registrados</h3>
         <p class="mt-1 max-w-sm text-sm text-text-muted">Haz clic en "Nuevo Reporte" para ingresar el cuadre diario de tu negocio.</p>
       </div>
       <div v-else-if="filteredReports.length === 0" class="flex flex-1 flex-col items-center justify-center p-12 text-center">
-        <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-bg-secondary text-text-muted">
-          <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </div>
+        <svg class="mb-3 h-8 w-8 text-text-muted/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
         <h3 class="text-lg font-medium text-text">Sin resultados de búsqueda</h3>
         <p class="mt-1 max-w-sm text-sm text-text-muted">No se encontraron reportes que coincidan con "{{ searchQuery }}".</p>
         <button
           @click="searchQuery = ''"
-          class="mt-4 rounded-xl px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+          class="mt-4 rounded-md px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
         >
           Limpiar búsqueda
         </button>
@@ -114,11 +108,11 @@
                 <p :class="labelClass">Reporte Z</p>
                 <div>
                   Bs: <span class="font-semibold text-text">{{ formatCurrency(report.z_report_bs) }}</span>
-                  <span v-if="hasDiscrepancyBs(report)" class="ml-1 text-[10px] font-bold text-amber-500" :title="'Descuadre en Bs: ' + getDiffBsText(report)">⚠️</span>
+                  <span v-if="hasDiscrepancyBs(report)" class="ml-1 rounded bg-warning-light px-1.5 py-0.5 text-[10px] font-semibold text-warning" :title="'Descuadre en Bs: ' + getDiffBsText(report)">Descuadre</span>
                 </div>
                 <div>
                   USD: <span class="font-semibold text-text">${{ formatCurrency(report.z_report_usd) }}</span>
-                  <span v-if="hasDiscrepancyUsd(report)" class="ml-1 text-[10px] font-bold text-amber-500" :title="'Descuadre en USD: ' + getDiffUsdText(report)">⚠️</span>
+                  <span v-if="hasDiscrepancyUsd(report)" class="ml-1 rounded bg-warning-light px-1.5 py-0.5 text-[10px] font-semibold text-warning" :title="'Descuadre en USD: ' + getDiffUsdText(report)">Descuadre</span>
                 </div>
               </div>
 
@@ -160,7 +154,7 @@
               <div class="absolute right-2 top-2 flex items-center lg:sticky lg:right-0 lg:top-auto lg:justify-end lg:bg-surface lg:py-1 lg:group-hover:bg-bg-secondary">
                 <button
                   @click="openModal(report)"
-                  class="inline-flex items-center justify-center rounded-lg p-1.5 text-text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+                  class="inline-flex items-center justify-center rounded-md p-1.5 text-text-muted transition-colors hover:bg-primary/10 hover:text-primary"
                   title="Editar"
                   aria-label="Editar"
                 >
@@ -170,7 +164,7 @@
                 </button>
                 <button
                   @click="handleDelete(report)"
-                  class="inline-flex items-center justify-center rounded-lg p-1.5 text-text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+                  class="inline-flex items-center justify-center rounded-md p-1.5 text-text-muted transition-colors hover:bg-danger/10 hover:text-danger"
                   title="Eliminar"
                   aria-label="Eliminar"
                 >
@@ -212,6 +206,7 @@ import ReportesFinancialDashboard from '../components/reportes/ReportesFinancial
 import { useDailyReports } from '../composables/reportes/useDailyReports'
 import { usePagination } from '../composables/common/usePagination'
 import ListPagination from '../components/common/ListPagination.vue'
+import { NavReportIcon } from '../components/layout/navIcons'
 
 // Fecha · Tasa · Z · Total Bs · Total USD · Créditos · Gran total · Acciones (última columna de ancho fijo).
 const gridClass = 'lg:grid lg:grid-cols-[8.5rem_6.5rem_7.5rem_8.5rem_8.5rem_7rem_minmax(10.5rem,1fr)_5rem] lg:items-center lg:gap-3'

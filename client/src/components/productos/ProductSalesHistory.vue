@@ -4,24 +4,24 @@
     <div class="flex flex-wrap items-center gap-2 border-b border-border-subtle px-3 py-2.5 sm:px-4">
       <label class="sr-only" for="psh-range">Período</label>
       <select id="psh-range" v-model="preset" data-testid="range-select"
-        class="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text outline-none focus:border-primary">
+        class="rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text outline-none focus:border-primary">
         <option v-for="p in RANGE_PRESETS" :key="p.value" :value="p.value">{{ p.label }}</option>
       </select>
       <label class="sr-only" for="psh-sort">Ordenar por</label>
       <select id="psh-sort" v-model="sort" data-testid="sort-select"
-        class="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text outline-none focus:border-primary">
+        class="rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text outline-none focus:border-primary">
         <option v-for="o in SORT_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
       </select>
       <span v-if="isFetching && !isLoading" class="text-xs text-text-muted" role="status">Actualizando…</span>
     </div>
 
     <div v-if="products.length > 1 || productId" class="scroll-thin flex gap-1.5 overflow-x-auto border-b border-border-subtle px-3 py-2 sm:px-4" data-testid="product-chips">
-      <button type="button" class="shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
-        :class="!productId ? 'border-primary bg-primary/10 text-primary' : 'border-border text-text-secondary hover:bg-bg-secondary'"
+      <button type="button" class="shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
+        :class="!productId ? 'border-primary/35 bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)] font-semibold' : 'border-border text-text-secondary hover:bg-bg-secondary'"
         @click="productId = null">Todos</button>
       <button v-for="p in products" :key="p.product_id" type="button" data-testid="product-chip"
-        class="shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
-        :class="productId === p.product_id ? 'border-primary bg-primary/10 text-primary' : 'border-border text-text-secondary hover:bg-bg-secondary'"
+        class="shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
+        :class="productId === p.product_id ? 'border-primary/35 bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)] font-semibold' : 'border-border text-text-secondary hover:bg-bg-secondary'"
         @click="productId = p.product_id">{{ p.name }} <span class="text-text-muted">· {{ unitsLabel(p.units) }}</span></button>
     </div>
 
@@ -37,7 +37,7 @@
     </div>
 
     <div v-else-if="!clients.length" class="px-4 py-14 text-center" data-testid="sales-empty">
-      <div class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-bg-secondary"><BoxIcon class="h-7 w-7 text-text-muted" /></div>
+      <NavInventoryIcon class="mx-auto h-8 w-8 text-text-muted/60" />
       <h3 class="mt-3 text-base font-medium text-text">Sin ventas</h3>
       <p class="mt-1 text-sm text-text-muted">{{ filters.q ? `Nadie compró «${filters.q}» en este período.` : 'No hay ventas de productos en este período.' }}</p>
       <p class="mt-1 text-xs text-text-muted">Prueba con otro nombre o un período más largo.</p>
@@ -83,10 +83,10 @@
 
       <div v-if="page > 1 || hasMore" class="flex items-center justify-between border-t border-border-subtle px-4 py-2.5 text-xs">
         <button type="button" data-testid="page-prev" :disabled="page <= 1"
-          class="rounded-lg border border-border px-3 py-1.5 font-semibold text-text-secondary hover:bg-bg-secondary disabled:opacity-40" @click="goTo(page - 1)">Anterior</button>
+          class="rounded-md border border-border px-3 py-1.5 font-semibold text-text-secondary hover:bg-bg-secondary disabled:opacity-40" @click="goTo(page - 1)">Anterior</button>
         <span class="text-text-muted">Página {{ page }}</span>
         <button type="button" data-testid="page-next" :disabled="!hasMore"
-          class="rounded-lg border border-border px-3 py-1.5 font-semibold text-text-secondary hover:bg-bg-secondary disabled:opacity-40" @click="goTo(page + 1)">Siguiente</button>
+          class="rounded-md border border-border px-3 py-1.5 font-semibold text-text-secondary hover:bg-bg-secondary disabled:opacity-40" @click="goTo(page + 1)">Siguiente</button>
       </div>
     </template>
   </div>
@@ -94,7 +94,7 @@
 
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue'
-import { BoxIcon } from '@solar-icons/vue/linear'
+import { NavInventoryIcon } from '../layout/navIcons'
 import { formatDate } from '../../lib/formatters'
 import { useProductSalesHistory } from '../../composables/inventory/useProductSalesHistory'
 import ProductSalesClientDetail from './ProductSalesClientDetail.vue'

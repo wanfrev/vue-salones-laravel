@@ -1,19 +1,32 @@
 <template>
   <aside
     :class="[
-      'fixed left-0 top-[var(--header-total)] h-[calc(100dvh-var(--header-total))] w-64 bg-surface border-r border-border shadow-xl transition-theme transition-transform duration-300 lg:translate-x-0 flex flex-col',
+      'fixed left-0 top-[var(--header-total)] h-[calc(100dvh-var(--header-total))] w-64 lg:w-60 bg-surface lg:bg-bg border-r border-border shadow-xl lg:shadow-none transition-theme transition-transform duration-300 lg:translate-x-0 flex flex-col',
       isOpen ? 'z-40 translate-x-0' : 'z-40 -translate-x-full lg:z-40'
     ]"
   >
-    <nav ref="navEl" class="relative flex-1 overflow-y-auto px-3 pt-4 pb-2 touch-pan-y overscroll-contain" style="-webkit-overflow-scrolling: touch;">
+    <nav ref="navEl" class="scroll-thin relative flex-1 overflow-y-auto px-2.5 pt-3.5 pb-4 touch-pan-y overscroll-contain" style="-webkit-overflow-scrolling: touch;">
       <div
         aria-hidden="true"
-        class="sidebar-pill pointer-events-none absolute left-2 right-2 rounded-lg border-l-[3px] border-primary bg-primary-light transition-[top,height,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[top,height] motion-reduce:transition-none"
+        class="sidebar-pill pointer-events-none absolute left-2.5 right-2.5 rounded-md bg-[var(--color-nav-active)] transition-[top,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[top,height] motion-reduce:transition-none"
         :style="{ top: `${pill.top}px`, height: `${pill.height}px`, opacity: pill.visible ? 1 : 0, transitionDuration: pill.animate ? undefined : '0ms' }"
       />
-      <template v-for="section in visibleSections" :key="section.title ?? 'main'">
-        <p v-if="section.title" class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-text-muted/70">
-          {{ section.title }}
+      <div
+        v-for="(section, idx) in visibleSections"
+        :key="section.sectionKey ?? section.title ?? idx"
+        :class="[
+          section.sectionKey === 'system'
+            ? 'mt-4 border-t border-border-subtle pt-3'
+            : idx > 0
+              ? 'mt-4'
+              : ''
+        ]"
+      >
+        <p
+          v-if="section.title"
+          class="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-text-muted/80"
+        >
+          {{ resolveSectionTitle(section) }}
         </p>
 
         <template v-for="link in section.links" :key="link.to">
@@ -24,28 +37,29 @@
               :data-nav-key="`g:${link.to}`"
               @click="toggleExpanded(link.to)"
               :class="[
-                'group relative mb-0.5 flex w-full items-center gap-3 rounded-lg border-l-[3px] py-2.5 pr-3 pl-2 text-left text-sm font-medium transition-theme',
+                'group relative mb-0.5 flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors',
                 isGroupActive(link)
-                  ? 'border-transparent text-text'
-                  : 'border-transparent text-text-secondary hover:bg-bg-secondary hover:text-text'
+                  ? 'text-[var(--color-nav-active-text)] font-semibold'
+                  : 'text-text-secondary hover:bg-bg-secondary/70 hover:text-text'
               ]"
             >
-              <span :class="[
-                'flex h-7 w-7 items-center justify-center rounded-md transition-theme',
-                isGroupActive(link) ? 'text-primary sidebar-icon-pop' : 'bg-bg-secondary group-hover:bg-border'
-              ]">
-                <component :is="link.icon" class="h-4 w-4" />
-              </span>
-              <span :class="['flex-1', isGroupActive(link) && 'font-semibold']">{{ resolveLabel(link) }}</span>
+              <component
+                :is="resolveIcon(link)"
+                :class="[
+                  'h-[17px] w-[17px] shrink-0 transition-colors',
+                  isGroupActive(link) ? 'text-primary sidebar-icon-pop' : 'text-text-muted group-hover:text-text'
+                ]"
+              />
+              <span class="flex-1 truncate">{{ resolveLabel(link) }}</span>
               <svg
-                class="h-3.5 w-3.5 shrink-0 transition-transform duration-200"
+                class="h-3.5 w-3.5 shrink-0 text-text-muted transition-transform duration-200"
                 :class="{ 'rotate-180': isExpanded(link.to) }"
-                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
               >
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
-                <div v-if="isExpanded(link.to)" class="mb-1 ml-4 space-y-0.5 border-l border-border pl-3">
+            <div v-if="isExpanded(link.to)" class="mb-1 ml-3.5 mt-0.5 space-y-0.5 border-l border-border pl-2.5">
               <router-link
                 v-for="child in link.children"
                 :key="child.to"
@@ -56,14 +70,17 @@
                 @focus="prefetch(child.to)"
                 @touchstart.passive="prefetch(child.to)"
                 :class="[
-                  'relative flex items-center gap-2.5 rounded-lg py-2 pr-3 pl-2 text-[13px] font-medium transition-theme',
+                  'relative flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors',
                   isActive(child.to)
-                    ? 'bg-bg-secondary text-primary font-semibold'
-                    : 'text-text-secondary hover:bg-bg-secondary hover:text-text active:bg-bg-secondary'
+                    ? 'bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)] font-semibold'
+                    : 'text-text-secondary hover:bg-bg-secondary/70 hover:text-text active:bg-bg-secondary'
                 ]"
               >
-                <component :is="child.icon" class="h-3.5 w-3.5 shrink-0" />
-                {{ resolveLabel(child) }}
+                <component
+                  :is="child.icon"
+                  :class="['h-3.5 w-3.5 shrink-0', isActive(child.to) ? 'text-primary' : 'text-text-muted']"
+                />
+                <span class="truncate">{{ resolveLabel(child) }}</span>
               </router-link>
             </div>
           </div>
@@ -78,34 +95,35 @@
             @focus="prefetch(link.to)"
             @touchstart.passive="prefetch(link.to)"
             :class="[
-              'group relative mb-0.5 flex items-center gap-3 rounded-lg border-l-[3px] py-2.5 pr-3 pl-2 text-sm font-medium transition-theme',
+              'group relative mb-0.5 flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13.5px] font-medium transition-colors',
               isActive(link.to)
-                ? 'border-transparent text-text'
-                : 'border-transparent text-text-secondary hover:bg-bg-secondary hover:text-text active:bg-bg-secondary'
+                ? 'text-[var(--color-nav-active-text)] font-semibold'
+                : 'text-text-secondary hover:bg-bg-secondary/70 hover:text-text active:bg-bg-secondary'
             ]"
           >
-            <span :class="[
-              'flex h-7 w-7 items-center justify-center rounded-md transition-theme',
-              isActive(link.to) ? 'text-primary sidebar-icon-pop' : 'bg-bg-secondary group-hover:bg-border'
-            ]">
-              <component :is="link.icon" class="h-4 w-4" />
-            </span>
-            <span :class="['flex-1', isActive(link.to) && 'font-semibold']">{{ resolveLabel(link) }}</span>
+            <component
+              :is="resolveIcon(link)"
+              :class="[
+                'h-[17px] w-[17px] shrink-0 transition-colors',
+                isActive(link.to) ? 'text-primary sidebar-icon-pop' : 'text-text-muted group-hover:text-text'
+              ]"
+            />
+            <span class="flex-1 truncate">{{ resolveLabel(link) }}</span>
             <span
               v-if="link.to === '/admin/pedidos' && pendingCatalogOrders > 0"
-              class="rounded-full bg-warning/20 px-2 py-0.5 text-[10px] font-bold tabular-nums text-warning"
+              class="rounded-md bg-warning-light px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-warning"
             >
               {{ pendingCatalogOrders > 99 ? '99+' : pendingCatalogOrders }}
             </span>
             <span
               v-else-if="link.badge && !isActive(link.to)"
-              class="rounded-full bg-primary-light px-2 py-0.5 text-[10px] font-bold text-primary"
+              class="rounded-md bg-primary-light px-1.5 py-0.5 text-[10px] font-semibold text-primary"
             >
               {{ badgeLabel(link.badge) }}
             </span>
           </router-link>
         </template>
-      </template>
+      </div>
     </nav>
   </aside>
 </template>
@@ -119,7 +137,7 @@ import { isAdminPanelRole, isEncargado } from '../../constants/roles'
 import { evaluateGate } from '../../router/gate'
 import { sidebarSections } from './sidebarLinks'
 import { matchNavPath } from './sidebarActive'
-import type { SidebarLink } from './sidebarLinks'
+import type { SidebarLink, SidebarSection } from './sidebarLinks'
 import { useI18n, messageCatalog, type MessageKey } from '../../i18n'
 import { usePendingCatalogOrdersCount } from '../../composables/catalog/useCatalogOrders'
 
@@ -340,6 +358,25 @@ const resolveLabel = (link: SidebarLink): string => {
 }
 
 const badgeLabel = (badge: string): string => translated(badge) ?? badge
+
+const SALON_NICHES = new Set(['salon', 'barberia', 'spa', 'nail_bar', 'mixto'])
+const GROOMING_NICHES = new Set(['salon', 'barberia', 'spa', 'nail_bar', 'dog_spa', 'mixto'])
+
+const resolveSectionTitle = (section: SidebarSection): string => {
+  if (section.sectionKey === 'operations') {
+    const raw = !businessStore.nicheType || SALON_NICHES.has(businessStore.nicheType) ? 'Salón' : 'Gestión'
+    return translated(raw) ?? raw
+  }
+  if (!section.title) return ''
+  return translated(section.title) ?? section.title
+}
+
+const resolveIcon = (link: SidebarLink) => {
+  if (link.altIcon && businessStore.nicheType && !GROOMING_NICHES.has(businessStore.nicheType)) {
+    return link.altIcon
+  }
+  return link.icon
+}
 
 // Another language changes the width of every label, so the highlight pill has to be measured again.
 watch(locale, () => nextTick(() => measurePill(false)))

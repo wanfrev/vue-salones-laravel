@@ -151,7 +151,7 @@
           <div
             v-for="(item, index) in linkedProductsList"
             :key="index"
-            class="p-3 rounded-xl border border-border/70 bg-bg-secondary/30 space-y-3 relative"
+            class="p-3 rounded-lg border border-border bg-bg-secondary/30 space-y-3 relative"
           >
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-text-secondary">Insumo #{{ index + 1 }}</span>

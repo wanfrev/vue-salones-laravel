@@ -4,7 +4,7 @@
       <div class="flex items-center gap-2">
         <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">{{ title }}</h1>
         <span
-          class="shrink-0 rounded-full bg-primary/10 px-2.5 py-0.5 text-sm font-bold tabular-nums text-primary"
+          class="shrink-0 rounded-md bg-[var(--color-nav-active)] px-2 py-0.5 text-sm font-semibold tabular-nums text-[var(--color-nav-active-text)]"
           :title="summary"
           data-testid="directory-total"
         >{{ total }}</span>

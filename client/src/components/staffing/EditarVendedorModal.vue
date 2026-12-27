@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6" @click.self="emit('close')">
-      <div class="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="w-full max-w-lg rounded-lg border border-border bg-surface p-6 shadow-lg max-h-[90vh] overflow-y-auto">
         <div class="mb-5">
           <h2 class="text-lg font-semibold text-text">{{ t('crm.seller.editTitle') }}</h2>
         </div>
@@ -29,7 +29,7 @@
 
           <div class="flex justify-end pt-1">
             <button type="submit" :disabled="saving"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+              class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               {{ saving ? t('common.saving') : t('crm.seller.saveChanges') }}
             </button>
           </div>
@@ -67,7 +67,7 @@
                 </button>
               </div>
               <div v-else class="flex items-center gap-2">
-                <span class="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                <span class="shrink-0 rounded bg-[var(--color-nav-active)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-nav-active-text)]">
                   {{ assetTypeLabel(a.assetType) }}
                 </span>
                 <span class="min-w-0 flex-1 truncate text-sm text-text">{{ a.description }}</span>

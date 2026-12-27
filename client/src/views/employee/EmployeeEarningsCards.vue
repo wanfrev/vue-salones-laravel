@@ -7,7 +7,7 @@
 
     <div class="space-y-3">
       <div v-for="(group, gi) in visibleGroups" :key="group.key"
-        class="rounded-xl border border-border bg-surface overflow-hidden transition-shadow hover:shadow-sm">
+        class="rounded-lg border border-border bg-surface overflow-hidden transition-colors hover:border-border-strong">
         <!-- Card header (always visible) -->
         <button
           @click="toggle(group.key)"

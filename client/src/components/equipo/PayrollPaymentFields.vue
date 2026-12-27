@@ -19,7 +19,7 @@
       </button>
     </div>
 
-    <div class="space-y-2 rounded-xl border border-border bg-bg-secondary/40 p-3">
+    <div class="space-y-2 rounded-lg border border-border bg-bg-secondary/40 p-3">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-text">Desglose del pago mixto</span>
         <span v-if="rateLabel" class="text-[11px] text-text-muted">{{ rateLabel }}</span>

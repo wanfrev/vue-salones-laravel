@@ -78,20 +78,20 @@
           <button
             v-if="openLabel"
             type="button"
-            class="whitespace-nowrap rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary transition-theme hover:bg-primary/15"
+            class="whitespace-nowrap rounded-md bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-theme hover:bg-primary/15"
             @click.stop="emit('open', client)"
           >{{ openLabel }}</button>
           <template v-if="clinicalActions">
             <button
               type="button"
-              class="whitespace-nowrap rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary transition-theme hover:bg-primary/15"
+              class="whitespace-nowrap rounded-md bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary transition-theme hover:bg-primary/15"
               title="Abrir el expediente y la historia clínica"
               @click.stop="emit('clinical', client, 'historia')"
             >Expediente</button>
             <button
               v-if="hasAttachments"
               type="button"
-              class="whitespace-nowrap rounded-lg border border-primary/30 px-2.5 py-1.5 text-xs font-semibold text-primary transition-theme hover:bg-primary/5"
+              class="whitespace-nowrap rounded-md border border-primary/30 px-2.5 py-1.5 text-xs font-semibold text-primary transition-theme hover:bg-primary/5"
               title="Ver y subir archivos del paciente"
               @click.stop="emit('clinical', client, 'adjuntos')"
             >Archivos</button>
@@ -99,7 +99,7 @@
           <button
             v-if="!hidePhone && client.phone"
             type="button"
-            class="rounded-lg p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-success"
+            class="rounded-md p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-success"
             title="Escribir por WhatsApp"
             aria-label="Escribir por WhatsApp"
             @click.stop="emit('whatsapp', client)"
@@ -109,7 +109,7 @@
           <button
             v-if="canEdit"
             type="button"
-            class="rounded-lg p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary"
+            class="rounded-md p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary"
             :title="`Editar ${singular}`"
             :aria-label="`Editar ${singular}`"
             @click.stop="emit('edit', client)"

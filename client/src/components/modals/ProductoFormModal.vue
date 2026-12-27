@@ -135,9 +135,9 @@
       />
 
       <!-- Foto principal del producto (catálogo público) -->
-      <div v-if="businessStore.hasCapability('commerce.catalog')" class="rounded-xl border border-border bg-bg-secondary/30 p-3.5">
+      <div v-if="businessStore.hasCapability('commerce.catalog')" class="rounded-lg border border-border bg-bg-secondary/30 p-3.5">
         <div class="flex items-center gap-3.5">
-          <div class="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
+          <div class="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface">
             <img
               v-if="imagePreviewUrl"
               :src="imagePreviewUrl"

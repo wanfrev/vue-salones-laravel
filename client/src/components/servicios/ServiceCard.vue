@@ -4,7 +4,7 @@
     class="group flex flex-col gap-3 border-b border-r border-border-subtle p-4 transition-colors hover:bg-bg-secondary/40"
   >
     <div class="flex items-start gap-3">
-      <span :class="['flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', service.iconBg]">
+      <span :class="['flex h-9 w-9 shrink-0 items-center justify-center rounded-md', service.iconBg]">
         <svg class="h-[18px] w-[18px]" :class="service.iconColor" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="service.icon" />
         </svg>
@@ -18,7 +18,7 @@
       <div class="-mr-1.5 -mt-1 flex shrink-0 items-center">
         <button
           type="button"
-          class="rounded-lg p-2 text-text-muted transition-theme hover:bg-primary/10 hover:text-primary"
+          class="rounded-md p-2 text-text-muted transition-theme hover:bg-primary/10 hover:text-primary"
           title="Editar servicio"
           aria-label="Editar servicio"
           @click="$emit('edit', service)"
@@ -29,7 +29,7 @@
         </button>
         <button
           type="button"
-          class="rounded-lg p-2 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
+          class="rounded-md p-2 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
           title="Eliminar servicio"
           aria-label="Eliminar servicio"
           @click="$emit('delete', service)"

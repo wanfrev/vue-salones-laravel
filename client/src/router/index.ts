@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '../store/auth'
 import { useBusinessStore } from '../store/business'
+import { queryClient } from '../queryClient'
+import { shouldApplyUpdateOnNavigation, applyUpdateOnNavigation } from '../composables/common/usePwaUpdate'
 import { resolveNavigation } from './navigationGuard'
 
 // Pestañas del expediente clínico (nicho psicologia) — las mismas 9 en el árbol admin y en el de
@@ -103,7 +105,7 @@ const router = createRouter({
       path: '/dashboard/recibo',
       name: 'employee-recibo',
       component: () => import('../views/employee/EmployeeRecibo.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, gate: { hideIfCapability: 'staffing.timesheets' } },
     },
     {
       path: '/dashboard/clientes',
@@ -555,13 +557,13 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   const authStore = useAuthStore()
   await authStore.initialize()
 
   const businessStore = useBusinessStore()
 
-  return resolveNavigation(
+  const redirect = resolveNavigation(
     { path: to.path, meta: to.meta as any },
     {
       loading: authStore.loading,
@@ -573,6 +575,22 @@ router.beforeEach(async (to) => {
       hasCapability: (capability) => businessStore.hasCapability(capability),
     },
   )
+
+  if (redirect) return redirect
+
+  if (
+    shouldApplyUpdateOnNavigation({
+      fromMatched: from.matched.length > 0,
+      fromPath: from.path,
+      toPath: to.path,
+      isMutating: queryClient.isMutating() > 0,
+    })
+  ) {
+    void applyUpdateOnNavigation(to.fullPath)
+    return false
+  }
+
+  return undefined
 })
 
 export default router

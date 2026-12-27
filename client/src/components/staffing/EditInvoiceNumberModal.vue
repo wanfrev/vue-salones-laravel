@@ -5,7 +5,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
       @click.self="emit('close')"
     >
-      <div class="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div class="w-full max-w-sm rounded-lg border border-border bg-surface p-6 shadow-lg">
         <div class="mb-4">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-semibold text-text">{{ t('invoiceModal.editTitle') }}</h2>
@@ -55,7 +55,7 @@
             <button
               type="submit"
               :disabled="isUpdating || !invoiceNumber.trim()"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+              class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {{ isUpdating ? t('common.saving') : t('invoiceModal.saveNumber') }}
             </button>

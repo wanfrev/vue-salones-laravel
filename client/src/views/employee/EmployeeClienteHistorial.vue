@@ -12,7 +12,7 @@
         <div class="flex gap-2">
           <button
             @click="goBack"
-            class="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary"
+            class="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary"
           >
             <ArrowLeftIcon class="h-4 w-4" />
             Volver
@@ -20,7 +20,7 @@
           <button
             v-if="isPatientNiche"
             @click="windowPrint"
-            class="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary"
+            class="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary"
             title="Imprimir estado de cuenta"
           >
             <PrinterIcon class="h-4 w-4" />
@@ -29,7 +29,7 @@
           <button
             v-if="!hidePhoneFromEmployee && cliente?.phone"
             @click="handleWhatsApp"
-            class="flex items-center gap-2 rounded-xl bg-success px-3 py-2 text-sm font-medium text-text-inverse shadow-lg shadow-success/25 transition-theme hover:bg-success/90"
+            class="flex items-center gap-2 rounded-md bg-success px-3 py-1.5 text-sm font-medium text-text-inverse transition-theme hover:bg-success/90"
           >
             <CheckCircleIcon class="h-4 w-4" />
             WhatsApp
@@ -37,7 +37,7 @@
           <button
             v-if="isPetNiche"
             @click="goToConsultorio"
-            class="flex items-center gap-2 rounded-xl border border-primary/30 bg-surface px-3 py-2 text-sm font-medium text-primary transition-theme hover:bg-primary/5"
+            class="flex items-center gap-2 rounded-md border border-primary/30 bg-surface px-3 py-1.5 text-sm font-medium text-primary transition-theme hover:bg-primary/5"
           >
             <DocumentIcon class="h-4 w-4" />
              Ver {{ t.historyPlural || 'Historias clínicas' }}
@@ -64,7 +64,7 @@
     </section>
 
     <!-- Client Info Card -->
-    <div v-if="cliente" class="mb-4 rounded-xl border border-border bg-surface p-4 shadow-sm no-print">
+    <div v-if="cliente" class="mb-4 rounded-lg border border-border bg-surface p-4 no-print">
       <div class="flex items-center gap-4">
         <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">
           {{ getInitials(cliente.name) }}

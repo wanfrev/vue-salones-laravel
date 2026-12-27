@@ -1,6 +1,6 @@
 <template>
   <div
-    class="group rounded-xl border border-border bg-surface px-3 py-2 shadow-sm transition-theme hover:shadow-md hover:border-warning/30 w-full sm:w-56 shrink-0"
+    class="group rounded-lg border border-border bg-surface px-3 py-2 transition-theme hover:border-warning/40 w-full sm:w-56 shrink-0"
     :class="{ 'cursor-pointer': !editing && isEditable }" @click="onCardClick">
     <!-- Display mode -->
     <template v-if="!editing">
@@ -31,10 +31,10 @@
         <input :value="editRateValue"
           @input="$emit('update:editRateValue', Number(($event.target as HTMLInputElement).value))"
           @keydown.enter="handleUpdate" type="number" step="0.01" min="0" placeholder="Tasa"
-          class="w-full rounded-lg border border-border bg-bg-secondary px-2.5 py-1.5 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-warning focus:bg-surface"
+          class="w-full rounded-md border border-border bg-bg-secondary px-2.5 py-1.5 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-warning focus:bg-surface"
           ref="inputRef" />
         <button @click.stop="handleUpdate" :disabled="updatingRate"
-          class="flex items-center gap-1 rounded-lg bg-warning px-2.5 py-1.5 text-xs font-semibold text-text-inverse shadow-sm transition-theme hover:bg-warning/90 disabled:opacity-50 whitespace-nowrap">
+          class="flex items-center gap-1 rounded-md bg-warning px-2.5 py-1.5 text-xs font-semibold text-text-inverse transition-theme hover:bg-warning/90 disabled:opacity-50 whitespace-nowrap">
           <svg v-if="updatingRate" class="h-3 w-3 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor"
@@ -45,7 +45,7 @@
           </svg>
         </button>
         <button @click.stop="cancelEdit"
-          class="rounded-lg p-1 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text">
+          class="rounded-md p-1 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text">
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>

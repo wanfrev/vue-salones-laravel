@@ -2,15 +2,15 @@
   <div ref="rootRef" class="relative">
     <button
       type="button"
-      class="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-2 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary hover:text-text"
+      class="flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-2 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary hover:text-text"
       title="Cargar pedido del catálogo online"
       @click="open = !open"
     >
-      <BagIcon class="h-4 w-4 text-primary" />
+      <NavOrdersIcon class="h-4 w-4 text-primary" />
       <span class="hidden sm:inline">Pedidos</span>
       <span
         v-if="activeOrders.length > 0"
-        class="rounded-full bg-warning/20 px-1.5 py-0.5 text-[10px] font-bold text-warning tabular-nums"
+        class="rounded bg-warning-light px-1.5 py-0.5 text-[10px] font-semibold text-warning tabular-nums"
       >
         {{ activeOrders.length }}
       </span>
@@ -18,7 +18,7 @@
 
     <div
       v-if="open"
-      class="fixed left-2 right-2 top-20 z-50 rounded-xl border border-border bg-surface shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
+      class="fixed left-2 right-2 top-20 z-50 rounded-lg border border-border bg-surface shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
     >
       <div class="flex items-center justify-between border-b border-border px-3.5 py-2.5">
         <span class="text-xs font-bold uppercase tracking-wider text-text-muted">Pedidos por cobrar</span>
@@ -46,7 +46,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
               <span class="font-mono text-xs font-bold text-text">{{ order.order_code }}</span>
-              <span class="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+              <span class="rounded bg-[var(--color-nav-active)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-nav-active-text)]">
                 {{ statusLabel(order.status) }}
               </span>
             </div>
@@ -67,7 +67,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { BagIcon } from '@solar-icons/vue/linear'
+import { NavOrdersIcon } from '../layout/navIcons'
 import { useAuthStore } from '../../store/auth'
 import { useBusinessStore } from '../../store/business'
 import { listCatalogOrders, type CatalogOrderRecord } from '../../services/catalogService'

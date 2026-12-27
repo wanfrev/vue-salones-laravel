@@ -1,7 +1,7 @@
 <template>
   <ModalBase :is-open="isOpen" :title="isEditing ? 'Editar Reporte Diario' : 'Nuevo Reporte Diario'" size="xl" @close="close">
     <div class="space-y-6">
-      <div v-if="businessStore.features.daily_report_autofill_from_pos" class="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary-light/10 px-4 py-3">
+      <div v-if="businessStore.features.daily_report_autofill_from_pos" class="flex items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary-light/10 px-4 py-3">
         <div class="text-xs text-text-secondary">
           <span class="font-semibold text-text">Traer del POS</span>
           <span class="block text-text-muted">Llena los montos por método con lo cobrado ese día. No pisa lo que ya hayas escrito hasta que confirmes.</span>
@@ -10,7 +10,7 @@
           type="button"
           @click="fetchFromPos"
           :disabled="fetchingPos || !formData.date"
-          class="inline-flex items-center gap-1.5 shrink-0 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-text-inverse transition-theme hover:bg-primary-hover active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="inline-flex items-center gap-1.5 shrink-0 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg v-if="fetchingPos" class="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -21,7 +21,7 @@
           Traer del POS
         </button>
       </div>
-      <div v-if="posFetchNotice" class="rounded-xl border border-primary/20 bg-primary-light/10 px-4 py-2.5 text-xs text-text-secondary">
+      <div v-if="posFetchNotice" class="rounded-lg border border-primary/20 bg-primary-light/10 px-4 py-2.5 text-xs text-text-secondary">
         {{ posFetchNotice }}
       </div>
 
@@ -34,7 +34,7 @@
           <label class="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1">
             Reporte Z
           </label>
-          <div class="flex rounded-xl border border-border bg-surface overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-theme h-10">
+          <div class="flex rounded-md border border-border bg-surface overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-theme h-10">
             <input
               v-model="zReportAmount"
               type="number"
@@ -47,7 +47,7 @@
               <button
                 type="button"
                 @click="setZReportCurrency('VES')"
-                class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all"
+                class="px-2.5 py-1 text-xs font-bold rounded-md transition-all"
                 :class="zReportCurrency === 'VES' ? 'bg-primary text-text-inverse shadow-xs' : 'text-text-muted hover:text-text hover:bg-surface/50'"
               >
                 Bs
@@ -55,7 +55,7 @@
               <button
                 type="button"
                 @click="setZReportCurrency('USD')"
-                class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all"
+                class="px-2.5 py-1 text-xs font-bold rounded-md transition-all"
                 :class="zReportCurrency === 'USD' ? 'bg-primary text-text-inverse shadow-xs' : 'text-text-muted hover:text-text hover:bg-surface/50'"
               >
                 USD
@@ -71,8 +71,8 @@
 
       <!-- General Discrepancy Banner -->
       <div v-if="hasDiscrepancyBs || hasDiscrepancyUsd" class="space-y-2">
-        <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-600 dark:text-amber-400 flex items-start gap-2.5">
-          <svg class="h-4 w-4 shrink-0 mt-0.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <div class="rounded-lg border border-warning/30 bg-warning-light p-3 text-xs text-warning flex items-start gap-2.5">
+          <svg class="h-4 w-4 shrink-0 mt-0.5 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <div>
@@ -91,11 +91,11 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Columna Bolívares -->
-        <div class="space-y-4 rounded-xl border border-border p-4 bg-bg-secondary/30 flex flex-col justify-between">
+        <div class="space-y-4 rounded-lg border border-border p-4 bg-bg-secondary/30 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-text-secondary uppercase tracking-wider">Ingresos Bolívares (Bs)</h3>
-              <span v-if="hasDiscrepancyBs" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">
+              <span v-if="hasDiscrepancyBs" class="px-2 py-0.5 rounded text-[10px] font-bold bg-warning-light text-warning">
                 Descuadre
               </span>
             </div>
@@ -110,7 +110,7 @@
           <div class="pt-3 mt-3 border-t border-border space-y-1">
             <div class="flex justify-between items-center">
               <span class="text-sm font-semibold text-text-muted">Total Ingresado Bs:</span>
-              <span class="text-base font-bold text-text" :class="{ 'text-amber-500': hasDiscrepancyBs }">{{ formatCurrency(totalBs) }} Bs</span>
+              <span class="text-base font-bold text-text" :class="{ 'text-warning': hasDiscrepancyBs }">{{ formatCurrency(totalBs) }} Bs</span>
             </div>
             <div class="flex justify-between items-center text-xs text-text-muted">
               <span>Al cambio en Dólares:</span>
@@ -120,11 +120,11 @@
         </div>
 
         <!-- Columna Dólares -->
-        <div class="space-y-4 rounded-xl border border-border p-4 bg-bg-secondary/30 flex flex-col justify-between">
+        <div class="space-y-4 rounded-lg border border-border p-4 bg-bg-secondary/30 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-text-secondary uppercase tracking-wider">Ingresos Dólares (USD)</h3>
-              <span v-if="hasDiscrepancyUsd" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">
+              <span v-if="hasDiscrepancyUsd" class="px-2 py-0.5 rounded text-[10px] font-bold bg-warning-light text-warning">
                 Descuadre
               </span>
             </div>
@@ -141,7 +141,7 @@
           <div class="pt-3 mt-3 border-t border-border space-y-1">
             <div class="flex justify-between items-center">
               <span class="text-sm font-semibold text-text-muted">Total Ingresado USD:</span>
-              <span class="text-base font-bold text-text" :class="{ 'text-amber-500': hasDiscrepancyUsd }">${{ formatCurrency(totalUsd) }} USD</span>
+              <span class="text-base font-bold text-text" :class="{ 'text-warning': hasDiscrepancyUsd }">${{ formatCurrency(totalUsd) }} USD</span>
             </div>
             <div class="flex justify-between items-center text-xs text-text-muted">
               <span>Al cambio en Bolívares:</span>
@@ -152,7 +152,7 @@
       </div>
 
       <!-- Única Sección de Créditos (Persona por Persona) -->
-      <div class="rounded-xl border border-border p-4 bg-bg-secondary/30 space-y-4">
+      <div class="rounded-lg border border-border p-4 bg-bg-secondary/30 space-y-4">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-sm font-bold text-text-secondary uppercase tracking-wider">Créditos Otorgados (Por Persona)</h3>
@@ -161,7 +161,7 @@
           <button
             type="button"
             @click="addCreditRow"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -170,7 +170,7 @@
           </button>
         </div>
 
-        <div v-if="creditsList.length === 0" class="text-center py-4 border border-dashed border-border rounded-xl text-xs text-text-muted">
+        <div v-if="creditsList.length === 0" class="text-center py-4 border border-dashed border-border rounded-lg text-xs text-text-muted">
           No hay créditos registrados. Haz clic en "Agregar Persona" si se otorgaron créditos en el día.
         </div>
 
@@ -178,14 +178,14 @@
           <div
             v-for="(item, index) in creditsList"
             :key="item.id || index"
-            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-surface p-2.5 rounded-xl border border-border/70"
+            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-surface p-2.5 rounded-lg border border-border"
           >
             <div class="flex-1">
               <input
                 v-model="item.name"
                 type="text"
                 placeholder="Nombre de la persona (ej: María Pérez)"
-                class="w-full rounded-lg border border-border bg-bg-secondary/40 px-3 py-1.5 text-xs text-text outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
+                class="w-full rounded-md border border-border bg-bg-secondary/40 px-3 py-1.5 text-xs text-text outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
               />
             </div>
             <div class="w-full sm:w-36">
@@ -195,7 +195,7 @@
                 step="0.01"
                 min="0"
                 placeholder="Monto 0.00"
-                class="w-full rounded-lg border border-border bg-bg-secondary/40 px-3 py-1.5 text-xs text-text outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
+                class="w-full rounded-md border border-border bg-bg-secondary/40 px-3 py-1.5 text-xs text-text outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
               />
             </div>
             <div class="flex items-center gap-1">
@@ -218,7 +218,7 @@
               <button
                 type="button"
                 @click="removeCreditRow(index)"
-                class="p-1.5 text-text-muted hover:text-danger hover:bg-danger-light rounded-lg transition-colors ml-1"
+                class="p-1.5 text-text-muted hover:text-danger hover:bg-danger-light rounded-md transition-colors ml-1"
                 title="Eliminar crédito"
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -239,17 +239,17 @@
       </div>
 
       <!-- Gran Total Card -->
-      <div class="rounded-xl border border-primary/30 bg-primary-light/10 p-4 space-y-3">
+      <div class="rounded-lg border border-primary/30 bg-primary-light/10 p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-border/40 pb-2">
           <h4 class="text-sm font-bold text-primary">Gran Total del Día (USD + Bs)</h4>
           <span class="text-xs font-medium text-text-muted">Tasa: {{ formatCurrency(parseNum(formData.exchange_rate)) }} Bs/$</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="bg-surface/80 rounded-lg p-3 border border-border/50">
+          <div class="bg-surface/80 rounded-md p-3 border border-border">
             <span class="text-xs font-semibold text-text-muted block mb-1">Total General en Bolívares (Bs):</span>
             <span class="text-lg font-extrabold text-text">{{ formatCurrency(grandTotalBs) }} Bs</span>
           </div>
-          <div class="bg-surface/80 rounded-lg p-3 border border-border/50">
+          <div class="bg-surface/80 rounded-md p-3 border border-border">
             <span class="text-xs font-semibold text-text-muted block mb-1">Total General en Dólares ($):</span>
             <span class="text-lg font-extrabold text-text">${{ formatCurrency(grandTotalUsd) }} USD</span>
           </div>
@@ -263,7 +263,7 @@
         <button
           type="button"
           @click="close"
-          class="rounded-xl px-4 py-2.5 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary active:scale-95"
+          class="rounded-md px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
           :disabled="isSaving"
         >
           Cancelar
@@ -271,7 +271,7 @@
         <button
           type="button"
           @click="handleSubmit"
-          class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover shadow-sm hover:shadow active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
           :disabled="isSaving"
         >
           <svg v-if="isSaving" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">

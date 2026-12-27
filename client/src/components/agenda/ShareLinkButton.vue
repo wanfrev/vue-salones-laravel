@@ -14,7 +14,7 @@
       <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
     </button>
     <Transition enter-active-class="transition ease-out duration-150" enter-from-class="opacity-0 scale-95 -translate-y-1" enter-to-class="opacity-100 scale-100 translate-y-0" leave-active-class="transition ease-in duration-100" leave-from-class="opacity-100 scale-100 translate-y-0" leave-to-class="opacity-0 scale-95 -translate-y-1">
-      <div v-if="dropdownOpen" class="absolute right-0 top-full z-50 mt-1.5 w-56 rounded-xl border border-border bg-surface p-1.5 shadow-xl">
+      <div v-if="dropdownOpen" class="absolute right-0 top-full z-50 mt-1.5 w-56 rounded-lg border border-border bg-surface p-1.5 shadow-lg">
         <button
           @click="copyGeneralShareLink"
           class="flex items-center gap-2.5 w-full rounded-lg px-2.5 py-2 text-sm transition-colors hover:bg-bg-secondary text-left"

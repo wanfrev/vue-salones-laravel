@@ -1,8 +1,8 @@
 <template>
   <section class="space-y-4">
-    <header class="rounded-xl border border-border bg-surface p-4">
+    <header class="rounded-lg border border-border bg-surface p-4">
       <div class="flex items-center gap-3">
-        <button type="button" class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text" @click="goBack" title="Volver">
+        <button type="button" class="rounded-md p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text" @click="goBack" title="Volver">
           <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7 7"/></svg>
         </button>
         <div>
@@ -44,7 +44,7 @@
 
     <!-- Pagos -->
     <div v-else-if="tipo === 'pagos'" class="space-y-4">
-      <div class="rounded-xl border border-border bg-surface p-4">
+      <div class="rounded-lg border border-border bg-surface p-4">
         <h2 class="mb-3 text-base font-semibold text-text">Servicios y comisiones por empleado</h2>
         <div class="overflow-x-auto">
           <table class="w-full"><thead><tr class="border-b border-border-subtle"><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">{{ terminology.employee }}</th><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">{{ terminology.service }}</th><th class="pb-3 text-right text-xs font-semibold uppercase text-text-muted">Costo</th><th class="pb-3 text-right text-xs font-semibold uppercase text-text-muted">% {{ terminology.employee }}</th><th class="pb-3 text-right text-xs font-semibold uppercase text-text-muted">Comisión</th></tr></thead>
@@ -54,7 +54,7 @@
           </tbody></table>
         </div>
       </div>
-      <div class="rounded-xl border border-border bg-surface p-4">
+      <div class="rounded-lg border border-border bg-surface p-4">
         <h2 class="mb-3 text-base font-semibold text-text">Pagos realizados</h2>
         <div class="overflow-x-auto">
           <table class="w-full"><thead><tr class="border-b border-border-subtle"><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">Fecha</th><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">{{ terminology.employee }}</th><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">Método</th><th class="pb-3 text-right text-xs font-semibold uppercase text-text-muted">Monto</th><th class="pb-3 text-center text-xs font-semibold uppercase text-text-muted">Acciones</th></tr></thead>
@@ -71,7 +71,7 @@
     <RecordSection v-else-if="tipo === 'cobros'" title="Cobros de citas del periodo" :items="paginatedCobros" :total-count="summaryCtx.appointmentIncomeDetails.value.length" empty-message="No hay cobros de citas en este periodo." :pages="cobrosPages" :page-size="pageSize" @prev="prevPage" @next="nextPage">
       <template #desktop-thead><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">Fecha</th><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">Cliente</th><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">Empleado</th><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">Servicio</th><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted hidden md:table-cell">Notas</th><th class="pb-3 text-left text-xs font-semibold uppercase text-text-muted">Método</th><th class="pb-3 text-right text-xs font-semibold uppercase text-text-muted">Monto</th><th class="pb-3 text-right text-xs font-semibold uppercase text-text-muted">Acciones</th></template>
       <template #desktop-tbody="{ items }">
-        <tr v-for="row in items" :key="row.id" class="text-sm transition-theme hover:bg-bg-secondary/50"><td class="py-3 text-text-secondary whitespace-nowrap">{{ row.date }}</td><td class="py-3 font-medium text-text">{{ row.client }}</td><td class="py-3 text-text">{{ row.employee }}</td><td class="py-3 text-text-secondary">{{ row.service }}</td><td class="py-3 text-text-secondary hidden md:table-cell max-w-[160px]"><span v-if="row.notes" class="truncate block" :title="row.notes">{{ row.notes }}</span><span v-else class="text-text-muted/40">—</span></td><td class="py-3 text-text-secondary">{{ row.method }}</td><td class="py-3 text-right"><div class="font-medium text-success">{{ row.primaryCurrency === 'VES' ? formatVESEs(row.primaryAmount) : formatUSD(row.amount) }}</div><div class="text-[10px] text-text-muted mt-0.5">{{ row.primaryCurrency === 'VES' ? formatUSD(row.amount) : formatSecondary(row.amount, row.exchangeRateUsed) }}</div><span v-if="(row.tipAmount ?? 0) > 0" class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary mt-1">+${{ (row.tipAmount ?? 0).toFixed(2) }} propina</span></td>
+        <tr v-for="row in items" :key="row.id" class="text-sm transition-theme hover:bg-bg-secondary/50"><td class="py-3 text-text-secondary whitespace-nowrap">{{ row.date }}</td><td class="py-3 font-medium text-text">{{ row.client }}</td><td class="py-3 text-text">{{ row.employee }}</td><td class="py-3 text-text-secondary">{{ row.service }}</td><td class="py-3 text-text-secondary hidden md:table-cell max-w-[160px]"><span v-if="row.notes" class="truncate block" :title="row.notes">{{ row.notes }}</span><span v-else class="text-text-muted/40">—</span></td><td class="py-3 text-text-secondary">{{ row.method }}</td><td class="py-3 text-right"><div class="font-medium text-success">{{ row.primaryCurrency === 'VES' ? formatVESEs(row.primaryAmount) : formatUSD(row.amount) }}</div><div class="text-[10px] text-text-muted mt-0.5">{{ row.primaryCurrency === 'VES' ? formatUSD(row.amount) : formatSecondary(row.amount, row.exchangeRateUsed) }}</div><span v-if="(row.tipAmount ?? 0) > 0" class="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary mt-1">+${{ (row.tipAmount ?? 0).toFixed(2) }} propina</span></td>
           <td class="py-3 text-right"><div class="flex items-center gap-1 justify-end"><button @click="summaryCtx.startEdit(row)" :disabled="summaryCtx.editTransactionMutation.isPending.value || summaryCtx.deleteTransactionMutation.isPending.value" class="rounded-md bg-primary/10 p-1.5 text-primary transition-theme hover:bg-primary/20" title="Editar"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg></button><button @click="summaryCtx.confirmDeleteTransaction(row.id)" :disabled="summaryCtx.editTransactionMutation.isPending.value || summaryCtx.deleteTransactionMutation.isPending.value" class="rounded-md bg-danger/10 p-1.5 text-danger transition-theme hover:bg-danger/20" title="Eliminar"><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button></div></td></tr>
       </template>
       <template #mobile-cards="{ items }">

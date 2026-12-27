@@ -1,15 +1,15 @@
 <template>
   <Teleport to="body">
     <div v-if="visible" class="fixed inset-0 z-[200] flex items-start justify-center pt-4 px-4 sm:pt-16">
-      <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="close"></div>
-      <div class="relative w-full max-w-2xl max-h-[92dvh] sm:max-h-[80vh] rounded-2xl border border-border bg-surface shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-150">
+      <div class="absolute inset-0 bg-black/50" @click="close"></div>
+      <div class="relative w-full max-w-2xl max-h-[92dvh] sm:max-h-[80vh] rounded-lg border border-border bg-surface shadow-xl flex flex-col animate-in fade-in zoom-in-95 duration-150">
         <!-- Header -->
         <div class="flex items-center justify-between px-5 py-4 border-b border-border">
           <div>
              <h2 class="text-base font-bold text-text">Invitaciones de {{ businessStore.terminology.appointmentPlural.toLowerCase() }}</h2>
             <p class="text-xs text-text-muted mt-0.5">{{ invitations.length }} solicitud{{ invitations.length !== 1 ? 'es' : '' }} pendiente{{ invitations.length !== 1 ? 's' : '' }}</p>
           </div>
-          <button @click="close" class="rounded-lg p-1.5 text-text-muted hover:bg-bg-secondary transition-colors">
+          <button @click="close" class="rounded-md p-1.5 text-text-muted hover:bg-bg-secondary transition-colors">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>

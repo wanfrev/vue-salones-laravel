@@ -2,14 +2,14 @@
   <FeatureGate feature="inventario">
   <header class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div class="flex min-w-0 items-center gap-2">
-      <BoxIcon class="h-4 w-4 shrink-0 text-primary" />
+      <NavInventoryIcon class="h-4 w-4 shrink-0 text-primary" />
       <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">Inventario</h1>
     </div>
     <div class="flex flex-wrap gap-2">
       <button
         v-if="!disableInventoryEdit && hasCatalog"
         @click="catalogSettingsModalRef?.open()"
-        class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text shadow-sm transition-theme hover:bg-bg-secondary sm:flex-none sm:px-4"
+        class="flex flex-1 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold text-text transition-theme hover:bg-bg-secondary sm:flex-none sm:px-3.5"
         title="Configurar catálogo público y copiar link"
       >
         <svg class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -20,7 +20,7 @@
       <button
         v-if="!disableInventoryEdit && isTienda"
         @click="safeOpenSettingsModal()"
-        class="flex items-center justify-center rounded-xl border border-border bg-surface p-2.5 text-text transition-theme hover:bg-bg-secondary"
+        class="flex items-center justify-center rounded-md border border-border bg-surface p-2 text-text transition-theme hover:bg-bg-secondary"
         title="Configuración de Inventario"
         aria-label="Configuración de Inventario"
       >
@@ -29,7 +29,7 @@
       <button
         v-if="canAddPurchaseInvoice"
         @click="historyModalRef?.open()"
-        class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text shadow-sm transition-theme hover:bg-bg-secondary sm:flex-none sm:px-4"
+        class="flex flex-1 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold text-text transition-theme hover:bg-bg-secondary sm:flex-none sm:px-3.5"
       >
         <ClipboardIcon class="h-4 w-4" />
         <span>Historial de facturas</span>
@@ -37,7 +37,7 @@
       <button
         v-if="canAddPurchaseInvoice"
         @click="purchaseInvoiceModalRef?.open()"
-        class="flex items-center gap-2 flex-1 justify-center rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text shadow-sm transition-theme hover:bg-bg-secondary sm:flex-none sm:px-4"
+        class="flex items-center gap-2 flex-1 justify-center rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold text-text transition-theme hover:bg-bg-secondary sm:flex-none sm:px-3.5"
       >
         <BillListIcon class="h-4 w-4" />
         <span>Agregar factura</span>
@@ -45,7 +45,7 @@
       <button
         v-if="!disableInventoryEdit"
         @click="safeOpenProductModal()"
-        class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 sm:flex-none text-sm font-semibold text-text-inverse shadow-lg shadow-primary/20 transition-theme hover:bg-primary-hover"
+        class="flex flex-1 items-center justify-center gap-2 rounded-md bg-primary px-3.5 py-2 sm:flex-none text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
       >
         <AddCircleIcon class="h-4 w-4" />
         <span>Nuevo producto</span>
@@ -53,7 +53,7 @@
     </div>
   </header>
 
-  <section class="mb-5 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <section class="mb-5 overflow-hidden rounded-lg border border-border bg-surface">
     <ProductStats
       :total-productos="totalProductos"
       :total-categorias="totalCategorias"
@@ -193,7 +193,8 @@ import PurchaseInvoiceHistoryModal from '../components/productos/PurchaseInvoice
 import VariantesManagerModal from '../components/modals/VariantesManagerModal.vue'
 import TransferStockModal from '../components/inventory/TransferStockModal.vue'
 import { ModalBase, FeatureGate } from '../components/common'
-import { BoxIcon, AddCircleIcon, SettingsIcon, BillListIcon, ClipboardIcon } from '@solar-icons/vue/linear'
+import { AddCircleIcon, SettingsIcon, BillListIcon, ClipboardIcon } from '@solar-icons/vue/linear'
+import { NavInventoryIcon } from '../components/layout/navIcons'
 import { hasRetailModule } from '../config/niches'
 
 const { authStore } = useAuth()

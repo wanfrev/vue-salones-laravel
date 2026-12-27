@@ -41,7 +41,7 @@
         <span class="font-semibold text-text">{{ weekEnd ? formatDateUS(weekEnd) : '—' }}</span>
       </div>
 
-      <span v-if="currentWeek" class="rounded-full px-2.5 py-1 text-xs font-semibold"
+      <span v-if="currentWeek" class="rounded px-2.5 py-1 text-xs font-semibold"
         :class="currentWeek.status === 'draft' ? 'bg-warning/10 text-warning' : currentWeek.status === 'approved' ? 'bg-info/10 text-info' : 'bg-success/10 text-success'">
         {{ t(`common.status.${currentWeek.status}` as MessageKey) }}
       </span>
@@ -70,7 +70,7 @@
       </p>
 
       <div v-else class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-bg-secondary/40 p-3 rounded-xl border border-border">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-bg-secondary/40 p-3 rounded-lg border border-border">
           <div class="flex items-center gap-2">
             <span class="text-xs font-semibold text-text-secondary uppercase tracking-wider">{{ t('hours.employeesCount', { n: rosterEmployees.length }) }}</span>
             <span v-if="(employeeSearch.trim() || statusFilter !== 'all') && filteredEmployees.length !== rosterEmployees.length" class="text-xs text-text-muted">
@@ -105,7 +105,7 @@
           </div>
         </div>
 
-        <div class="overflow-hidden rounded-xl border border-border bg-surface">
+        <div class="overflow-hidden rounded-lg border border-border bg-surface">
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>

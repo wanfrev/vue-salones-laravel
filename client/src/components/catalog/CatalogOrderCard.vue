@@ -1,22 +1,22 @@
 <template>
-  <article class="rounded-2xl border border-border bg-surface p-4 shadow-xs transition-theme hover:border-border-strong">
+  <article class="rounded-lg border border-border bg-surface p-4 transition-theme hover:border-border-strong">
     <!-- Cabecera -->
     <div class="flex flex-wrap items-start justify-between gap-2 border-b border-border-subtle pb-3">
       <div class="min-w-0 space-y-1">
         <div class="flex flex-wrap items-center gap-2">
           <span class="font-mono text-sm font-bold text-text">{{ order.order_code }}</span>
-          <span :class="['rounded-full px-2.5 py-0.5 text-[11px] font-semibold', statusMeta.badge]">
+          <span :class="['rounded-md px-2 py-0.5 text-[11px] font-semibold', statusMeta.badge]">
             {{ statusMeta.label }}
           </span>
           <span
             v-if="order.stock_reserved"
-            class="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary"
+            class="rounded-md bg-[var(--color-nav-active)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-nav-active-text)]"
           >
             Stock apartado
           </span>
           <span
             v-if="order.branch?.name"
-            class="rounded-full bg-bg-secondary px-2 py-0.5 text-[11px] font-medium text-text-muted"
+            class="rounded-md bg-bg-secondary px-2 py-0.5 text-[11px] font-medium text-text-muted"
           >
             {{ order.branch.name }}
           </span>
@@ -50,7 +50,7 @@
     </div>
 
     <!-- Ítems -->
-    <div class="mt-3 rounded-xl border border-border-subtle bg-bg-secondary/35 p-3 space-y-1.5">
+    <div class="mt-3 rounded-md border border-border-subtle bg-bg-secondary/35 p-3 space-y-1.5">
       <div
         v-for="item in order.items"
         :key="item.id"
@@ -71,10 +71,10 @@
       </div>
     </div>
 
-    <p v-if="order.notes" class="mt-2.5 rounded-lg bg-bg-secondary/50 px-3 py-2 text-xs text-text-secondary">
+    <p v-if="order.notes" class="mt-2.5 rounded-md bg-bg-secondary/50 px-3 py-2 text-xs text-text-secondary">
       <strong class="text-text">Nota:</strong> {{ order.notes }}
     </p>
-    <p v-if="order.cancel_reason" class="mt-2 rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">
+    <p v-if="order.cancel_reason" class="mt-2 rounded-md bg-danger/10 px-3 py-2 text-xs text-danger">
       <strong>Motivo de cancelación:</strong> {{ order.cancel_reason }}
     </p>
 
@@ -84,7 +84,7 @@
         v-if="order.status === 'pending'"
         type="button"
         :disabled="busy"
-        class="rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-text-inverse transition-colors hover:bg-primary-hover disabled:opacity-50"
+        class="rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-text-inverse transition-colors hover:bg-primary-hover disabled:opacity-50"
         @click="$emit('confirm', order)"
       >
         Confirmar y apartar stock
@@ -94,7 +94,7 @@
         v-if="order.status === 'confirmed'"
         type="button"
         :disabled="busy"
-        class="rounded-xl border border-primary/40 bg-primary/10 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/20 disabled:opacity-50"
+        class="rounded-md border border-primary/35 bg-[var(--color-nav-active)] px-3.5 py-2 text-xs font-semibold text-[var(--color-nav-active-text)] transition-colors hover:bg-primary/20 disabled:opacity-50"
         @click="$emit('ready', order)"
       >
         Marcar listo
@@ -104,7 +104,7 @@
         v-if="order.status === 'pending' || order.status === 'confirmed' || order.status === 'ready'"
         type="button"
         :disabled="busy"
-        class="rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50"
+        class="rounded-md px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50"
         :class="order.status === 'pending'
           ? 'border border-border bg-surface text-text hover:bg-bg-secondary'
           : 'bg-success text-white hover:opacity-90'"
@@ -118,7 +118,7 @@
         :href="whatsappHref"
         target="_blank"
         rel="noopener"
-        class="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-success transition-colors hover:bg-success/10"
+        class="rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-success transition-colors hover:bg-success/10"
       >
         WhatsApp
       </a>
@@ -127,7 +127,7 @@
         v-if="order.status !== 'completed' && order.status !== 'cancelled'"
         type="button"
         :disabled="busy"
-        class="ml-auto rounded-xl px-3 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+        class="ml-auto rounded-md px-3 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
         @click="$emit('cancel', order)"
       >
         Cancelar

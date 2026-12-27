@@ -1,34 +1,39 @@
 <template>
   <div class="min-h-screen bg-bg">
     <!-- Top Header -->
-    <header class="fixed left-0 right-0 top-0 z-50 bg-surface border-b border-border pt-[var(--safe-top)]">
-      <div class="flex h-16 items-center justify-between px-1.5 sm:px-4">
-      <div class="flex items-center gap-1 sm:gap-2 min-w-0">
-        <button @click="isSidebarOpen = !isSidebarOpen" class="rounded-lg p-2 text-text-secondary transition-theme hover:bg-bg-secondary shrink-0 lg:hidden">
-          <HamburgerMenuIcon :size="24" />
+    <header class="fixed left-0 right-0 top-0 z-50 bg-bg border-b border-border pt-[var(--safe-top)]">
+      <div class="flex h-14 items-center justify-between gap-2 px-2 sm:px-4">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <button @click="isSidebarOpen = !isSidebarOpen" aria-label="Abrir menú" class="rounded-md p-1.5 text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text shrink-0 lg:hidden">
+          <HamburgerMenuIcon :size="22" />
         </button>
-        <img :src="lumaLogo" alt="Luma" class="-ml-1 h-7 w-auto object-contain shrink-0" />
+        <img :src="lumaLogo" alt="Luma" class="h-6 sm:h-[26px] w-auto object-contain shrink-0" />
+        <span aria-hidden="true" class="hidden sm:inline select-none text-sm font-light text-border-strong">/</span>
         <div class="flex flex-col min-w-0">
-          <span class="text-sm font-semibold text-text leading-tight truncate max-w-[84px] sm:max-w-[200px]">{{ businessName }}</span>
-          <span class="text-[10px] text-text-muted uppercase tracking-wide">{{ roleLabel }}</span>
+          <span class="text-xs sm:text-[13px] font-semibold text-text leading-tight truncate max-w-[92px] sm:max-w-[180px]">{{ businessName }}</span>
+          <span class="text-[9.5px] text-text-muted uppercase tracking-[0.08em] leading-tight">{{ roleLabel }}</span>
         </div>
         <BranchSwitcher v-if="businessStore.isMultiBranch && !isEmployee && !isEncargado" class="shrink-0" />
         <BusinessSwitcher v-if="!isEmployee && !isEncargado" class="shrink-0" />
+        <span v-if="activeNavTitle" class="hidden md:inline-flex items-center gap-2 min-w-0">
+          <span aria-hidden="true" class="select-none text-sm font-light text-border-strong">/</span>
+          <span class="truncate text-xs font-semibold text-text">{{ activeNavTitle }}</span>
+        </span>
       </div>
-      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <slot name="header-actions" />
-        <button @click="refresh" :disabled="isRefreshing" title="Recargar datos" class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text-secondary disabled:opacity-50 disabled:cursor-not-allowed">
+        <button @click="refresh" :disabled="isRefreshing" title="Recargar datos" class="rounded-md p-1.5 text-text-muted transition-colors hover:bg-bg-secondary hover:text-text disabled:opacity-50 disabled:cursor-not-allowed">
           <RefreshIcon :size="18" :class="{ 'animate-spin': isRefreshing }" />
         </button>
         <InvitationsButton />
         <NotificationBell v-if="!(isEmployee && businessStore.features.employees_recibo_only)" />
         <div class="relative">
-          <button @click="profileOpen = !profileOpen" class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text-secondary">
-            <div class="flex h-7 w-7 items-center justify-center rounded-full bg-linear-to-br from-primary to-primary-hover text-[10px] font-bold text-text-inverse shadow-sm">
+          <button @click="profileOpen = !profileOpen" class="rounded-md p-1 text-text-muted transition-colors hover:bg-bg-secondary hover:text-text">
+            <div class="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-[var(--color-nav-active)] text-[11px] font-semibold text-[var(--color-nav-active-text)]">
               {{ getInitials(authStore.profile?.full_name) }}
             </div>
           </button>
-          <div v-if="profileOpen" class="absolute right-0 top-full mt-2 w-56 rounded-xl border border-border bg-surface shadow-lg z-50 overflow-hidden">
+          <div v-if="profileOpen" class="absolute right-0 top-full mt-1.5 w-56 rounded-lg border border-border bg-surface shadow-md z-50 overflow-hidden">
             <div class="px-4 py-3 border-b border-border">
               <p class="text-sm font-medium text-text truncate">{{ authStore.profile?.full_name || 'Usuario' }}</p>
               <p class="text-xs text-text-muted capitalize">{{ authStore.role }}</p>
@@ -56,7 +61,7 @@
 
     <div v-if="isSidebarOpen" @click="isSidebarOpen = false" class="fixed inset-0 top-[var(--header-total)] z-30 bg-black/50 lg:hidden"></div>
 
-    <main class="ml-0 min-h-screen pt-[var(--header-total)] lg:ml-64">
+    <main class="ml-0 min-h-screen pt-[var(--header-total)] lg:ml-60">
       <GlobalLoading />
       <div class="p-4 lg:p-6">
         <slot />
@@ -81,6 +86,7 @@ import { useRealtime } from '../../composables/realtime/useRealtime'
 import lumaLogoLight from '../../assets/Luma.svg'
 import lumaLogoDark from '../../assets/Luma blanco.svg'
 import Sidebar from './Sidebar.vue'
+import { useActiveNavTitle } from './useActiveNavTitle'
 import NotificationBell from '../common/NotificationBell.vue'
 import InvitationsButton from '../agenda/InvitationsButton.vue'
 import { BranchSwitcher, BusinessSwitcher } from '../common'
@@ -102,6 +108,7 @@ const isSidebarOpen = ref(false)
 const profileOpen = ref(false)
 
 const businessName = computed(() => businessStore.business?.name ?? '')
+const { activeNavTitle } = useActiveNavTitle()
 
 const isEmployee = computed(() => authStore.role === 'empleado')
 const isEncargado = computed(() => authStore.role === 'encargado')

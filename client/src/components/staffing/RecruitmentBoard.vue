@@ -2,13 +2,13 @@
   <div>
     <header class="mb-4 flex items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-2">
-        <UsersGroupRoundedIcon class="h-4 w-4 shrink-0 text-primary" />
+        <NavClientsIcon class="h-4 w-4 shrink-0 text-primary" />
         <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">
           {{ isAdmin ? t('recruiters.title') : t('recruiters.myTitle') }}
         </h1>
       </div>
       <button type="button"
-        class="flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover"
+        class="flex shrink-0 items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
         @click="openNew">
         <AddCircleIcon class="h-4 w-4" />
         <span>{{ t('recruiters.newRecruitment') }}</span>
@@ -16,7 +16,7 @@
     </header>
 
     <!-- Single card container (design.md §2) -->
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-border bg-surface">
       <!-- Stats strip -->
       <dl class="grid grid-cols-2 divide-x divide-border-subtle border-b border-border-subtle lg:grid-cols-4 [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0">
         <div class="px-4 py-3">
@@ -42,13 +42,13 @@
         <div class="relative min-w-0 flex-1 sm:max-w-sm">
           <MagnifierIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <input v-model="search" type="text" :placeholder="t('recruiters.search')" :aria-label="t('recruiters.search')"
-            class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
+            class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
         </div>
 
-        <div class="inline-flex divide-x divide-border overflow-hidden rounded-xl border border-border text-xs font-medium">
+        <div class="inline-flex divide-x divide-border overflow-hidden rounded-md border border-border text-xs font-medium">
           <button v-for="opt in statusTabs" :key="opt.value" type="button"
             class="px-3 py-1.5 transition-colors"
-            :class="statusFilter === opt.value ? 'bg-primary/10 font-semibold text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
+            :class="statusFilter === opt.value ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
             @click="statusFilter = opt.value">
             {{ opt.label }} ({{ opt.count }})
           </button>
@@ -66,9 +66,7 @@
 
       <!-- Empty -->
       <div v-else-if="ownerFiltered.length === 0" class="flex flex-col items-center justify-center px-4 py-14 text-center">
-        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-bg-secondary">
-          <UsersGroupRoundedIcon class="h-6 w-6 text-text-muted" />
-        </div>
+        <NavClientsIcon class="mb-3 h-7 w-7 text-text-muted/70" />
         <p class="text-base font-semibold text-text">{{ t('recruiters.empty') }}</p>
         <p class="mt-1 max-w-md text-sm text-text-muted">{{ t('recruiters.emptyHint') }}</p>
       </div>
@@ -97,7 +95,7 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                   <p class="font-medium text-text">{{ row.employeeName || row.candidateName }}</p>
                   <span v-if="row.employeeId && row.employeeActive === false"
-                    class="rounded-full bg-bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-text-muted">
+                    class="rounded bg-bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-text-muted">
                     {{ t('recruiters.workerInactiveBadge') }}
                   </span>
                 </div>
@@ -121,12 +119,12 @@
                   {{ effectiveRate(row) }}
                 </span>
                 <span v-else class="text-xs text-warning">{{ t('recruiters.rate.notSet') }}</span>
-                <span v-if="row.isCommissionOverride" class="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                <span v-if="row.isCommissionOverride" class="ml-1.5 rounded bg-[var(--color-nav-active)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-nav-active-text)]">
                   {{ t('recruiters.rate.overrideBadge') }}
                 </span>
               </td>
               <td class="px-3 py-2.5">
-                <span class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold" :class="statusClass(row.status)">
+                <span class="inline-flex rounded px-2 py-0.5 text-[11px] font-semibold" :class="statusClass(row.status)">
                   {{ t(`recruiters.status.${row.status}` as MessageKey) }}
                 </span>
               </td>
@@ -184,7 +182,8 @@ import {
 } from '../../services/staffing/staffingRecruitersService'
 import RecruitmentFormModal from './RecruitmentFormModal.vue'
 import { useI18n, type MessageKey } from '../../i18n'
-import { AddCircleIcon, MagnifierIcon, PenIcon, TrashBin2Icon, UsersGroupRoundedIcon } from '@solar-icons/vue/linear'
+import { AddCircleIcon, MagnifierIcon, PenIcon, TrashBin2Icon } from '@solar-icons/vue/linear'
+import { NavClientsIcon } from '../layout/navIcons'
 
 const props = withDefaults(defineProps<{
   businessId: string | null

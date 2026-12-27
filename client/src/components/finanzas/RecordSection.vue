@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded-xl border border-border bg-surface p-4">
+  <div class="rounded-lg border border-border bg-surface p-4">
     <h2 class="mb-3 text-base font-semibold text-text">{{ title }}</h2>
     <!-- Desktop -->
     <div class="hidden sm:block overflow-x-auto">

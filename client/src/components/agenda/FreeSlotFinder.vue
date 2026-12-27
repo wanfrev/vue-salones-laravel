@@ -1,7 +1,7 @@
 <template>
   <div ref="root" class="relative">
     <button type="button" data-testid="finder-toggle" @click="open = !open"
-      class="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary hover:border-border-strong"
+      class="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary hover:border-border-strong"
       :class="{ 'border-primary/40 text-primary bg-primary-light/40': open }">
       <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
@@ -9,7 +9,7 @@
       <span class="hidden sm:inline">Buscar hueco</span>
     </button>
 
-    <div v-if="open" class="absolute right-0 top-full z-50 mt-1.5 w-[min(22rem,92vw)] rounded-xl border border-border bg-surface p-3 shadow-xl" data-testid="finder-panel">
+    <div v-if="open" class="absolute right-0 top-full z-50 mt-1.5 w-[min(22rem,92vw)] rounded-lg border border-border bg-surface p-3 shadow-lg" data-testid="finder-panel">
       <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-text-muted">¿Cuándo hay un hueco libre?</p>
 
       <div class="grid grid-cols-2 gap-2">
@@ -44,7 +44,7 @@
                 <span class="block truncate text-sm font-semibold text-text">{{ s.employeeName }}</span>
                 <span class="block text-xs text-text-secondary tabular-nums">{{ clock(s.startMin) }} – {{ clock(s.endMin) }}</span>
               </span>
-              <span class="shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">{{ durationLabel(s.minutes) }} libres</span>
+              <span class="shrink-0 rounded-md bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">{{ durationLabel(s.minutes) }} libres</span>
             </button>
           </div>
           <p v-if="hidden > 0" class="px-1 pb-1 text-[11px] text-text-muted">y {{ hidden }} huecos más: afina la duración o la profesional.</p>

@@ -1,19 +1,19 @@
 <template>
   <header class="mb-6 flex flex-wrap items-center justify-between gap-3 no-print">
-    <button @click="goBack" class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-secondary transition-theme hover:border-primary/40 hover:bg-primary/5 hover:text-primary">
+    <button @click="goBack" class="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-secondary transition-theme hover:border-primary/40 hover:bg-primary/5 hover:text-primary">
       <ArrowLeftIcon class="h-4 w-4" />
       Volver al directorio
     </button>
     <div class="flex flex-wrap items-center gap-2">
-      <button v-if="isPatientNiche" @click="windowPrint" class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-secondary transition-theme hover:border-primary/40 hover:bg-primary/5 hover:text-primary" title="Imprimir estado de cuenta">
+      <button v-if="isPatientNiche" @click="windowPrint" class="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-semibold text-text-secondary transition-theme hover:border-primary/40 hover:bg-primary/5 hover:text-primary" title="Imprimir estado de cuenta">
         <PrinterIcon class="h-4 w-4" />
         Estado de cuenta
       </button>
-      <button v-if="canEditClients && cliente" @click="clienteModalRef?.open(cliente)" class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-secondary transition-theme hover:border-primary/40 hover:bg-primary/5 hover:text-primary" :title="`Editar ${(businessStore.terminology.client || 'cliente').toLowerCase()}`">
+      <button v-if="canEditClients && cliente" @click="clienteModalRef?.open(cliente)" class="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-semibold text-text-secondary transition-theme hover:border-primary/40 hover:bg-primary/5 hover:text-primary" :title="`Editar ${(businessStore.terminology.client || 'cliente').toLowerCase()}`">
         <PenIcon class="h-4 w-4" />
         Editar
       </button>
-      <button v-if="cliente?.phone" @click="handleWhatsApp" class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-secondary transition-theme hover:border-success/40 hover:bg-success/5 hover:text-success" title="Contactar por WhatsApp">
+      <button v-if="cliente?.phone" @click="handleWhatsApp" class="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-semibold text-text-secondary transition-theme hover:border-success/40 hover:bg-success/5 hover:text-success" title="Contactar por WhatsApp">
         <ChatRoundLineIcon class="h-4 w-4" />
         Contactar
       </button>
@@ -34,7 +34,7 @@
       <div>
         <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{{ isDentalNiche ? 'Atención odontológica' : 'Atención psicológica' }}</p>
         <div class="mt-4 flex min-w-0 items-start gap-4">
-          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-lg font-bold text-primary ring-1 ring-primary/15 sm:h-16 sm:w-16">
+          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-[var(--color-nav-active)] text-lg font-semibold text-[var(--color-nav-active-text)] sm:h-16 sm:w-16">
             {{ getInitials(cliente?.name || '') }}
           </div>
           <div class="min-w-0">
@@ -67,7 +67,7 @@
   </section>
 
   <section v-else class="mb-6 flex min-w-0 items-start gap-4 no-print">
-    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-lg font-bold text-primary ring-1 ring-primary/15">
+    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-[var(--color-nav-active)] text-base font-semibold text-[var(--color-nav-active-text)] sm:h-14 sm:w-14">
       {{ getInitials(cliente?.name || '') }}
     </div>
     <div class="min-w-0">
@@ -78,7 +78,7 @@
   </section>
 
   <section class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]">
-    <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm no-print">
+    <div class="rounded-lg border border-border bg-surface p-5 no-print">
       <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{{ isPatientNiche ? 'Resumen del paciente' : 'Resumen del cliente' }}</p>
       <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div><p class="text-xs text-text-muted">{{ businessStore.terminology.appointmentPlural || 'Consultas' }}</p><p class="mt-1 text-xl font-bold text-text">{{ summary?.total_visits ?? 0 }}</p></div>
@@ -87,7 +87,7 @@
         <div><p class="text-xs text-text-muted">Contacto de emergencia</p><p class="mt-1 truncate text-sm font-semibold text-text">{{ cliente?.emergencyPhone || 'No registrado' }}</p></div>
       </div>
     </div>
-    <div class="rounded-2xl border border-border bg-bg-secondary/35 p-5 no-print">
+    <div class="rounded-lg border border-border bg-bg-secondary/35 p-5 no-print">
       <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-text-muted">Notas de seguimiento</p>
       <p class="mt-3 line-clamp-3 text-sm leading-6 text-text-secondary">{{ cliente?.notes || `No hay notas generales registradas para este ${(businessStore.terminology.client || 'cliente').toLowerCase()}.` }}</p>
     </div>
