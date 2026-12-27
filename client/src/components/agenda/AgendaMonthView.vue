@@ -1,5 +1,5 @@
 <template>
-  <div class="flex-1 overflow-hidden rounded-2xl border border-border bg-surface" data-testid="month-view"
+  <div class="flex-1 overflow-hidden rounded-lg border border-border bg-surface" data-testid="month-view"
     @scroll.capture.passive="emit('leave')">
     <div class="scroll-thin flex h-full flex-col overflow-auto">
       <div class="sticky top-0 z-10 grid shrink-0 grid-cols-7 border-b border-border bg-surface text-center text-[10.5px] font-medium uppercase tracking-wider text-text-muted">

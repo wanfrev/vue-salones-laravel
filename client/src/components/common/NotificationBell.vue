@@ -1,10 +1,10 @@
 ﻿<template>
   <div ref="bellRef" class="relative">
     <button @click="isOpen = !isOpen"
-      class="relative rounded-lg p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text-secondary">
-      <BellIcon :size="20" />
+      class="relative rounded-md p-1.5 text-text-muted transition-colors hover:bg-bg-secondary hover:text-text">
+      <BellIcon :size="19" />
       <span v-if="unreadCount > 0"
-        class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+        class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9px] font-bold leading-none text-white">
         {{ unreadCount > 9 ? '9+' : unreadCount }}
       </span>
     </button>

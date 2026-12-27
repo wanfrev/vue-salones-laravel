@@ -20,11 +20,11 @@
 /* Tokens Base (Modo Claro por defecto) */
 :root {
   /* Colores de Fondo */
-  --color-bg: #f8fafc;
-  --color-bg-secondary: #f1f5f9;
+  --color-bg: #F6F6F3;
+  --color-bg-secondary: #EEEEE9;
   --color-surface: #ffffff;
   --color-surface-elevated: #ffffff;
-  --color-surface-muted: #f8fafc;
+  --color-surface-muted: #F6F6F3;
 
   /* Colores de Texto */
   --color-text: #0f172a;
@@ -33,15 +33,19 @@
   --color-text-inverse: #ffffff;
 
   /* Colores de Borde */
-  --color-border: #e2e8f0;
-  --color-border-subtle: #f1f5f9;
-  --color-border-strong: #cbd5e1;
+  --color-border: #E5E5DF;
+  --color-border-subtle: #ECECE7;
+  --color-border-strong: #CECEC6;
 
   /* Colores Primarios */
   --color-primary: #869C84;
   --color-primary-hover: #748A72;
   --color-primary-light: #EDF3EB;
   --color-primary-dark: #637A61;
+
+  /* Navegación activa — tinte salvia calmo (sin franja lateral ni glow) */
+  --color-nav-active: #EAF0E8;
+  --color-nav-active-text: #2E422D;
 
   /* Colores de Estado */
   /* Naturales (verde de bosque, ocre, ladrillo): sin el verde/amarillo neón de antes y con mejor contraste del texto */
@@ -78,7 +82,7 @@
      el header tiene que reservar ese espacio o se le encima el reloj. */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --header-h: 4rem;
+  --header-h: 3.5rem;
   --header-total: calc(var(--header-h) + var(--safe-top));
 
   /* Sombras */
@@ -113,6 +117,10 @@
   --color-primary-hover: #95AD93;
   --color-primary-light: #2D3A29;
   --color-primary-dark: #748A72;
+
+  /* Navegación activa — tinte salvia oscuro */
+  --color-nav-active: #1A211C;
+  --color-nav-active-text: #DDE7DC;
 
   /* Colores de Estado ajustados para dark */
   --color-success: #86bd98;
@@ -481,18 +489,18 @@ body {
   transition-duration: 200ms;
 }
 
-/* Píldora activa de la sidebar: tinte verde con un halo discreto del color primario. */
+/* Píldora activa de la sidebar: tinte salvia calmo, sin halo ni franja lateral. */
 .sidebar-pill {
-  box-shadow: 0 0 14px -6px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  box-shadow: none;
 }
 
-/* Respiración sutil del icono al aterrizar en el módulo activo. */
+/* Respiración muy sutil del icono al aterrizar en el módulo activo. */
 @keyframes sidebar-icon-pop {
   from {
     transform: scale(1);
   }
   to {
-    transform: scale(1.1);
+    transform: scale(1.04);
   }
 }
 
@@ -618,6 +626,8 @@ html.high-visibility {
   --color-border-strong: #000000;
   --color-primary: #51714f;
   --color-primary-hover: #3d553b;
+  --color-nav-active: #dbe7d8;
+  --color-nav-active-text: #142314;
 }
 
 /* Tokens de Alto Contraste - Modo Oscuro */
@@ -632,6 +642,8 @@ html.dark.high-visibility {
   --color-surface-elevated: #161920;
   --color-primary: #9bb798;
   --color-primary-hover: #b2cbb0;
+  --color-nav-active: #253628;
+  --color-nav-active-text: #f3f7f2;
 }
 
 /* Tipografía global: Todo en negritas / peso reforzado */

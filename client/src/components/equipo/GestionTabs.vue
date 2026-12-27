@@ -1,5 +1,5 @@
 <template>
-  <section class="mb-5 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm lg:mb-6">
+  <section class="mb-5 overflow-hidden rounded-lg border border-border bg-surface lg:mb-6">
     <!-- Título y pestañas -->
     <div class="border-b border-border-subtle px-4 pt-4 sm:px-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -27,7 +27,7 @@
         >
           <component :is="tab.icon" :size="15" />
           <span class="hidden sm:inline">{{ tab.label }}</span><span class="sm:hidden">{{ tab.shortLabel }}</span>
-          <span class="rounded-full bg-bg-secondary px-1.5 text-[10px] font-bold tabular-nums text-text-muted">{{ tab.count }}</span>
+          <span class="rounded bg-bg-secondary px-1.5 text-[10px] font-semibold tabular-nums text-text-muted">{{ tab.count }}</span>
           <span v-if="activeTab === tab.key" class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary" />
         </button>
       </div>
@@ -57,14 +57,14 @@
         <div v-if="activeTab === 'nomina'" class="ml-auto flex shrink-0 items-center gap-2">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover"
+            class="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
             @click="emit('openPayment')"
           >
             <AddCircleIcon :size="14" /> Registrar pago
           </button>
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-danger/25 bg-danger/10 px-3 py-2 text-xs font-semibold text-danger transition-theme hover:bg-danger/20"
+            class="inline-flex items-center gap-1.5 rounded-md border border-danger/25 bg-danger/10 px-3 py-1.5 text-xs font-semibold text-danger transition-theme hover:bg-danger/20"
             @click="emit('openConsumption')"
           >
             <MinusCircleIcon :size="14" /> Debitar consumo

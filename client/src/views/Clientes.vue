@@ -1,7 +1,7 @@
 <template>
   <DirectoryHeader :title="businessStore.terminology.clientPlural || 'Clientes'" :total="totalClientes" :singular="singular" :plural="plural">
     <button
-      class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover"
+      class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
       @click="clienteModalRef?.open()"
     >
       <AddCircleIcon class="h-4 w-4" />
@@ -10,7 +10,7 @@
   </DirectoryHeader>
 
   <!-- Una sola tarjeta: filtros arriba, lista en medio, paginación abajo. -->
-  <section class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <section class="overflow-hidden rounded-lg border border-border bg-surface">
     <ClientDirectoryToolbar
       v-model:search="search"
       v-model:segment="segment"

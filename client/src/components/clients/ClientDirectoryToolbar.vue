@@ -9,7 +9,7 @@
           :placeholder="placeholder"
           :aria-label="hint"
           :title="hint"
-          class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2.5 pl-9 pr-9 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 [&::-webkit-search-cancel-button]:hidden"
+          class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-9 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 [&::-webkit-search-cancel-button]:hidden"
           @input="emit('update:search', ($event.target as HTMLInputElement).value)"
         />
         <button
@@ -43,15 +43,15 @@
           role="tab"
           :aria-selected="segment === chip.value"
           :title="chip.hint"
-          class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
+          class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
           :class="segment === chip.value
-            ? 'bg-primary text-text-inverse shadow-sm'
+            ? 'bg-primary text-text-inverse'
             : 'bg-bg-secondary text-text-secondary hover:bg-primary/10 hover:text-primary'"
           @click="emit('update:segment', chip.value)"
         >
           {{ chip.label }}
           <span
-            class="rounded-full px-1.5 text-[10px] font-bold tabular-nums"
+            class="rounded px-1.5 text-[10px] font-semibold tabular-nums"
             :class="segment === chip.value ? 'bg-white/25 text-text-inverse' : 'bg-surface text-text-muted'"
           >{{ counts[chip.value] }}</span>
         </button>

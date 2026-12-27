@@ -1,17 +1,17 @@
 <template>
   <div class="flex h-full flex-col gap-2 sm:gap-3">
     <!-- Barra superior: navegación de fecha, vista y filtros minimalista -->
-    <div class="rounded-2xl border border-border bg-surface">
+    <div class="rounded-lg border border-border bg-surface">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 sm:px-4">
         <div class="flex items-center gap-0.5">
           <button @click="navigate(-1)" aria-label="Anterior"
-            class="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text">
+            class="flex h-8 w-8 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
           <button @click="navigate(1)" aria-label="Siguiente"
-            class="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text">
+            class="flex h-8 w-8 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
             </svg>
@@ -19,19 +19,19 @@
         </div>
         <h2 class="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-text sm:text-lg">{{ titleText }}</h2>
         <button @click="goToday"
-          class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10">Hoy</button>
+          class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10">Hoy</button>
 
         <div class="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end">
-          <div class="inline-flex items-center rounded-xl bg-bg-secondary/70 p-0.5 text-xs font-medium">
+          <div class="inline-flex items-center rounded-md bg-bg-secondary/70 p-0.5 text-xs font-medium">
             <button v-for="v in viewOptions" :key="v.value" @click="viewMode = v.value"
-              class="rounded-lg px-2.5 py-1.5 transition-colors"
+              class="rounded-[5px] px-2.5 py-1.5 transition-colors"
               :class="viewMode === v.value ? 'bg-surface font-semibold text-text shadow-xs dark:bg-surface-elevated' : 'text-text-muted hover:text-text'">{{
                 v.shortLabel }}</button>
           </div>
           <FreeSlotFinder :employees="employees ?? []" @select="onFinderSelect" />
           <div ref="occupancyDropdownRef" class="relative">
             <button @click="occupancyOpen = !occupancyOpen; if (occupancyOpen) empDropdownOpen = false"
-              class="flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
+              class="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
               :class="{ 'border-primary/40 text-primary bg-primary/10': occupancyOpen }">
               <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
@@ -41,7 +41,7 @@
             </button>
             <Transition enter-active-class="transition ease-out duration-150" enter-from-class="opacity-0 scale-95 -translate-y-1" enter-to-class="opacity-100 scale-100 translate-y-0" leave-active-class="transition ease-in duration-100" leave-from-class="opacity-100 scale-100 translate-y-0" leave-to-class="opacity-0 scale-95 -translate-y-1">
               <div v-if="occupancyOpen"
-                class="scroll-thin absolute right-0 top-full z-50 mt-1.5 w-[min(20rem,92vw)] max-h-96 overflow-y-auto rounded-xl border border-border bg-surface p-2 shadow-xl" @click.stop>
+                class="scroll-thin absolute right-0 top-full z-50 mt-1.5 w-[min(20rem,92vw)] max-h-96 overflow-y-auto rounded-lg border border-border bg-surface p-2 shadow-lg" @click.stop>
                 <p class="px-2 py-1.5 text-[11px] font-bold text-text-muted uppercase tracking-wide">{{ selectedDayLabel }}</p>
                  <div v-if="!occupancyRows.length" class="px-2 py-3 text-xs text-text-muted">Sin {{ businessStore.terminology.employeePlural?.toLowerCase() || 'empleados' }} para mostrar.</div>
                 <div v-for="row in occupancyRows" :key="row.id" class="px-2 py-2 border-b border-border-subtle last:border-b-0" :class="{ 'opacity-60': row.dayOff }">
@@ -75,7 +75,7 @@
         <div v-if="isAdmin" class="flex max-w-[46%] items-center gap-2 sm:max-w-none">
           <div ref="empDropdownRef" class="relative flex-1 min-w-0 sm:flex-none">
             <button @click="empDropdownOpen = !empDropdownOpen; if (empDropdownOpen) occupancyOpen = false"
-              class="flex items-center gap-2 w-full rounded-xl border border-border bg-surface pl-2 pr-3 py-1.5 text-sm font-medium text-text outline-none transition-colors hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/15 sm:w-auto"
+              class="flex items-center gap-2 w-full rounded-md border border-border bg-surface pl-2 pr-3 py-1.5 text-sm font-medium text-text outline-none transition-colors hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/15 sm:w-auto"
               :disabled="loadingEmployees">
               <div class="flex h-6 w-6 items-center justify-center rounded-full bg-primary/12 text-[10px] font-bold text-primary flex-shrink-0">
                 {{ selectedEmployeeName ? getInitials(selectedEmployeeName) : '✦' }}
@@ -86,7 +86,7 @@
               </svg>
             </button>
             <Transition enter-active-class="transition ease-out duration-150" enter-from-class="opacity-0 scale-95 -translate-y-1" enter-to-class="opacity-100 scale-100 translate-y-0" leave-active-class="transition ease-in duration-100" leave-from-class="opacity-100 scale-100 translate-y-0" leave-to-class="opacity-0 scale-95 -translate-y-1">
-              <div v-if="empDropdownOpen" class="absolute left-0 top-full z-50 mt-1.5 w-[min(16rem,92vw)] rounded-xl border border-border bg-surface p-1.5 shadow-xl" @click.stop>
+              <div v-if="empDropdownOpen" class="absolute left-0 top-full z-50 mt-1.5 w-[min(16rem,92vw)] rounded-lg border border-border bg-surface p-1.5 shadow-lg" @click.stop>
                 <button @click="selectedEmployeeId = 'all'; empDropdownOpen = false"
                   class="flex items-center gap-2.5 w-full rounded-lg px-2.5 py-2 text-sm font-medium transition-colors"
                   :class="selectedEmployeeId === 'all' ? 'bg-primary/10 text-primary' : 'text-text hover:bg-bg-secondary'">
@@ -131,14 +131,14 @@
         <div class="relative min-w-0 flex-1 sm:w-48 sm:flex-none lg:w-56">
            <input v-model="searchQuery" type="text" :placeholder="`Buscar ${businessStore.terminology.client?.toLowerCase() || 'cliente'}...`"
             @focus="searchDropdownOpen = true" @blur="searchDropdownOpen = false"
-            class="w-full rounded-xl border border-border bg-bg-secondary/40 pl-8 pr-3 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
+            class="w-full rounded-md border border-border bg-bg-secondary/40 pl-8 pr-3 py-1.5 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
           <div class="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
           <div v-if="searchDropdownOpen && globalSearchEnabled"
-            class="scroll-thin absolute left-0 top-full z-50 mt-1.5 w-[min(20rem,92vw)] max-h-80 overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-xl">
+            class="scroll-thin absolute left-0 top-full z-50 mt-1.5 w-[min(20rem,92vw)] max-h-80 overflow-y-auto rounded-lg border border-border bg-surface p-1.5 shadow-lg">
             <div v-if="globalSearchLoading" class="px-3 py-2 text-xs text-text-muted">Buscando...</div>
              <div v-else-if="!globalSearchRows.length" class="px-3 py-2 text-xs text-text-muted">Sin {{ businessStore.terminology.appointmentPlural?.toLowerCase() || 'citas' }} para "{{ debouncedSearch }}"</div>
             <button v-for="r in globalSearchRows" :key="r.id" type="button"
@@ -211,7 +211,7 @@
 
     <!-- SEMANA con todo el equipo: tablero de siete columnas (con una sola profesional se usa la grilla por horas) -->
     <div v-else-if="showWeekBoard" ref="boardContainer"
-      class="flex-1 overflow-hidden rounded-2xl border border-border bg-surface"
+      class="flex-1 overflow-hidden rounded-lg border border-border bg-surface"
       @touchstart.passive="onSwipeStart" @touchend.passive="onSwipeEnd" @scroll.capture.passive="hoverHide()">
       <AgendaWeekBoard :columns="gridColumns" :compact="isCompact" :now-ms="nowMs"
         @select="showDetailPopup" @hover="onBoardHover" @leave="hoverLeave()" @go-day="goToDate" />
@@ -220,7 +220,7 @@
     <!-- ============================================================
          DAY / WEEK — Time Grid
          ============================================================ -->
-    <div v-else class="flex-1 min-h-0 overflow-hidden rounded-2xl border border-border bg-surface">
+    <div v-else class="flex-1 min-h-0 overflow-hidden rounded-lg border border-border bg-surface">
       <div class="scroll-thin relative h-full overflow-auto" :class="isCompact ? 'snap-x snap-proximity' : ''" ref="gridContainer"
         @touchstart.passive="onSwipeStart" @touchend.passive="onSwipeEnd" @scroll.passive="hoverHide()">
         <div class="relative" :style="{ minWidth: gridMinWidth ? `${gridMinWidth}px` : undefined }">

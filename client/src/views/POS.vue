@@ -3,7 +3,7 @@
   <!-- En escritorio todo el POS es UNA sola tarjeta (encabezado + lista + resumen de cobro); lo que
        antes eran tarjetas sueltas ahora son secciones separadas por líneas finas. En móvil se
        mantiene plano, sin marco. -->
-  <div class="lg:flex lg:flex-col lg:h-[calc(100dvh-var(--header-total)-3rem)] lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:bg-surface lg:shadow-sm">
+  <div class="lg:flex lg:flex-col lg:h-[calc(100dvh-var(--header-total)-3rem)] lg:overflow-hidden lg:rounded-lg lg:border lg:border-border lg:bg-surface">
   <header class="mb-4 lg:mb-0 lg:shrink-0 lg:border-b lg:border-border-strong/60 lg:bg-bg-secondary/50 lg:px-4 lg:py-3">
     <div class="grid grid-cols-1 items-center gap-3 lg:grid-cols-[1fr_auto_1fr]">
       <div class="flex items-center gap-2 text-xs text-primary">
@@ -12,11 +12,11 @@
       </div>
 
       <div v-if="!isTiendaNiche(businessStore.nicheType)" class="flex justify-center">
-        <div class="flex rounded-xl border border-border bg-surface p-0.5 shadow-sm w-fit">
+        <div class="flex rounded-md border border-border bg-surface p-0.5 w-fit">
           <button
             v-if="businessStore.features.agenda"
             @click="showAppointmentsTab"
-            class="flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200"
+            class="flex items-center justify-center gap-1.5 rounded-[5px] px-3.5 py-1.5 text-sm font-medium transition-all duration-200"
             :class="tabButtonClass('appointment')"
           >
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
@@ -25,7 +25,7 @@
           <button
             v-if="businessStore.features.pos_direct_service_sale"
             @click="startDirectService"
-            class="flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200"
+            class="flex items-center justify-center gap-1.5 rounded-[5px] px-3.5 py-1.5 text-sm font-medium transition-all duration-200"
             :class="tabButtonClass('direct_service')"
           >
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
@@ -33,7 +33,7 @@
           </button>
           <button
             @click="startRetailOnly"
-            class="flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200"
+            class="flex items-center justify-center gap-1.5 rounded-[5px] px-3.5 py-1.5 text-sm font-medium transition-all duration-200"
             :class="tabButtonClass('retail_only')"
           >
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
@@ -42,7 +42,7 @@
           <button
             v-if="businessStore.hasCapability('pos.standalone_tips')"
             @click="startTip"
-            class="flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200"
+            class="flex items-center justify-center gap-1.5 rounded-[5px] px-3.5 py-1.5 text-sm font-medium transition-all duration-200"
             :class="tabButtonClass('tip')"
           >
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .672-3 1.5S10.343 11 12 11s3 .672 3 1.5-1.343 1.5-3 1.5m0-6c1.11 0 2.08.402 2.599 1M12 8V6.5m0 1.5v6m0 0V17m0-1.5c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -115,7 +115,7 @@
         </div>
 
         <!-- Formulario para agregar un servicio -->
-        <div class="rounded-xl bg-bg-secondary/50 p-3 sm:p-4">
+        <div class="rounded-lg bg-bg-secondary/50 p-3 sm:p-4">
           <div class="grid gap-3" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))">
             <div>
               <label class="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-secondary">

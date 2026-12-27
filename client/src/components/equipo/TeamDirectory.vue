@@ -1,5 +1,5 @@
 <template>
-  <section class="mb-5 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm lg:mb-6">
+  <section class="mb-5 overflow-hidden rounded-lg border border-border bg-surface lg:mb-6">
     <!-- Negocios de personal: activos / inactivos y búsqueda (como siempre, solo ahí) -->
     <div v-if="isStaffing" class="flex flex-col gap-3 border-b border-border-subtle px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
       <div class="scroll-thin -mx-1 flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto overflow-y-hidden px-1 pb-0.5" role="tablist" :aria-label="t('team.statusAria')">
@@ -13,7 +13,7 @@
           :value="search"
           type="text"
           :placeholder="t('team.search', { noun: singular })"
-          class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2.5 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
+          class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
           @input="emit('update:search', ($event.target as HTMLInputElement).value)"
         />
       </div>
@@ -21,9 +21,9 @@
 
     <!-- Resto de negocios: cuántos cobran cada forma de pago (solo informativo, igual que las tarjetas de antes) -->
     <div v-else class="flex flex-wrap items-center gap-2 border-b border-border-subtle px-3 py-2.5 sm:px-4" data-testid="pay-stats">
-      <span v-for="s in payStats" :key="s.label" class="inline-flex items-center gap-1.5 rounded-full bg-bg-secondary px-3 py-1.5 text-xs font-semibold text-text-secondary">
+      <span v-for="s in payStats" :key="s.label" class="inline-flex items-center gap-1.5 rounded-md bg-bg-secondary px-2.5 py-1 text-xs font-medium text-text-secondary">
         {{ s.label }}
-        <span class="rounded-full bg-surface px-1.5 text-[10px] font-bold tabular-nums text-text">{{ s.value }}</span>
+        <span class="rounded bg-surface px-1.5 text-[10px] font-semibold tabular-nums text-text">{{ s.value }}</span>
       </span>
     </div>
 
