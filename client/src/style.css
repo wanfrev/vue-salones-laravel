@@ -58,16 +58,6 @@
   --color-info: #7B9279;
   --color-info-light: #EBF1E9;
 
-  /* Arte vectorial japonés del Login (claro — papel de arroz y tinta sumi-e) */
-  --login-art-glow: rgba(123, 146, 121, 0.16);
-  --login-art-glow-2: rgba(186, 171, 146, 0.13);
-  --login-branch-ink: #2C312B;
-  --login-branch-soft: #4A5348;
-  --login-petal-deep: #7B9279;
-  --login-petal-mid: #A8BCA5;
-  --login-petal-light: #E6EFE4;
-  --login-stamen: #B38D4F;
-
   /* Cards botánicas del calendario (claro) */
   --cal-danger-bg: #fbf0ee;
   --cal-danger-border: rgba(180, 76, 67, 0.32);
@@ -141,16 +131,6 @@
   --color-danger-light: #412624;
   --color-info: #8FA48C;
   --color-info-light: #242D24;
-
-  /* Arte vectorial japonés del Login (oscuro — carbón mate y salvia luna) */
-  --login-art-glow: rgba(143, 164, 140, 0.14);
-  --login-art-glow-2: rgba(176, 160, 134, 0.06);
-  --login-branch-ink: #3E443E;
-  --login-branch-soft: #586257;
-  --login-petal-deep: #7A9477;
-  --login-petal-mid: #9EB59B;
-  --login-petal-light: #D9E4D7;
-  --login-stamen: #D6B472;
 
   /* Cards botánicas del calendario (oscuro) */
   --cal-danger-bg: #251919;
