@@ -7,7 +7,7 @@
     <p v-else-if="isError" class="py-8 text-center text-sm text-danger">{{ t('reports.receivables.error') }}</p>
 
     <template v-else-if="report">
-      <div class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border-subtle bg-border-subtle sm:grid-cols-3 lg:grid-cols-6">
+      <div class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-3 lg:grid-cols-6">
         <div v-for="b in AGING_BUCKETS" :key="b.key" class="bg-surface px-3 py-2.5">
           <p class="text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ bucketLabel(b.key) }}</p>
           <p class="text-base font-bold tabular-nums" :class="b.key === 'current' ? 'text-text' : report.totals[b.key] > 0 ? 'text-danger' : 'text-text'">
@@ -24,7 +24,7 @@
         {{ t('reports.receivables.none') }}
       </p>
 
-      <div v-else class="scroll-thin overflow-x-auto overflow-y-hidden rounded-xl border border-border-subtle">
+      <div v-else class="scroll-thin overflow-x-auto overflow-y-hidden rounded-lg border border-border-subtle">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-border-subtle bg-bg-secondary/30 text-left text-[11px] font-bold uppercase tracking-wider text-text-muted">

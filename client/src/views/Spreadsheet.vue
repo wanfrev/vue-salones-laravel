@@ -1,7 +1,7 @@
 <template>
   <FeatureGate :gate="{ capability: 'staffing.spreadsheet' }">
     <header class="mb-4 flex items-center gap-2">
-      <DocumentIcon class="h-4 w-4 shrink-0 text-primary" />
+      <NavGridIcon class="h-4 w-4 shrink-0 text-primary" />
       <h1 class="text-xl font-bold tracking-tight text-text sm:text-2xl">Spreadsheet</h1>
     </header>
 
@@ -16,7 +16,7 @@
 import { computed } from 'vue'
 import { useAuth } from '../composables/common/useAuth'
 import { FeatureGate } from '../components/common'
-import { DocumentIcon } from '@solar-icons/vue/linear'
+import { NavGridIcon } from '../components/layout/navIcons'
 import SpreadsheetAccessPanel from '../components/staffing/SpreadsheetAccessPanel.vue'
 import SpreadsheetGenerator from '../components/staffing/SpreadsheetGenerator.vue'
 

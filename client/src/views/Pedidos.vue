@@ -2,7 +2,7 @@
   <div>
     <header class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex min-w-0 items-center gap-2.5">
-        <BagIcon class="h-5 w-5 shrink-0 text-primary" />
+        <NavOrdersIcon class="h-5 w-5 shrink-0 text-primary" />
         <div class="min-w-0">
           <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">Pedidos online</h1>
           <p class="text-xs text-text-muted">Solicitudes recibidas desde tu catálogo público</p>
@@ -13,14 +13,14 @@
         <button
           v-if="businessStore.business?.catalog_enabled"
           type="button"
-          class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-semibold text-text shadow-xs transition-theme hover:bg-bg-secondary sm:flex-none"
+          class="flex flex-1 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-text transition-theme hover:bg-bg-secondary sm:flex-none"
           @click="copyPublicLink"
         >
           <span>Copiar link</span>
         </button>
         <button
           type="button"
-          class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover sm:flex-none"
+          class="flex flex-1 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover sm:flex-none"
           @click="catalogSettingsRef?.open()"
         >
           <span>Configurar catálogo</span>
@@ -31,7 +31,7 @@
     <!-- Aviso si catálogo público está desactivado -->
     <div
       v-if="!businessStore.business?.catalog_enabled"
-      class="mb-4 flex flex-col items-start justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center"
+      class="mb-4 flex flex-col items-start justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center"
     >
       <div>
         <p class="text-sm font-semibold text-text">Tu catálogo público aún está desactivado</p>
@@ -41,7 +41,7 @@
       </div>
       <button
         type="button"
-        class="shrink-0 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-text-inverse hover:bg-primary-hover"
+        class="shrink-0 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-text-inverse hover:bg-primary-hover"
         @click="catalogSettingsRef?.open()"
       >
         Activar ahora
@@ -49,17 +49,17 @@
     </div>
 
     <!-- Buscador y filtros -->
-    <section class="mb-5 overflow-hidden rounded-2xl border border-border bg-surface shadow-xs">
+    <section class="mb-5 overflow-hidden rounded-lg border border-border bg-surface">
       <div class="border-b border-border-subtle px-3.5 py-3">
         <input
           v-model="search"
           type="search"
           placeholder="Buscar por código (PED-0001), cliente o teléfono..."
-          class="w-full rounded-xl border border-border bg-bg-secondary/40 px-3.5 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface"
+          class="w-full rounded-md border border-border bg-bg-secondary/40 px-3.5 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface"
         />
       </div>
 
-      <div class="scroll-thin flex gap-1 overflow-x-auto px-2 sm:px-3">
+      <div class="scroll-thin flex gap-1 overflow-x-auto overflow-y-hidden px-2 sm:px-3">
         <button
           v-for="tab in statusTabs"
           :key="tab.value"
@@ -71,7 +71,7 @@
           {{ tab.label }}
           <span
             v-if="tab.value === 'pending' && pendingCount > 0"
-            class="ml-1.5 rounded-full bg-warning/15 px-1.5 py-0.5 text-[10px] font-bold text-warning"
+            class="ml-1.5 rounded bg-warning-light px-1.5 py-0.5 text-[10px] font-semibold text-warning tabular-nums"
           >
             {{ pendingCount }}
           </span>
@@ -82,10 +82,10 @@
 
     <!-- Lista -->
     <div v-if="isLoading" class="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-      <div v-for="n in 4" :key="n" class="h-48 animate-pulse rounded-2xl border border-border bg-surface" />
+      <div v-for="n in 4" :key="n" class="h-48 animate-pulse rounded-lg border border-border bg-surface" />
     </div>
 
-    <div v-else-if="orders.length === 0" class="rounded-2xl border border-border bg-surface px-4 py-14 text-center">
+    <div v-else-if="orders.length === 0" class="rounded-lg border border-border bg-surface px-4 py-14 text-center">
       <p class="text-sm font-semibold text-text">No hay pedidos en esta vista</p>
       <p class="mt-1 text-xs text-text-muted">
         Cuando un cliente arme un carrito en tu catálogo público, su pedido aparecerá aquí al instante.
@@ -142,7 +142,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { BagIcon } from '@solar-icons/vue/linear'
+import { NavOrdersIcon } from '../components/layout/navIcons'
 import { useBusinessStore } from '../store/business'
 import { useNotification } from '../composables/common/useNotification'
 import { useCatalogOrders, usePendingCatalogOrdersCount } from '../composables/catalog/useCatalogOrders'

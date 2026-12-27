@@ -213,7 +213,7 @@ const consumptionConvertedAmount = computed(() => {
   <Teleport to="body">
     <div v-if="ctx.showPaymentModal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" @click.self="emit('close')">
-      <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="w-full max-w-md rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
         <div class="mb-4">
           <h2 class="text-lg font-semibold text-text">{{ ctx.editingPaymentId ? 'Editar pago' : 'Registrar pago' }}</h2>
           <p class="text-sm text-text-muted">{{ ctx.editingPaymentId ? 'Modifica los datos del pago' : 'Registra un adelanto, sueldo o comisión pagada' }}</p>
@@ -243,7 +243,7 @@ const consumptionConvertedAmount = computed(() => {
 
           <div v-if="loadingBalance" class="text-center text-sm text-text-muted py-3">Cargando balance...</div>
 
-          <div v-else-if="balance" class="rounded-xl border border-border bg-bg-secondary/50 p-4 space-y-3">
+          <div v-else-if="balance" class="rounded-lg border border-border bg-bg-secondary/50 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-medium text-text-muted uppercase tracking-wide">Tipo de pago</span>
               <span class="text-sm font-semibold text-text">{{ formatPayType(balance.pay_type, balance.base_salary, balance.pay_percentage) }}</span>
@@ -350,7 +350,7 @@ const consumptionConvertedAmount = computed(() => {
               + Debitar consumo / deducción
             </button>
 
-            <div v-else class="rounded-xl border border-warning/20 bg-warning/5 p-4 space-y-3">
+            <div v-else class="rounded-lg border border-warning/20 bg-warning/5 p-4 space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-semibold text-text">Debitar consumo</span>
                 <button type="button" @click="cancelConsumption"

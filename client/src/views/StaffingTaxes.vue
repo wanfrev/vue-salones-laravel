@@ -2,17 +2,17 @@
   <FeatureGate :gate="{ capability: 'staffing.reports' }">
     <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-2">
-        <DocumentIcon class="h-4 w-4 shrink-0 text-primary" />
+        <NavDocumentIcon class="h-4 w-4 shrink-0 text-primary" />
         <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">{{ t('taxes.title') }}</h1>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button"
-          class="rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover"
+          class="rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
           @click="openAddInfo">
           {{ t('taxes.addInfo') }}
         </button>
         <button type="button"
-          class="rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text transition-theme hover:bg-bg-secondary"
+          class="rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold text-text transition-theme hover:bg-bg-secondary"
           @click="showEntities = !showEntities">
           {{ showEntities ? t('taxes.hideEntities') : t('taxes.manageEntities') }}
         </button>
@@ -32,7 +32,7 @@
       </div>
     </header>
 
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-border bg-surface">
       <div v-if="showEntities" class="border-b border-border-subtle px-3 py-3 sm:px-4">
         <p class="mb-1 text-sm font-semibold text-text">{{ t('taxes.entities.title') }}</p>
         <p class="mb-3 text-xs text-text-muted">
@@ -41,7 +41,7 @@
 
         <div v-if="entitiesCtx.entities.value.length" class="mb-3 flex flex-wrap gap-2">
           <span v-for="entity in entitiesCtx.entities.value" :key="entity.id"
-            class="flex items-center gap-1.5 rounded-full border border-border bg-bg-secondary px-3 py-1 text-xs font-medium text-text">
+            class="flex items-center gap-1.5 rounded-md border border-border bg-bg-secondary px-2.5 py-1 text-xs font-medium text-text">
             {{ entity.name }}
             <button type="button" :title="t('common.delete')" :aria-label="t('common.delete')" class="text-text-muted hover:text-danger" @click="removeEntity(entity.id)">
               <CloseCircleIcon class="h-3.5 w-3.5" />
@@ -54,10 +54,10 @@
           <div class="min-w-[200px] flex-1">
             <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted" for="new-entity-name">{{ t('taxes.col.name') }}</label>
             <input id="new-entity-name" v-model="newEntityName" type="text" required :placeholder="t('taxes.entities.placeholder')"
-              class="w-full rounded-xl border border-border bg-bg-secondary/40 px-3 py-2.5 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
+              class="w-full rounded-md border border-border bg-bg-secondary/40 px-3 py-2 text-sm text-text outline-none transition-colors placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15" />
           </div>
           <button type="submit" :disabled="entitiesCtx.isSaving.value"
-            class="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+            class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
             {{ t('taxes.entities.add') }}
           </button>
         </form>
@@ -73,9 +73,7 @@
       </div>
 
       <div v-else-if="report.employees.value.length === 0" class="flex flex-col items-center justify-center px-4 py-14 text-center">
-        <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-bg-secondary">
-          <DocumentIcon class="h-7 w-7 text-text-muted" />
-        </div>
+        <NavDocumentIcon class="mb-3 h-7 w-7 text-text-muted/70" />
         <p class="max-w-md text-sm text-text-muted">
           {{ t('taxes.empty', { year }) }}
         </p>
@@ -163,7 +161,7 @@
     <Teleport to="body">
       <div v-if="editProfileModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
         @click.self="editProfileModal = null">
-        <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+        <div class="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg">
           <div class="mb-4">
             <h2 class="text-lg font-semibold text-text">{{ t('taxes.edit.title') }}</h2>
             <p class="text-sm text-text-muted">{{ editProfileModal.employee.name }}</p>
@@ -202,7 +200,7 @@
                 {{ t('common.cancel') }}
               </button>
               <button type="submit"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover">
+                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
                 {{ t('taxes.edit.save') }}
               </button>
             </div>
@@ -215,7 +213,7 @@
     <Teleport to="body">
       <div v-if="globalFileModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
         @click.self="globalFileModal = null">
-        <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+        <div class="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg">
           <div class="mb-4">
             <h2 class="text-lg font-semibold text-text">{{ t('taxes.global.title') }}</h2>
             <p class="text-sm text-text-muted">{{ globalFileModal.employee.name }} · {{ year }}</p>
@@ -250,7 +248,7 @@
                 {{ t('common.cancel') }}
               </button>
               <button type="submit"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover">
+                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
                 {{ t('taxes.global.save') }}
               </button>
             </div>
@@ -263,7 +261,7 @@
     <Teleport to="body">
       <div v-if="cellModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
         @click.self="cellModal = null">
-        <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+        <div class="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg">
           <div class="mb-4">
             <h2 class="text-lg font-semibold text-text">{{ cellModal.entity.name }}</h2>
             <p class="text-sm text-text-muted">{{ cellModal.employee.name }} · {{ year }}</p>
@@ -305,7 +303,7 @@
                 {{ t('common.cancel') }}
               </button>
               <button type="submit" :disabled="report.saveMutation.isPending.value"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
                 {{ report.saveMutation.isPending.value ? t('common.saving') : t('common.save') }}
               </button>
             </div>
@@ -318,7 +316,7 @@
     <Teleport to="body">
       <div v-if="addInfoModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
         @click.self="closeAddInfo">
-        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl">
+        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg border border-border bg-surface p-6 shadow-lg">
           <div class="mb-4">
             <h2 class="text-lg font-semibold text-text">{{ t('taxes.add.title') }}</h2>
             <p class="text-sm text-text-muted">{{ t('taxes.add.subtitle', { year }) }}</p>
@@ -380,7 +378,7 @@
                 @change="onAddInfoFileChange" />
             </div>
 
-            <div v-if="report.entities.value.length" class="space-y-3 rounded-xl border border-border p-3">
+            <div v-if="report.entities.value.length" class="space-y-3 rounded-lg border border-border p-3">
               <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">{{ t('taxes.add.amountsTitle') }}</p>
               <div v-for="entity in report.entities.value" :key="entity.id" class="grid grid-cols-2 gap-2">
                 <div>
@@ -405,7 +403,7 @@
                 {{ t('common.cancel') }}
               </button>
               <button type="submit" :disabled="isSavingAddInfo || !addInfoForm.employeeId"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
                 {{ isSavingAddInfo ? t('common.saving') : t('common.save') }}
               </button>
             </div>
@@ -431,7 +429,8 @@ import { translateError } from '../lib/errors'
 import { useI18n } from '../i18n'
 import { equipoKeys, listEquipo } from '../services/equipoService'
 import type { StaffingAnnualTaxEmployeeRow, StaffingTaxEntityRow, StaffingAnnualTaxStatus } from '../services/staffing/staffingService'
-import { DocumentIcon, ArrowLeftIcon, ArrowRightIcon, CloseCircleIcon, PaperclipIcon } from '@solar-icons/vue/linear'
+import { ArrowLeftIcon, ArrowRightIcon, CloseCircleIcon, PaperclipIcon } from '@solar-icons/vue/linear'
+import { NavDocumentIcon } from '../components/layout/navIcons'
 
 const { authStore } = useAuth()
 const businessId = computed(() => authStore.businessId)

@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div v-if="state" ref="el" role="tooltip" data-testid="hover-card"
-      class="pointer-events-none fixed z-[95] w-64 rounded-xl border border-border bg-surface p-3 text-xs shadow-xl"
+      class="pointer-events-none fixed z-[95] w-64 rounded-lg border border-border bg-surface p-3 text-xs shadow-lg"
       :style="{ left: `${pos.x}px`, ...(pos.fromBottom ? { bottom: '8px' } : { top: `${pos.y}px` }), maxHeight: 'calc(100vh - 16px)', visibility: measured ? 'visible' : 'hidden' }">
       <div class="flex items-center justify-between gap-2 text-text-secondary">
         <span class="tabular-nums">{{ state.summary.timeRange }}</span>

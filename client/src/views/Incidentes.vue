@@ -3,19 +3,19 @@
     <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <DocumentIcon class="h-4 w-4 shrink-0 text-primary" />
+          <NavDocumentIcon class="h-4 w-4 shrink-0 text-primary" />
           <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">{{ t('incidents.title') }}</h1>
         </div>
         <p class="mt-0.5 text-xs text-text-muted">{{ t('incidents.subtitle') }}</p>
       </div>
       <button type="button"
-        class="shrink-0 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover"
+        class="shrink-0 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
         @click="openNew">
         {{ t('incidents.new') }}
       </button>
     </header>
 
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-border bg-surface">
       <div class="grid grid-cols-1 gap-3 border-b border-border-subtle px-3 py-3 sm:grid-cols-[14rem_14rem] sm:px-4">
         <div>
           <span class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('incidents.filter.company') }}</span>
@@ -36,9 +36,7 @@
         </div>
       </div>
       <div v-else-if="incidents.length === 0" class="flex flex-col items-center justify-center px-4 py-14 text-center">
-        <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-bg-secondary">
-          <DocumentIcon class="h-7 w-7 text-text-muted" />
-        </div>
+        <NavDocumentIcon class="mb-3 h-7 w-7 text-text-muted/70" />
         <p class="text-base font-medium text-text">{{ t('incidents.empty') }}</p>
       </div>
 
@@ -189,7 +187,8 @@ import { useStaffingIncidents } from '../composables/staffing/useStaffingInciden
 import IncidentFormModal from '../components/staffing/IncidentFormModal.vue'
 import IncidentSingleFileCell from '../components/staffing/IncidentSingleFileCell.vue'
 import IncidentFilesCell from '../components/staffing/IncidentFilesCell.vue'
-import { DocumentIcon, PenIcon, TrashBin2Icon } from '@solar-icons/vue/linear'
+import { PenIcon, TrashBin2Icon } from '@solar-icons/vue/linear'
+import { NavDocumentIcon } from '../components/layout/navIcons'
 
 const { authStore } = useAuth()
 const { t } = useI18n()

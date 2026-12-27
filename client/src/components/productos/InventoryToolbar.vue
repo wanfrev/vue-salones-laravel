@@ -7,7 +7,7 @@
           :value="search"
           type="text"
           :placeholder="placeholder"
-          class="w-full rounded-xl border border-border bg-bg-secondary/40 py-2.5 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
+          class="w-full rounded-md border border-border bg-bg-secondary/40 py-2 pl-9 pr-3 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
           @input="emit('update:search', ($event.target as HTMLInputElement).value)"
         />
       </div>

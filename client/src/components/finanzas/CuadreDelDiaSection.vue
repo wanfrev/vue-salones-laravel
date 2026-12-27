@@ -10,13 +10,13 @@
          abre y se cierra. -->
     <CurrencyBreakdown :data="incomeBreakdown" hide-close />
 
-    <div v-if="isLoading" class="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm" aria-busy="true">
+    <div v-if="isLoading" class="space-y-3 rounded-lg border border-border bg-surface p-4" aria-busy="true">
       <div class="h-3 w-40 animate-pulse rounded bg-bg-secondary"></div>
       <div class="h-3 w-64 animate-pulse rounded bg-bg-secondary"></div>
       <div class="h-3 w-52 animate-pulse rounded bg-bg-secondary"></div>
     </div>
 
-    <div v-else class="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div v-else class="divide-y divide-border-subtle overflow-hidden rounded-lg border border-border bg-surface">
       <!-- Por banco -- igual que en Reportes, anidado bajo el método al que pertenece. -->
       <div v-if="bankSections.length > 0" class="px-4 py-4">
         <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-text-secondary">Por Banco (Bs)</h3>
@@ -45,7 +45,7 @@
             ${{ formatCurrency(pendingCreditTotal) }}
           </span>
           <button v-if="pendingCreditTotal > 0" type="button" @click="$emit('view-creditos')"
-            class="rounded-lg px-3 py-1.5 text-xs font-semibold text-primary ring-1 ring-primary/30 transition-theme hover:bg-primary/10">
+            class="rounded-md px-3 py-1.5 text-xs font-semibold text-primary ring-1 ring-primary/30 transition-theme hover:bg-primary/10">
             Ver créditos
           </button>
         </div>

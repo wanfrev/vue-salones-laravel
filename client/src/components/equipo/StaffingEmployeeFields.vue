@@ -83,7 +83,7 @@
       </p>
 
       <div v-for="(assignment, index) in assignments" :key="index"
-        class="space-y-2 rounded-xl border border-border/70 bg-bg-secondary/20 p-3">
+        class="space-y-2 rounded-lg border border-border/70 bg-bg-secondary/20 p-3">
         <div class="flex items-start gap-2">
           <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
             <FormDropdown

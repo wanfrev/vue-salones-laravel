@@ -1,6 +1,6 @@
 <template>
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-    <div class="rounded-xl border border-border bg-surface p-4 lg:col-span-2">
+    <div class="rounded-lg border border-border bg-surface p-4 lg:col-span-2">
       <div class="mb-4 flex items-center justify-between">
         <div>
           <h3 class="text-base font-semibold text-text">Ingresos vs Gastos</h3>
@@ -28,7 +28,7 @@
       </div>
     </div>
 
-    <div class="rounded-xl border border-border bg-surface p-4">
+    <div class="rounded-lg border border-border bg-surface p-4">
       <div class="mb-4">
         <h3 class="text-base font-semibold text-text">Ingresos por Servicio</h3>
         <p class="text-sm text-text-muted">Distribución del mes</p>

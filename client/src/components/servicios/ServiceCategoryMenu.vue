@@ -2,14 +2,14 @@
   <div class="relative">
     <button
       type="button"
-      class="flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-medium text-text-secondary shadow-sm transition-theme hover:bg-bg-secondary hover:text-text"
+      class="flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary hover:text-text"
       title="Gestionar categorías"
       aria-label="Gestionar categorías"
       @click="open = !open"
     >
       <PenIcon class="h-4 w-4" />
     </button>
-    <div v-if="open" class="absolute right-0 top-full z-50 mt-1 w-64 overflow-hidden rounded-xl border border-border bg-surface shadow-lg sm:left-0 sm:right-auto" style="overflow: clip;">
+    <div v-if="open" class="absolute right-0 top-full z-50 mt-1 w-64 overflow-hidden rounded-lg border border-border bg-surface shadow-lg sm:left-0 sm:right-auto" style="overflow: clip;">
       <div class="border-b border-border-subtle px-3 py-2">
         <p class="text-[10px] font-bold uppercase tracking-wider text-text-muted">Gestionar categorías</p>
       </div>

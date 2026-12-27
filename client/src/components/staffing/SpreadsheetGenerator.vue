@@ -1,5 +1,5 @@
 <template>
-  <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <div class="overflow-hidden rounded-lg border border-border bg-surface">
     <div class="flex flex-wrap items-end justify-between gap-3 border-b border-border-subtle px-3 py-3 sm:px-4">
       <div class="min-w-[220px] max-w-sm flex-1">
         <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted" for="spreadsheet-company">
@@ -14,7 +14,7 @@
         />
       </div>
       <button v-if="isAdmin && selectedCompanyId" type="button"
-        class="rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-text transition-theme hover:bg-bg-secondary"
+        class="rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold text-text transition-theme hover:bg-bg-secondary"
         @click="openNewEmployee">
         {{ t('spreadsheet.addEmployee') }}
       </button>
@@ -77,7 +77,7 @@
       <div class="flex justify-end border-t border-border-subtle px-3 py-3 sm:px-4">
         <button
           type="button"
-          class="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="selectedEmployeeIds.length === 0"
           @click="handleGeneratePdf"
         >

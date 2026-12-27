@@ -64,7 +64,7 @@ const handleClear = async () => {
   <Teleport to="body">
     <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
       @click.self="emit('close')">
-      <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div class="w-full max-w-md rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-xl">
         <div class="mb-4">
           <h2 class="text-lg font-semibold text-text">Tasa para empleados</h2>
           <p class="text-sm text-text-muted">Esta tasa se usará SOLO para pagos de nómina, consumos/deuda y recibos de

@@ -12,7 +12,7 @@
             {{ t('recruiters.payroll.weekFrom') }}
           </label>
           <input id="my-rec-week" v-model="weekStart" type="date"
-            class="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15" />
+            class="rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15" />
         </div>
 
         <label class="flex items-center gap-2 pb-2 text-xs text-text-secondary cursor-pointer">
@@ -22,7 +22,7 @@
       </div>
     </header>
 
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-border bg-surface">
       <dl v-if="myRow" class="grid grid-cols-2 divide-x divide-border-subtle border-b border-border-subtle lg:grid-cols-4 [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0">
         <div class="px-4 py-3">
           <dt class="text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('recruiters.payroll.colCommission') }}</dt>
@@ -39,7 +39,7 @@
         <div class="px-4 py-3">
           <dt class="text-[11px] font-bold uppercase tracking-wider text-text-muted">{{ t('recruiters.payroll.colPayout') }}</dt>
           <dd class="mt-0.5">
-            <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold"
+            <span class="inline-flex rounded px-2 py-0.5 text-xs font-semibold"
               :class="myRow.payout ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'">
               {{ myRow.payout ? t('recruiters.payroll.statusPaid') : t('recruiters.payroll.statusPending') }}
             </span>
@@ -78,7 +78,7 @@
                 <span v-if="line.role" class="text-xs text-text-muted"> · {{ line.role }}</span>
               </td>
               <td class="px-3 py-2.5">
-                <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                <span class="rounded px-2 py-0.5 text-[11px] font-semibold"
                   :class="line.timesheetStatus === 'draft' ? 'bg-warning/10 text-warning' : 'bg-success/10 text-success'">
                   {{ t(`common.status.${line.timesheetStatus}` as MessageKey) }}
                 </span>

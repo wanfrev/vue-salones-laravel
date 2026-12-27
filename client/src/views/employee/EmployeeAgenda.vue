@@ -15,7 +15,7 @@
         <button
           @click="handleNewCita"
           :aria-label="`Nueva ${t.appointment?.toLowerCase() || 'cita'}`"
-          class="flex items-center gap-1 rounded-lg bg-primary px-1.5 py-2 text-sm font-semibold text-text-inverse shadow-lg shadow-primary/20 transition-theme hover:bg-primary-hover sm:gap-2 sm:px-4"
+          class="flex items-center gap-1 rounded-md bg-primary px-2 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover sm:gap-2 sm:px-3.5"
         >
           <AddCircleIcon class="h-4 w-4" />
           <span class="hidden sm:inline">Nueva {{ t.appointment?.toLowerCase() || 'cita' }}</span>
@@ -32,7 +32,7 @@
       </div>
     </template>
 
-    <section class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <section class="overflow-hidden rounded-lg border border-border bg-surface">
       <div class="flex flex-col gap-2 border-b border-border-subtle px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <header>
           <h2 class="text-base font-bold text-text sm:text-lg">Mis {{ t.appointment || 'cita' }}s</h2>
@@ -43,12 +43,12 @@
             type="date"
             :value="toISODate(selectedDate)"
             @change="selectedDate = new Date(($event.target as HTMLInputElement).value + 'T12:00:00')"
-            class="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15"
+            class="rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15"
           />
           <button
             v-if="!isToday"
             @click="goToToday"
-            class="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-text-secondary transition-theme hover:bg-bg-secondary hover:border-border-strong"
+            class="rounded-md border border-border bg-surface px-3 py-2 text-xs font-medium text-text-secondary transition-theme hover:bg-bg-secondary hover:border-border-strong"
           >
             Hoy
           </button>

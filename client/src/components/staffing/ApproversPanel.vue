@@ -8,7 +8,7 @@
     <p v-if="isLoading" class="mt-3 text-xs text-text-muted">{{ t('approvals.panel.loading') }}</p>
 
     <ul v-else class="mt-3 space-y-2">
-      <li v-for="a in approvers" :key="a.id" class="rounded-xl border border-border px-3 py-2.5">
+      <li v-for="a in approvers" :key="a.id" class="rounded-lg border border-border px-3 py-2.5">
         <div class="flex items-center gap-3">
           <span class="text-sm font-medium text-text">{{ a.name }}</span>
           <button type="button" class="ml-auto text-xs font-semibold text-primary hover:underline" @click="openManage(a.id)">
@@ -47,7 +47,7 @@
         class="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
         @click="adding = true">{{ t('approvals.panel.add') }}</button>
 
-      <form v-else class="max-w-md space-y-3 rounded-xl border border-border p-3" @submit.prevent="add">
+      <form v-else class="max-w-md space-y-3 rounded-lg border border-border p-3" @submit.prevent="add">
         <div>
           <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted" for="new-approver-name">{{ t('approvals.panel.name') }}</label>
           <input id="new-approver-name" v-model="form.name" type="text" maxlength="80" :class="inputClass" />

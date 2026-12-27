@@ -1,65 +1,73 @@
 <template>
-  <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight text-text">Requerimientos</h1>
-        <p class="text-sm text-text-muted mt-1">
+  <div class="space-y-4">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <NavDocumentIcon class="h-4 w-4 shrink-0 text-primary" />
+          <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">Requerimientos</h1>
+        </div>
+        <p class="mt-0.5 text-sm text-text-muted">
           Gestiona los productos faltantes o fallas en el inventario.
         </p>
       </div>
       <button
         @click="openModal()"
-        class="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-theme hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+        class="flex shrink-0 items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary/40"
       >
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
         Nuevo Requerimiento
       </button>
-    </div>
+    </header>
 
-    <!-- Filters -->
-    <div class="flex flex-wrap gap-2 border-b border-border pb-3">
-      <button
-        v-for="f in ['all', 'pending', 'purchased', 'cancelled']"
-        :key="f"
-        @click="filter = f"
-        class="rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-all border"
-        :class="filter === f
-          ? 'border-primary bg-primary text-white shadow-sm'
-          : 'border-border bg-bg-secondary text-text hover:border-border-strong hover:bg-bg-secondary/80'"
-      >
-        {{ filterLabel(f) }}
-      </button>
-    </div>
+    <section class="overflow-hidden rounded-lg border border-border bg-surface">
+      <!-- Filters -->
+      <div class="scroll-thin flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border-subtle px-2 sm:px-3" role="tablist" aria-label="Filtrar requerimientos">
+        <button
+          v-for="f in ['all', 'pending', 'purchased', 'cancelled']"
+          :key="f"
+          type="button"
+          role="tab"
+          :aria-selected="filter === f"
+          @click="filter = f"
+          class="relative shrink-0 whitespace-nowrap px-3 py-2.5 text-sm font-medium transition-colors"
+          :class="filter === f ? 'text-primary font-semibold' : 'text-text-secondary hover:text-text'"
+        >
+          {{ filterLabel(f) }}
+          <span v-if="filter === f" class="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />
+        </button>
+      </div>
 
-    <!-- Content -->
-    <div v-if="requirementsQuery.isLoading.value" class="py-12 text-center">
-      <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-r-transparent"></div>
-    </div>
-    <div v-else-if="requirementsQuery.isError.value" class="py-12 text-center text-danger">
-      <p>Error al cargar los requerimientos.</p>
-    </div>
-    <div v-else-if="filteredRequirements.length === 0" class="py-12 text-center text-text-muted">
-      <svg class="mx-auto h-12 w-12 text-border-strong mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-      </svg>
-      <p>No hay requerimientos registrados.</p>
-    </div>
-    
-    <div v-else class="rounded-xl border border-border bg-bg-primary shadow-sm overflow-hidden">
-      <table class="min-w-full divide-y divide-border">
-        <thead class="bg-bg-secondary">
-          <tr>
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary">Producto</th>
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary">Cantidad / Marcas</th>
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary">Precio Guía</th>
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary">Estado</th>
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary">Creado por</th>
-            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-text-secondary">Acciones</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-border bg-bg-primary">
+      <!-- Content -->
+      <div v-if="requirementsQuery.isLoading.value" class="divide-y divide-border-subtle" aria-busy="true">
+        <div v-for="i in 5" :key="i" class="flex items-center gap-4 px-4 py-4">
+          <div class="h-3 w-36 animate-pulse rounded bg-bg-secondary" />
+          <div class="h-3 w-20 animate-pulse rounded bg-bg-secondary" />
+          <div class="h-3 w-16 animate-pulse rounded bg-bg-secondary" />
+        </div>
+      </div>
+      <div v-else-if="requirementsQuery.isError.value" class="py-12 text-center text-sm text-danger">
+        <p>Error al cargar los requerimientos.</p>
+      </div>
+      <div v-else-if="filteredRequirements.length === 0" class="py-14 text-center text-text-muted">
+        <NavDocumentIcon class="mx-auto mb-3 h-8 w-8 text-text-muted/60" />
+        <p class="text-sm font-medium text-text">No hay requerimientos registrados.</p>
+      </div>
+
+      <div v-else class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-border-subtle">
+          <thead class="bg-bg-secondary/40">
+            <tr>
+              <th class="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-text-muted">Producto</th>
+              <th class="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-text-muted">Cantidad / Marcas</th>
+              <th class="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-text-muted">Precio Guía</th>
+              <th class="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-text-muted">Estado</th>
+              <th class="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-text-muted">Creado por</th>
+              <th class="px-4 py-2.5 text-right text-[11px] font-bold uppercase tracking-wider text-text-muted">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border-subtle bg-surface">
           <tr v-for="req in paginatedRequirements" :key="req.id" class="transition-colors hover:bg-bg-secondary/50">
             <td class="px-4 py-3">
               <p class="font-medium text-text">{{ req.name }}</p>
@@ -73,7 +81,7 @@
               {{ req.guide_price ? formatCurrency(req.guide_price) : '-' }}
             </td>
             <td class="px-4 py-3">
-              <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="statusColor(req.status)">
+              <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium" :class="statusColor(req.status)">
                 {{ statusLabel(req.status) }}
               </span>
             </td>
@@ -85,7 +93,7 @@
                 <button
                   v-if="req.status === 'pending'"
                   @click="updateStatus(req.id, 'purchased')"
-                  class="rounded-lg p-1.5 text-success hover:bg-success/10 transition-theme"
+                  class="rounded-md p-1.5 text-success hover:bg-success/10 transition-theme"
                   title="Marcar como comprado"
                 >
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -94,7 +102,7 @@
                 </button>
                 <button
                   @click="openModal(req)"
-                  class="rounded-lg p-1.5 text-text-muted hover:bg-bg-secondary hover:text-text transition-theme"
+                  class="rounded-md p-1.5 text-text-muted hover:bg-bg-secondary hover:text-text transition-theme"
                   title="Editar"
                 >
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -103,7 +111,7 @@
                 </button>
                 <button
                   @click="handleDelete(req.id)"
-                  class="rounded-lg p-1.5 text-danger hover:bg-danger/10 transition-theme"
+                  class="rounded-md p-1.5 text-danger hover:bg-danger/10 transition-theme"
                   title="Eliminar"
                 >
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -115,7 +123,8 @@
           </tr>
         </tbody>
       </table>
-    </div>
+      </div>
+    </section>
 
     <!-- Pagination -->
     <div v-if="filteredRequirements.length > 0" class="flex items-center justify-between rounded-lg border border-border bg-surface px-3 sm:px-4 py-2.5">
@@ -184,6 +193,7 @@ import { useBusinessStore } from '../store/business'
 import type { Requirement } from '../types/database'
 import RequirementFormModal from '../components/inventory/RequirementFormModal.vue'
 import { ArrowLeftIcon, ArrowRightIcon } from '@solar-icons/vue/linear'
+import { NavDocumentIcon } from '../components/layout/navIcons'
 
 const { requirementsQuery, updateRequirementStatus, deleteRequirement } = useRequirements()
 const businessStore = useBusinessStore()

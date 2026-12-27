@@ -3,7 +3,7 @@
     <!-- Selected client chip -->
     <div
       v-if="selectedClient"
-      class="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2"
+      class="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-[var(--color-nav-active)] px-3 py-2"
     >
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5 min-w-0">
@@ -24,7 +24,7 @@
       <button
         type="button"
         aria-label="Quitar cliente"
-        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface hover:text-text"
+        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-text"
         @click="clearSelectedClient"
       >
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -41,7 +41,7 @@
             v-model="localClientSearch"
             type="text"
             :placeholder="`Buscar ${clientLabelLower} por nombre, cédula o teléfono (opcional)...`"
-            class="w-full rounded-lg border border-border bg-surface pl-9 pr-3 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
+            class="w-full rounded-md border border-border bg-surface pl-9 pr-3 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
             @focus="showClientDropdown = true"
             @blur="onClientBlur"
             @input="onClientInput"
@@ -55,7 +55,7 @@
 
         <button
           type="button"
-          class="shrink-0 inline-flex items-center gap-1 rounded-lg border border-primary/35 bg-primary/10 px-2.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/15"
+          class="shrink-0 inline-flex items-center gap-1 rounded-md border border-primary/35 bg-[var(--color-nav-active)] px-2.5 py-2 text-xs font-semibold text-[var(--color-nav-active-text)] transition-colors hover:bg-primary/15"
           :title="`Crear nuevo ${clientLabelLower}`"
           @click="openCreateModal"
         >
@@ -68,7 +68,7 @@
 
       <div
         v-if="showClientDropdown && (clientSuggestions.length > 0 || trimmedSearch.length >= 2)"
-        class="absolute z-50 mt-1 w-full rounded-xl border border-border bg-surface shadow-lg max-h-60 overflow-y-auto touch-pan-y overscroll-contain"
+        class="absolute z-50 mt-1 w-full rounded-lg border border-border bg-surface shadow-md max-h-60 overflow-y-auto touch-pan-y overscroll-contain"
         style="overflow-x: clip; -webkit-overflow-scrolling: touch;"
       >
         <button
@@ -114,7 +114,7 @@
         v-model="localClientPhone"
         type="text"
         placeholder="Teléfono (opcional)..."
-        class="mt-2 w-full rounded-lg border border-border bg-surface pl-3 pr-3 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
+        class="mt-2 w-full rounded-md border border-border bg-surface pl-3 pr-3 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
         @input="$emit('update:client-phone', localClientPhone)"
       />
     </template>

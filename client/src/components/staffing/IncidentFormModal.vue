@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6" @click.self="emit('close')">
-      <div class="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div class="w-full max-w-lg rounded-lg border border-border bg-surface p-6 shadow-lg">
         <div class="mb-5">
           <h2 class="text-lg font-semibold text-text">{{ isEditing ? t('incidents.form.titleEdit') : t('incidents.form.titleNew') }}</h2>
         </div>
@@ -71,7 +71,7 @@
               {{ t('common.cancel') }}
             </button>
             <button type="submit" :disabled="saving"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+              class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               {{ saving ? t('common.saving') : t('common.save') }}
             </button>
           </div>

@@ -107,7 +107,7 @@
       </div>
 
       <!-- Agregar variante -->
-      <div class="rounded-xl border border-border bg-bg-secondary/40 p-4">
+      <div class="rounded-lg border border-border bg-bg-secondary/40 p-4">
         <h4 class="mb-3 text-sm font-semibold text-text">Agregar variante</h4>
         <div v-if="attributes.length === 0" class="text-sm text-text-muted">
           Primero crea al menos un atributo (ej: Talla o Color) arriba.
@@ -133,7 +133,7 @@
           <div class="flex justify-end">
             <button
               type="button"
-              class="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-lg shadow-primary/20 transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+              class="rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               :disabled="isCreatingVariant"
               @click="handleCreateVariant"
             >
@@ -144,7 +144,7 @@
       </div>
 
       <div class="flex justify-end border-t border-border pt-4">
-        <button type="button" class="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary" @click="close">
+        <button type="button" class="rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary" @click="close">
           Cerrar
         </button>
       </div>

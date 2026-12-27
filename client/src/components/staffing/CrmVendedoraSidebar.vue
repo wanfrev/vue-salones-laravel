@@ -1,10 +1,10 @@
 <template>
-  <div class="w-full shrink-0 self-start rounded-2xl border border-border bg-surface p-2 shadow-sm sm:w-64">
+  <div class="w-full shrink-0 self-start rounded-lg border border-border bg-surface p-2 sm:w-64">
     <button type="button"
-      class="mb-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors"
-      :class="modelValue === null ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:bg-bg-secondary'"
+      class="mb-1 flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors"
+      :class="modelValue === null ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]' : 'font-medium text-text-secondary hover:bg-bg-secondary/70 hover:text-text'"
       @click="emit('update:modelValue', null)">
-      <UsersGroupRoundedIcon class="h-4 w-4 shrink-0" />
+      <NavClientsIcon class="h-4 w-4 shrink-0" :class="modelValue === null ? 'text-primary' : 'text-text-muted'" />
       <span class="min-w-0 flex-1 truncate">{{ t('crm.sidebar.all') }}</span>
     </button>
 
@@ -13,11 +13,11 @@
     </div>
 
     <div v-for="v in vendedorasCtx.vendedoras.value" :key="v.id"
-      class="mb-1 flex w-full items-center gap-1 rounded-xl text-sm font-semibold uppercase transition-colors"
-      :class="modelValue === v.id ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:bg-bg-secondary'">
-      <button type="button" class="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left"
+      class="mb-1 flex w-full items-center gap-1 rounded-md text-sm uppercase transition-colors"
+      :class="modelValue === v.id ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]' : 'font-medium text-text-secondary hover:bg-bg-secondary/70 hover:text-text'">
+      <button type="button" class="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left"
         @click="emit('update:modelValue', v.id)">
-        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold normal-case text-primary">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-bg-secondary text-[10px] font-semibold normal-case text-text-secondary">
           {{ getInitials(v.name) }}
         </span>
         <span class="min-w-0 flex-1 truncate">{{ t('crm.sidebar.sales', { name: v.name }) }}</span>
@@ -32,7 +32,7 @@
     </div>
 
     <button type="button"
-      class="mt-1 flex w-full items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2.5 text-left text-sm font-semibold text-text-muted transition-colors hover:border-primary hover:text-primary"
+      class="mt-1 flex w-full items-center gap-2 rounded-md border border-dashed border-border px-2.5 py-2 text-left text-sm font-semibold text-text-muted transition-colors hover:border-primary hover:text-primary"
       @click="showNewModal = true">
       <AddCircleIcon class="h-4 w-4 shrink-0" />
       <span>{{ t('crm.sidebar.addSeller') }}</span>
@@ -53,7 +53,8 @@ import { getInitials } from '../../lib/formatters'
 import NuevaVendedoraModal from './NuevaVendedoraModal.vue'
 import { useI18n } from '../../i18n'
 import EditarVendedorModal from './EditarVendedorModal.vue'
-import { UsersGroupRoundedIcon, AddCircleIcon, PenIcon } from '@solar-icons/vue/linear'
+import { AddCircleIcon, PenIcon } from '@solar-icons/vue/linear'
+import { NavClientsIcon } from '../layout/navIcons'
 import type { VendedoraRow } from '../../services/leadsService'
 
 const props = defineProps<{

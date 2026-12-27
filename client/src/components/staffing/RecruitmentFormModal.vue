@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6" @click.self="emit('close')">
-      <form class="flex w-full max-w-lg max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl" @submit.prevent="handleSubmit">
+      <form class="flex w-full max-w-lg max-h-[90vh] flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-lg" @submit.prevent="handleSubmit">
         <div class="shrink-0 border-b border-border-subtle px-6 py-4">
           <h2 class="text-lg font-semibold text-text">
             {{ editing ? t('recruiters.form.editTitle') : t('recruiters.form.newTitle') }}
@@ -20,14 +20,14 @@
 
           <!-- Mode switcher: existing Team worker vs new candidate to link later -->
           <div>
-            <div class="inline-flex w-full divide-x divide-border overflow-hidden rounded-xl border border-border text-xs font-medium">
+            <div class="inline-flex w-full divide-x divide-border overflow-hidden rounded-md border border-border text-xs font-medium">
               <button type="button" class="flex-1 px-3 py-2 transition-colors"
-                :class="mode === 'existing' ? 'bg-primary/10 font-semibold text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
+                :class="mode === 'existing' ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
                 @click="switchMode('existing')">
                 {{ t('recruiters.form.modeExisting') }}
               </button>
               <button type="button" class="flex-1 px-3 py-2 transition-colors"
-                :class="mode === 'candidate' ? 'bg-primary/10 font-semibold text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
+                :class="mode === 'candidate' ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]' : 'text-text-secondary hover:bg-bg-secondary hover:text-text'"
                 @click="switchMode('candidate')">
                 {{ t('recruiters.form.modeCandidate') }}
               </button>
@@ -44,10 +44,10 @@
               required
             />
 
-            <div v-if="selectedWorker" class="rounded-xl border border-border-subtle bg-bg-secondary/40 px-3 py-2.5 text-xs">
+            <div v-if="selectedWorker" class="rounded-md border border-border-subtle bg-bg-secondary/40 px-3 py-2.5 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="font-semibold text-text">{{ selectedWorker.name }}</span>
-                <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                <span class="rounded px-2 py-0.5 text-[10px] font-semibold"
                   :class="selectedWorker.active ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'">
                   {{ selectedWorker.active ? t('recruiters.form.workerActive') : t('recruiters.workerInactiveBadge') }}
                 </span>
@@ -103,7 +103,7 @@
           </div>
 
           <!-- Admin-only optional per-recruitment commission override -->
-          <div v-if="isAdmin" class="rounded-xl border border-border bg-bg-secondary/30 p-3 space-y-3">
+          <div v-if="isAdmin" class="rounded-lg border border-border bg-bg-secondary/30 p-3 space-y-3">
             <label class="flex items-start gap-2 cursor-pointer">
               <input v-model="form.useCustomRate" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-border" />
               <span>
@@ -152,7 +152,7 @@
             {{ t('common.cancel') }}
           </button>
           <button type="submit" :disabled="isSaving || !canSubmit"
-            class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+            class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
             {{ isSaving ? t('common.saving') : t('common.save') }}
           </button>
         </div>

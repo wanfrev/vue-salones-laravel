@@ -11,9 +11,9 @@
       <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
         @click.self="handleBackdropClick">
         <!-- Backdrop -->
-        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="absolute inset-0 bg-black/50"></div>
 
-        <!-- Modal Container (own transition so the scale pop never runs together with the blurred backdrop's fade) -->
+        <!-- Modal Container -->
         <Transition
           enter-active-class="transition-[opacity,transform] duration-200 ease-out"
           enter-from-class="opacity-0 scale-95"
@@ -26,45 +26,43 @@
             role="dialog"
             aria-modal="true"
             :aria-label="title"
-            class="relative w-full overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl" style="overflow: clip;"
+            class="relative w-full overflow-hidden rounded-lg border border-border bg-surface shadow-xl" style="overflow: clip;"
             :class="sizeClasses[size]">
               <!-- Header -->
-              <div class="flex items-center justify-between border-b border-border px-6 py-4">
-                <div class="flex items-center gap-3">
-                  <div v-if="icon" :class="['flex h-10 w-10 items-center justify-center rounded-xl', iconBgClass]">
-                    <svg class="h-5 w-5" :class="iconColorClass" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="icon" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 class="text-lg font-semibold text-text">{{ title }}</h3>
-                    <p v-if="subtitle" class="text-sm text-text-muted">{{ subtitle }}</p>
+              <div class="flex items-center justify-between border-b border-border-subtle px-5 py-3.5">
+                <div class="flex min-w-0 items-center gap-2.5">
+                  <svg v-if="icon" class="h-5 w-5 shrink-0" :class="iconColorClass" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" :d="icon" />
+                  </svg>
+                  <div class="min-w-0">
+                    <h3 class="text-base font-semibold text-text">{{ title }}</h3>
+                    <p v-if="subtitle" class="text-xs text-text-muted">{{ subtitle }}</p>
                   </div>
                 </div>
                 <button v-if="showCloseButton" @click="close"
-                  class="rounded-lg p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text-secondary">
-                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  class="rounded-md p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
 
               <!-- Body -->
-              <div class="px-6 py-4 touch-pan-y overscroll-contain" :class="{ 'max-h-[60vh] overflow-y-auto': scrollable }" style="-webkit-overflow-scrolling: touch;">
+              <div class="px-5 py-4 touch-pan-y overscroll-contain" :class="{ 'max-h-[60vh] overflow-y-auto': scrollable }" style="-webkit-overflow-scrolling: touch;">
                 <slot />
               </div>
 
               <!-- Footer -->
               <div v-if="showFooter"
-                class="flex items-center justify-end gap-3 border-t border-border bg-bg-secondary px-6 py-4">
+                class="flex items-center justify-end gap-2 border-t border-border-subtle bg-bg/50 px-5 py-3">
                 <slot name="footer">
                   <button v-if="showCancelButton" @click="handleCancel"
-                    class="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary"
+                    class="rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary"
                     :disabled="isLoading">
                     {{ cancelText }}
                   </button>
                   <button v-if="showConfirmButton" type="button" @click="handleConfirm"
-                    class="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-text-inverse transition-theme disabled:opacity-50"
+                    class="flex items-center gap-2 rounded-md px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme disabled:opacity-50"
                     :class="confirmButtonClass" :disabled="isLoading || isConfirmDisabled">
                     <svg v-if="isLoading" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -139,28 +137,23 @@ const sizeClasses: Record<ModalSize, string> = {
   full: 'max-w-[90vw]',
 }
 
-const variantClasses: Record<ModalVariant, { bg: string; text: string }> = {
-  default: { bg: 'bg-primary-light', text: 'text-primary' },
-  danger: { bg: 'bg-danger-light', text: 'text-danger' },
-  warning: { bg: 'bg-warning-light', text: 'text-warning' },
-  success: { bg: 'bg-success-light', text: 'text-success' },
+const variantClasses: Record<ModalVariant, string> = {
+  default: 'text-primary',
+  danger: 'text-danger',
+  warning: 'text-warning',
+  success: 'text-success',
 }
 
 const confirmButtonClasses: Record<ModalVariant, string> = {
-  default: 'bg-primary hover:bg-primary-hover shadow-lg shadow-primary/25',
-  danger: 'bg-danger hover:bg-danger-hover shadow-lg shadow-danger/25',
-  warning: 'bg-warning hover:bg-warning-hover shadow-lg shadow-warning/25',
-  success: 'bg-success hover:bg-success-hover shadow-lg shadow-success/25',
+  default: 'bg-primary hover:bg-primary-hover',
+  danger: 'bg-danger hover:bg-danger-hover',
+  warning: 'bg-warning hover:bg-warning-hover',
+  success: 'bg-success hover:bg-success-hover',
 }
-
-const iconBgClass = computed(() => {
-  if (!props.icon) return ''
-  return variantClasses[props.variant].bg
-})
 
 const iconColorClass = computed(() => {
   if (!props.icon) return ''
-  return variantClasses[props.variant].text
+  return variantClasses[props.variant]
 })
 
 const confirmButtonClass = computed(() => confirmButtonClasses[props.variant])

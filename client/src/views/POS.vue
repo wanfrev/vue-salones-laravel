@@ -7,8 +7,8 @@
   <header class="mb-4 lg:mb-0 lg:shrink-0 lg:border-b lg:border-border-strong/60 lg:bg-bg-secondary/50 lg:px-4 lg:py-3">
     <div class="grid grid-cols-1 items-center gap-3 lg:grid-cols-[1fr_auto_1fr]">
       <div class="flex items-center gap-2 text-xs text-primary">
-        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" /></svg>
-        <span class="font-medium uppercase tracking-wider">Punto de Venta</span>
+        <NavPosIcon class="h-4 w-4 shrink-0" />
+        <span class="font-semibold uppercase tracking-wider">Punto de Venta</span>
       </div>
 
       <div v-if="!isTiendaNiche(businessStore.nicheType)" class="flex justify-center">
@@ -69,7 +69,7 @@
           @cancel="cancelHeldSaleAction"
         />
         <button type="button" title="Configurar impresora térmica"
-          class="rounded-lg border border-border bg-surface p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary"
+          class="rounded-md border border-border bg-surface p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary"
           @click="showPrinterSettings = true">
           <PrinterIcon class="h-4 w-4" />
         </button>
@@ -87,7 +87,7 @@
 
   <PrinterSettingsModal v-if="showPrinterSettings" @close="showPrinterSettings = false" />
 
-  <div v-if="queryError" class="mb-4 rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger lg:mx-4 lg:mt-3">Error al cargar citas: {{ queryError }}</div>
+  <div v-if="queryError" class="mb-4 rounded-lg border border-danger/30 bg-danger/5 p-3 text-sm text-danger lg:mx-4 lg:mt-3">Error al cargar citas: {{ queryError }}</div>
 
   <div
     class="grid grid-cols-1 gap-4 lg:gap-0 lg:flex-1 lg:min-h-0"
@@ -99,7 +99,7 @@
       <div v-if="activeSaleType === 'direct_service'" class="space-y-4 mb-4 border-b border-border pb-4">
         <div class="flex items-center justify-between gap-2 border-b border-border pb-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
               <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
@@ -124,7 +124,7 @@
               <select
                 v-model="pendingServiceId"
                 @change="onPendingServiceChange"
-                class="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text outline-none focus:border-primary"
+                class="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
               >
                 <option value="" disabled>Selecciona un servicio</option>
                 <option v-for="s in posServiciosList" :key="s.id" :value="s.id">
@@ -143,7 +143,7 @@
                 min="0"
                 v-model.number="pendingServicePrice"
                 placeholder="0.00"
-                class="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text font-medium outline-none focus:border-primary"
+                class="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text font-medium outline-none focus:border-primary"
               />
             </div>
 
@@ -153,7 +153,7 @@
               </label>
               <select
                 v-model="pendingEmployeeId"
-                class="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text outline-none focus:border-primary"
+                class="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
               >
                 <option value="" disabled>Selecciona empleado</option>
                 <option v-for="e in posEmpleadosList" :key="e.id" :value="e.id">
@@ -168,7 +168,7 @@
               </label>
               <select
                 v-model="pendingAssistantId"
-                class="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text outline-none focus:border-primary"
+                class="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
               >
                 <option value="">Sin asistente</option>
                 <option v-for="e in posEmpleadosList.filter((x: any) => x.id !== pendingEmployeeId)" :key="e.id" :value="e.id">
@@ -181,7 +181,7 @@
           <button
             @click="addDirectServiceToList"
             :disabled="!pendingServiceId || !pendingEmployeeId || pendingServicePrice < 0"
-            class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-text-inverse transition-all hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+            class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-text-inverse transition-all hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
             Agregar servicio a la cuenta
@@ -253,7 +253,7 @@
       <!-- STANDALONE TIP PANEL -->
       <div v-if="activeSaleType === 'tip'" class="space-y-4 mb-4">
         <div class="flex items-center gap-2.5 border-b border-border pb-3">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
             <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .672-3 1.5S10.343 11 12 11s3 .672 3 1.5-1.343 1.5-3 1.5m0-6c1.11 0 2.08.402 2.599 1M12 8V6.5m0 1.5v6m0 0V17m0-1.5c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -273,7 +273,7 @@
           </label>
           <select
             v-model="tipEmployeeId"
-            class="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text outline-none focus:border-primary"
+            class="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
           >
             <option value="" disabled>Selecciona a quién se le da la propina</option>
             <option v-for="e in posEmpleadosList" :key="e.id" :value="e.id">
@@ -286,18 +286,18 @@
       <div v-if="activeSaleType === 'retail_only'" class="flex flex-col h-full space-y-3">
         <div
           v-if="activeCatalogOrder"
-          class="flex items-center justify-between gap-2 rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2.5 text-xs"
+          class="flex items-center justify-between gap-2 rounded-md border border-primary/35 bg-primary/10 px-3.5 py-2 text-xs"
         >
           <div class="min-w-0">
             <span class="font-bold text-primary">Pedido {{ activeCatalogOrder.order_code }}</span>
             <span class="text-text-secondary"> · {{ activeCatalogOrder.customer_name }}</span>
-            <span v-if="activeCatalogOrder.stock_reserved" class="ml-1.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+            <span v-if="activeCatalogOrder.stock_reserved" class="ml-1.5 rounded bg-[var(--color-nav-active)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-nav-active-text)]">
               Stock apartado
             </span>
           </div>
           <button
             type="button"
-            class="shrink-0 rounded-lg px-2 py-1 font-semibold text-text-muted transition-colors hover:bg-surface hover:text-text"
+            class="shrink-0 rounded-md px-2 py-1 font-semibold text-text-muted transition-colors hover:bg-surface hover:text-text"
             @click="clearActiveCatalogOrder"
           >
             Quitar
@@ -492,7 +492,7 @@
   <button
     v-if="isMobile && !mobilePaymentOpen && hasPaymentContext"
     @click="mobilePaymentOpen = true"
-    class="fixed bottom-4 right-4 z-20 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-text-inverse shadow-lg shadow-primary/25 transition-theme hover:bg-primary-hover lg:hidden"
+    class="fixed bottom-4 right-4 z-20 flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-md transition-theme hover:bg-primary-hover lg:hidden"
   >
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
       <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -564,6 +564,7 @@ import { useAppointmentMutations } from '../composables/agenda/useAppointmentMut
 import { printReceipt, type ReceiptData } from '../lib/receiptPrinter'
 import PrinterSettingsModal from '../components/pos/PrinterSettingsModal.vue'
 import { StarIcon, DollarIcon, UserIcon, UsersGroupRoundedIcon, PrinterIcon } from '@solar-icons/vue/linear'
+import { NavPosIcon } from '../components/layout/navIcons'
 import type { PaymentMethod } from '../types/database'
 import type { Cita } from '../types/cita'
 
@@ -1034,7 +1035,7 @@ const upcomingAppointments = computed(() => filteredAppointments.value.filter(a 
 
 const tabButtonClass = (tab: typeof activeSaleType.value) =>
   activeSaleType.value === tab
-    ? 'bg-primary text-text-inverse shadow-sm'
+    ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]'
     : 'text-text-secondary hover:text-text hover:bg-bg-secondary'
 
 const showAppointmentsTab = () => {

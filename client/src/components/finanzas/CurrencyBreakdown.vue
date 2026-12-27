@@ -42,7 +42,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <div class="overflow-hidden rounded-lg border border-border bg-surface">
     <div class="flex items-center justify-between border-b border-border-subtle px-4 py-3">
       <div class="flex items-center gap-2">
         <svg class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

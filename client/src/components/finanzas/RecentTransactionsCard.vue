@@ -1,5 +1,5 @@
 <template>
-  <div class="mb-4 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <div class="mb-4 overflow-hidden rounded-lg border border-border bg-surface">
     <div class="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
       <div class="min-w-0">
         <h3 class="text-sm font-semibold text-text">Transacciones Recientes</h3>

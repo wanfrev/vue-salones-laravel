@@ -53,7 +53,7 @@ const handleSubmit = async () => {
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
       @click.self="emit('close')"
     >
-      <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="w-full max-w-md rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
         <div class="mb-4">
           <h2 class="text-lg font-semibold text-text">Debitar consumo</h2>
           <p class="text-sm text-text-muted">Registra un monto o un producto consumido por el empleado</p>

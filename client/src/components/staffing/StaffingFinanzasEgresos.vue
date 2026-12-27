@@ -1,6 +1,6 @@
 <template>
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-border bg-surface">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-3">
         <div class="min-w-0">
           <p class="text-sm font-semibold text-text">{{ t('finance.staffing.payrollTitle') }}</p>
@@ -49,7 +49,7 @@
       </div>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-border bg-surface">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-3">
         <p class="text-sm font-semibold text-text">{{ t('finance.staffing.weeklyExpensesTitle') }}</p>
         <div class="flex items-center gap-2 text-xs text-text-muted">

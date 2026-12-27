@@ -2,7 +2,7 @@
   <SettingsSection :title="section.title" :description="section.description">
     <template #actions>
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover"
+        class="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
         @click="ctx.openNew()"
       >
         <AddCircleIcon class="h-3.5 w-3.5" />
@@ -30,12 +30,12 @@
     <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <div
         v-for="branch in ctx.branches.value" :key="branch.id"
-        class="card-hairline group rounded-xl p-4 transition-all duration-200 hover:border-border-strong"
+        class="group rounded-lg border border-border bg-surface p-4 transition-colors hover:border-border-strong"
       >
         <div class="mb-2 flex items-start justify-between">
           <div class="flex min-w-0 items-center gap-2.5">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-500">
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--color-nav-active)] text-[var(--color-nav-active-text)]">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5a7.5 7.5 0 1115 0c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5z" />
                 <circle cx="12" cy="10.5" r="3" />
               </svg>
@@ -45,7 +45,7 @@
               <p v-if="branch.address" class="truncate text-xs text-text-muted">{{ branch.address }}</p>
             </div>
           </div>
-          <span v-if="branch.is_default" class="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">Principal</span>
+          <span v-if="branch.is_default" class="shrink-0 rounded-md bg-[var(--color-nav-active)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-nav-active-text)]">Principal</span>
         </div>
 
         <p v-if="branch.phone" class="mb-3 flex items-center gap-1.5 text-xs text-text-muted">
@@ -55,13 +55,13 @@
 
         <div class="flex gap-2">
           <button
-            class="flex-1 rounded-lg border border-border py-1.5 text-xs font-medium text-text-secondary transition-theme hover:bg-surface-elevated hover:text-text"
+            class="flex-1 rounded-md border border-border py-1.5 text-xs font-medium text-text-secondary transition-theme hover:bg-surface-elevated hover:text-text"
             @click="ctx.openEdit(branch)"
           >Editar</button>
           <button
             v-if="!branch.is_default"
             :disabled="ctx.deleteMutation.isPending.value"
-            class="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-theme hover:border-danger/30 hover:bg-danger/10 hover:text-danger disabled:opacity-50"
+            class="rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-theme hover:border-danger/30 hover:bg-danger/10 hover:text-danger disabled:opacity-50"
             title="Eliminar sucursal" aria-label="Eliminar sucursal"
             @click="ctx.handleDelete(branch.id)"
           >

@@ -1,7 +1,7 @@
 <template>
   <AppLayout>
     <div class="space-y-4">
-      <header class="rounded-xl border border-border bg-surface p-4">
+      <header class="rounded-lg border border-border bg-surface p-4">
         <div class="flex items-center gap-3">
           <button
             type="button"
@@ -18,7 +18,7 @@
         </div>
       </header>
 
-      <div class="overflow-hidden rounded-xl border border-border bg-surface">
+      <div class="overflow-hidden rounded-lg border border-border bg-surface">
         <div class="border-b border-border bg-bg-secondary px-4 py-3">
           <h3 class="text-sm font-semibold text-text">Todos los pagos</h3>
         </div>

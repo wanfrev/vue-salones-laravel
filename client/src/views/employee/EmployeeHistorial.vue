@@ -32,7 +32,7 @@
         <p class="text-sm text-text-muted">Aún no tienes servicios realizados.</p>
       </div>
 
-      <div v-else class="overflow-hidden rounded-xl border border-border bg-surface">
+      <div v-else class="overflow-hidden rounded-lg border border-border bg-surface">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-border bg-bg-secondary">

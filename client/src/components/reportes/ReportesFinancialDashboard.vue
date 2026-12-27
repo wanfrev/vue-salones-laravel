@@ -1,44 +1,44 @@
 <template>
-  <section class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <section class="overflow-hidden rounded-lg border border-border bg-surface">
     <!-- Selector de período -->
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border-subtle px-3 py-2.5 sm:px-4">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div class="inline-flex divide-x divide-border overflow-hidden rounded-xl border border-border text-xs font-medium">
+        <div class="inline-flex divide-x divide-border overflow-hidden rounded-md border border-border text-xs font-medium">
           <button
             v-for="p in periods" :key="p.value"
             @click="selectedPeriod = p.value"
-            :class="['px-3 py-2 transition-colors', selectedPeriod === p.value ? 'bg-primary/10 font-semibold text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text']"
+            :class="['px-3 py-2 transition-colors', selectedPeriod === p.value ? 'bg-[var(--color-nav-active)] font-semibold text-[var(--color-nav-active-text)]' : 'text-text-secondary hover:bg-bg-secondary hover:text-text']"
           >{{ p.label }}</button>
         </div>
         <div class="flex items-center gap-1">
-          <button v-if="selectedPeriod !== 'custom'" @click="goPrev" class="rounded-lg p-2 text-text-muted transition-colors hover:bg-bg-secondary hover:text-text" title="Anterior" aria-label="Anterior">
+          <button v-if="selectedPeriod !== 'custom'" @click="goPrev" class="rounded-md p-2 text-text-muted transition-colors hover:bg-bg-secondary hover:text-text" title="Anterior" aria-label="Anterior">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
           </button>
           <input
             v-if="selectedPeriod === 'month'"
             v-model="selectedMonth"
             type="month"
-            class="w-[140px] rounded-xl border border-border bg-surface px-2 py-2 text-center text-xs text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15"
+            class="w-[140px] rounded-md border border-border bg-surface px-2 py-1.5 text-center text-xs text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15"
           />
           <template v-else>
             <input
               type="date"
               :value="customFrom"
               @change="customFrom = ($event.target as HTMLInputElement).value"
-              class="w-[130px] rounded-xl border border-border bg-surface px-2 py-2 text-center text-xs text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15"
+              class="w-[130px] rounded-md border border-border bg-surface px-2 py-1.5 text-center text-xs text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
             <span class="text-xs text-text-muted">—</span>
             <input
               type="date"
               :value="customTo"
               @change="customTo = ($event.target as HTMLInputElement).value"
-              class="w-[130px] rounded-xl border border-border bg-surface px-2 py-2 text-center text-xs text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15"
+              class="w-[130px] rounded-md border border-border bg-surface px-2 py-1.5 text-center text-xs text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </template>
-          <button v-if="selectedPeriod !== 'custom'" @click="goNext" class="rounded-lg p-2 text-text-muted transition-colors hover:bg-bg-secondary hover:text-text" title="Siguiente" aria-label="Siguiente">
+          <button v-if="selectedPeriod !== 'custom'" @click="goNext" class="rounded-md p-2 text-text-muted transition-colors hover:bg-bg-secondary hover:text-text" title="Siguiente" aria-label="Siguiente">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
           </button>
-          <button type="button" class="ml-1 rounded-lg px-3 py-2 text-xs font-semibold text-primary transition-theme hover:bg-primary/10" @click="resetToCurrent">{{ selectedPeriod === 'custom' ? 'Hoy' : 'Ahora' }}</button>
+          <button type="button" class="ml-1 rounded-md px-3 py-1.5 text-xs font-semibold text-primary transition-theme hover:bg-primary/10" @click="resetToCurrent">{{ selectedPeriod === 'custom' ? 'Hoy' : 'Ahora' }}</button>
         </div>
       </div>
       <span v-if="summary" class="text-xs text-text-muted">{{ summary.meta.reports_count }} reporte(s) en el período</span>

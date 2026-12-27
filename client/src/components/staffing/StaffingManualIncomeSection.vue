@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded-xl border border-border bg-surface p-3">
+  <div class="rounded-lg border border-border bg-surface p-3">
     <div class="mb-3 flex items-center justify-between gap-3">
       <p class="text-sm font-semibold text-text">{{ t('finance.manual.title') }}</p>
       <button type="button"

@@ -5,7 +5,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
       @click.self="emit('close')"
     >
-      <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div class="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg">
         <div class="mb-4">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-semibold text-text">{{ t('invoiceModal.generateTitle') }}</h2>
@@ -24,7 +24,7 @@
           </p>
         </div>
 
-        <div v-if="companyName || total !== undefined" class="mb-4 rounded-xl border border-border bg-bg-secondary/40 p-3 text-xs space-y-1">
+        <div v-if="companyName || total !== undefined" class="mb-4 rounded-lg border border-border bg-bg-secondary/40 p-3 text-xs space-y-1">
           <div v-if="companyName" class="flex justify-between">
             <span class="text-text-muted">{{ t('invoiceModal.company') }}</span>
             <span class="font-medium text-text">{{ companyName }}</span>
@@ -69,7 +69,7 @@
             <button
               type="submit"
               :disabled="isGenerating || !invoiceNumber.trim()"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+              class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {{ isGenerating ? t('hours.generating') : t('hours.generateInvoice') }}
             </button>

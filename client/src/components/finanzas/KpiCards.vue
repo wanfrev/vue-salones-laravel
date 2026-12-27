@@ -1,5 +1,5 @@
 <template>
-  <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <div class="overflow-hidden rounded-lg border border-border bg-surface">
     <!-- Celdas separadas por líneas finas: una tarjeta, no una por indicador -->
     <div class="-mb-px -mr-px grid grid-cols-1 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
 

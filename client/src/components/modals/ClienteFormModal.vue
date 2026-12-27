@@ -62,7 +62,7 @@
             />
             <button
               type="button"
-              class="mb-[1.625rem] shrink-0 rounded-xl border border-border px-3 py-2.5 text-sm text-text-secondary transition-theme hover:bg-bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
+              class="mb-[1.625rem] shrink-0 rounded-md border border-border px-3 py-2 text-sm text-text-secondary transition-theme hover:bg-bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
               :disabled="!formData.name.trim()"
               title="Sugerir código a partir del nombre"
               @click="suggestCode"

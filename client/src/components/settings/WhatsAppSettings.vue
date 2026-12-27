@@ -1,6 +1,6 @@
 <template>
   <!-- Estado explícito: dónde estás parado y qué falta -->
-  <div class="mb-6 rounded-xl border p-4"
+  <div class="mb-6 rounded-lg border p-4"
     :class="statusLevel === 'ready' ? 'border-success/30 bg-success/5' : 'border-border bg-bg-secondary/30'">
     <div class="flex items-start gap-3">
       <div class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
@@ -55,7 +55,7 @@
         <template v-if="!isSharedNumber">
           <label class="block text-sm font-medium text-text-secondary mb-1.5">Sucursal</label>
           <select v-model="selectedBranchIdModel"
-            class="w-full max-w-xs rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            class="w-full max-w-xs rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
             <option v-for="b in businessStore.branches" :key="b.id" :value="b.id">{{ b.name }}</option>
           </select>
         </template>
@@ -81,7 +81,7 @@
           <div v-if="config.whatsapp_instance_id && (isPendingState || isDisconnectedState)"
             class="flex flex-col items-center gap-3 p-4 rounded-lg bg-bg-secondary/30">
             <p class="text-sm font-medium text-text">Escanea el código QR con WhatsApp</p>
-            <div v-if="qrCode" class="bg-white p-3 rounded-xl">
+            <div v-if="qrCode" class="bg-white p-3 rounded-lg">
               <img :src="qrCode" alt="QR WhatsApp" class="w-52 h-52" />
             </div>
             <div v-else class="flex items-center justify-center w-52 h-52">
@@ -227,7 +227,7 @@
         <div>
           <label class="block text-sm font-medium text-text-secondary mb-1.5">Tipo</label>
           <select v-model="templateForm.type"
-            class="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            class="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
             <option value="appointment_reminder">Recordatorio de cita</option>
             <option value="appointment_confirmation">Confirmación de cita</option>
             <option value="follow_up">Seguimiento post-cita</option>
@@ -240,7 +240,7 @@
         </label>
         <input v-model.number="templateForm.offset_hours" type="number" min="0" max="720" step="0.5"
           :placeholder="templateForm.type === 'follow_up' ? 'Ej: 2' : 'Ej: 24'"
-          class="w-32 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          class="w-32 rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
         <p class="text-xs text-text-muted mt-1.5">
           {{ templateForm.type === 'follow_up'
             ? 'Se envía cuando pasan estas horas desde el fin programado de la cita — ej. "ven a recoger a tu mascota".'
@@ -250,7 +250,7 @@
       <div>
         <label class="block text-sm font-medium text-text-secondary mb-1.5">Mensaje</label>
         <textarea v-model="templateForm.body" rows="5" placeholder="Escribe tu mensaje... usa {cliente}, {servicio}, {dia}, {fecha}, etc."
-          class="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"></textarea>
+          class="w-full rounded-md border border-border bg-surface px-3.5 py-2.5 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"></textarea>
         <p class="text-xs text-text-muted mt-1.5">
           <span class="font-medium">Variables disponibles:</span>
           <span v-for="v in availableVariables" :key="v.key"

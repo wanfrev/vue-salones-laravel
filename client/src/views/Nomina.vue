@@ -2,7 +2,7 @@
   <FeatureGate :gate="{ capability: 'staffing.timesheets' }">
     <header class="mb-4">
       <div class="flex items-center gap-2">
-        <WalletMoneyIcon class="h-4 w-4 shrink-0 text-primary" />
+        <NavWalletIcon class="h-4 w-4 shrink-0 text-primary" />
         <h1 class="text-xl font-bold tracking-tight text-text sm:text-2xl">{{ t('nomina.title') }}</h1>
       </div>
       <p class="mt-1 max-w-3xl text-sm text-text-muted">
@@ -10,7 +10,7 @@
       </p>
     </header>
 
-    <section class="rounded-2xl border border-border bg-surface p-4 shadow-sm lg:p-6">
+    <section class="rounded-lg border border-border bg-surface p-4 lg:p-6">
       <StaffingHoursPanel :business-id="businessId" :initial-company-id="initialCompanyId" :initial-week-start="initialWeekStart" :initial-project-id="initialProjectId" />
     </section>
 
@@ -21,7 +21,7 @@
       :initial-week-start="initialWeekStart"
     />
 
-    <section v-if="businessStore.features.staffing_approval_stamp" class="mt-4 rounded-2xl border border-border bg-surface p-4 shadow-sm lg:p-6">
+    <section v-if="businessStore.features.staffing_approval_stamp" class="mt-4 rounded-lg border border-border bg-surface p-4 lg:p-6">
       <div class="mb-5">
         <h2 class="text-sm font-semibold text-text">{{ t('nomina.approvers.title') }}</h2>
         <p class="mt-0.5 max-w-3xl text-xs leading-relaxed text-text-muted">
@@ -34,7 +34,7 @@
       </div>
     </section>
 
-    <section class="mt-4 rounded-2xl border border-border bg-surface p-4 shadow-sm lg:p-6">
+    <section class="mt-4 rounded-lg border border-border bg-surface p-4 lg:p-6">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p class="text-sm font-semibold text-text">{{ t('nomina.deposits.title') }}</p>
@@ -56,10 +56,10 @@
               {{ t('nomina.deposits.weekFrom') }}
             </label>
             <input id="deposit-week" v-model="depositWeekStart" type="date"
-              class="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15" />
+              class="rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15" />
           </div>
           <button type="button" :disabled="!depositWeekStart || isGeneratingDepositList" @click="handleGenerateDepositList"
-            class="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm shadow-primary/20 transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+            class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
             {{ isGeneratingDepositList ? t('nomina.deposits.searching') : t('nomina.deposits.search') }}
           </button>
         </div>
@@ -70,12 +70,12 @@
         <div class="mb-4 flex items-center justify-between">
           <h3 class="text-sm font-semibold text-text">{{ t('nomina.deposits.results', { n: depositListRows.length }) }}</h3>
           <button type="button" @click="handlePrintList"
-            class="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text transition-theme hover:bg-bg-secondary">
+            class="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-text transition-theme hover:bg-bg-secondary">
             <PrinterIcon class="h-4 w-4" />
             {{ t('nomina.deposits.print') }}
           </button>
         </div>
-        <div class="overflow-hidden rounded-xl border border-border-subtle bg-surface">
+        <div class="overflow-hidden rounded-lg border border-border-subtle bg-surface">
           <div class="scroll-thin overflow-x-auto overflow-y-hidden">
             <table class="w-full text-sm">
               <thead>
@@ -124,7 +124,8 @@ import ApproversPanel from '../components/staffing/ApproversPanel.vue'
 import { getStaffingDepositList, listStaffingCompanies, staffingCompanyKeys } from '../services/staffing/staffingService'
 import type { StaffingDepositListRow } from '../services/staffing/staffingService'
 import { printStaffingDepositList } from '../lib/staffingDepositListPrint'
-import { WalletMoneyIcon, PrinterIcon } from '@solar-icons/vue/linear'
+import { PrinterIcon } from '@solar-icons/vue/linear'
+import { NavWalletIcon } from '../components/layout/navIcons'
 
 const { authStore } = useAuth()
 const businessStore = useBusinessStore()

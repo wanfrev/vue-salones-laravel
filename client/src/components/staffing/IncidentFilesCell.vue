@@ -5,7 +5,7 @@
       :title="t('incidents.file.view', { name: f.fileOriginalName })"
       @click="handleView(f.id)">
       <FileTextIcon class="h-4 w-4" />
-      <span class="absolute -right-1 -top-1 hidden rounded-full bg-danger p-0.5 text-white group-hover:block"
+      <span class="absolute -right-1 -top-1 hidden rounded bg-danger p-0.5 text-white group-hover:block"
         :title="t('incidents.file.delete')" @click.stop="handleDelete(f.id)">
         <CloseCircleIcon class="h-2.5 w-2.5" />
       </span>

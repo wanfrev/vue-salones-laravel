@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+  <div class="space-y-3 rounded-lg border border-border bg-surface p-4">
     <div>
       <p class="text-sm font-semibold text-text">{{ t('spreadsheet.access.title') }}</p>
       <p class="text-xs text-text-muted">{{ t('spreadsheet.access.intro') }}</p>

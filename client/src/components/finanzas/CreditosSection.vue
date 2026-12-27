@@ -1,5 +1,5 @@
 <template>
-  <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <div class="overflow-hidden rounded-lg border border-border bg-surface">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
       <div class="min-w-0">
         <h3 class="text-sm font-semibold text-text">Créditos</h3>
@@ -75,7 +75,7 @@
             <div v-if="activeTab === 'pending'" class="flex items-center gap-1.5 md:justify-center">
               <button
                 @click="openPay(c)"
-                class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-success ring-1 ring-success/30 transition-theme hover:bg-success/10"
+                class="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold text-success ring-1 ring-success/30 transition-theme hover:bg-success/10"
               >
                 Registrar abono
               </button>
@@ -93,7 +93,7 @@
                 :disabled="deleteMutation.isPending.value"
                 title="Eliminar crédito"
                 aria-label="Eliminar crédito"
-                class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger disabled:opacity-50"
+                class="rounded-md p-1.5 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger disabled:opacity-50"
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
               </button>

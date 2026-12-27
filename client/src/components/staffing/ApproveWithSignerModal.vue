@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" @click.self="emit('close')">
-      <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div class="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg">
         <div class="mb-4">
           <h2 class="text-lg font-semibold text-text">{{ t('approvals.modal.title') }}</h2>
           <p class="mt-0.5 text-xs text-text-muted">
@@ -13,8 +13,8 @@
         <form class="space-y-4" @submit.prevent="submit">
           <div class="space-y-2">
             <label v-for="a in approvers" :key="a.id"
-              class="flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-theme"
-              :class="selectedId === a.id ? 'border-primary bg-primary/5' : 'border-border hover:bg-bg-secondary/50'">
+              class="flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 transition-theme"
+              :class="selectedId === a.id ? 'border-primary bg-[var(--color-nav-active)]' : 'border-border hover:bg-bg-secondary/50'">
               <input v-model="selectedId" type="radio" :value="a.id" name="approver" class="h-4 w-4" />
               <span class="flex-1 text-sm font-medium text-text">{{ a.name }}</span>
             </label>
@@ -34,7 +34,7 @@
               class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
               @click="emit('close')">{{ t('approvals.modal.cancel') }}</button>
             <button type="submit" :disabled="!canSubmit || isApproving"
-              class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+              class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               {{ isApproving ? t('approvals.modal.approving') : t('approvals.modal.approve') }}
             </button>
           </div>

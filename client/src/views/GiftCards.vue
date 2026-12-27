@@ -2,19 +2,19 @@
   <FeatureGate feature="gift_cards">
   <header class="mb-4 flex items-center justify-between gap-3">
     <div class="flex min-w-0 items-center gap-2">
-      <TicketIcon class="h-4 w-4 shrink-0 text-primary" />
+      <NavGiftCardIcon class="h-4 w-4 shrink-0 text-primary" />
       <h1 class="truncate text-xl font-bold tracking-tight text-text sm:text-2xl">Gift Cards</h1>
     </div>
     <button
       @click="ctx.openNew()"
-      class="flex shrink-0 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-lg shadow-primary/20 transition-theme hover:bg-primary-hover"
+      class="flex shrink-0 items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover"
     >
       <AddCircleIcon class="h-4 w-4" />
       <span>Nueva Gift Card</span>
     </button>
   </header>
 
-  <section class="mb-5 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+  <section class="mb-5 overflow-hidden rounded-lg border border-border bg-surface">
     <div class="scroll-thin flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border-subtle px-2 sm:px-3" role="tablist" aria-label="Gift cards">
       <button
         v-for="t in tabs"
@@ -43,9 +43,7 @@
     </div>
 
     <div v-else-if="currentGiftCards.length === 0" class="flex flex-col items-center justify-center px-4 py-14 text-center">
-      <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-bg-secondary">
-        <TicketIcon class="h-7 w-7 text-text-muted" />
-      </div>
+      <NavGiftCardIcon class="h-8 w-8 text-text-muted/60" />
       <p class="mt-3 text-base font-semibold text-text">No hay gift cards {{ activeTab === 'active' ? 'activas' : 'en el historial' }}</p>
       <p class="mt-1 text-sm text-text-muted">{{ activeTab === 'active' ? 'Registra tu primera gift card para empezar.' : 'Las gift cards consumidas o expiradas aparecerán aquí.' }}</p>
     </div>
@@ -60,7 +58,7 @@
           class="flex flex-col gap-3 border-b border-r border-border-subtle p-4 transition-colors hover:bg-bg-secondary/40"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="truncate font-mono text-sm font-bold tracking-wider text-primary">{{ gc.code || 'SIN CÓDIGO' }}</span>
+            <span class="truncate rounded-md border border-border bg-[var(--color-nav-active)] px-2 py-0.5 font-mono text-xs font-semibold tracking-wider text-[var(--color-nav-active-text)]">{{ gc.code || 'SIN CÓDIGO' }}</span>
             <span class="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold" :class="statusText(gc.status)">
               <span class="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
               {{ gc.status === 'active' ? 'Activa' : gc.status === 'redeemed' ? 'Canjeada / Consumida' : 'Expirada' }}
@@ -92,10 +90,10 @@
             </div>
 
             <div class="flex items-center">
-              <button @click="ctx.openEdit(gc)" class="rounded-lg p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary" title="Editar" aria-label="Editar">
+              <button @click="ctx.openEdit(gc)" class="rounded-md p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-primary" title="Editar" aria-label="Editar">
                 <PenIcon class="h-4 w-4" />
               </button>
-              <button @click="ctx.handleDelete(gc)" class="rounded-lg p-2 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger" title="Eliminar" aria-label="Eliminar">
+              <button @click="ctx.handleDelete(gc)" class="rounded-md p-2 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger" title="Eliminar" aria-label="Eliminar">
                 <TrashBin2Icon class="h-4 w-4" />
               </button>
             </div>
@@ -110,13 +108,13 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
       @click.self="ctx.closeModal"
     >
-      <div class="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="w-full max-w-lg rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
         <div class="mb-5 flex items-center justify-between">
           <div>
             <h2 class="text-lg font-semibold text-text">{{ ctx.editingId.value ? 'Editar Gift Card' : 'Nueva Gift Card' }}</h2>
             <p class="text-sm text-text-muted">{{ ctx.editingId.value ? 'Modifica los datos de la gift card' : 'Registra una nueva tarjeta de regalo' }}</p>
           </div>
-          <button @click="ctx.closeModal" class="rounded-lg p-1 text-text-muted hover:text-text">
+          <button @click="ctx.closeModal" class="rounded-md p-1 text-text-muted hover:text-text">
             <CloseCircleIcon class="h-5 w-5" />
           </button>
         </div>
@@ -144,7 +142,7 @@
           </div>
 
           <!-- Comprador con Autocompletar -->
-          <div class="rounded-xl border border-border p-3.5 space-y-3 bg-bg-secondary/30">
+          <div class="rounded-lg border border-border p-3.5 space-y-3 bg-bg-secondary/30">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-text-muted">1. Comprador (Quien paga)</span>
               <label class="flex items-center gap-1.5 cursor-pointer text-xs text-text-muted">
@@ -191,7 +189,7 @@
           </div>
 
           <!-- Beneficiario con Autocompletar -->
-          <div class="rounded-xl border border-border p-3.5 space-y-3 bg-bg-secondary/30">
+          <div class="rounded-lg border border-border p-3.5 space-y-3 bg-bg-secondary/30">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-text-muted">2. Beneficiario (Quien recibe)</span>
               <label class="flex items-center gap-1.5 cursor-pointer text-xs text-text-muted">
@@ -245,7 +243,7 @@
           </div>
 
           <!-- Cómo se pagó: dinero recibido que entra al Cuadre del Día (no es ingreso hasta que se use la gift card) -->
-          <div v-if="!ctx.editingId.value" class="space-y-2.5 rounded-xl border border-border bg-bg-secondary/30 p-3.5" data-testid="gc-create-payment">
+          <div v-if="!ctx.editingId.value" class="space-y-2.5 rounded-lg border border-border bg-bg-secondary/30 p-3.5" data-testid="gc-create-payment">
             <div class="flex items-center justify-between gap-3">
               <span class="text-xs font-bold uppercase tracking-wider text-text-muted">3. Cómo se pagó</span>
               <label class="flex cursor-pointer items-center gap-1.5 text-xs text-text-muted">
@@ -286,10 +284,10 @@
 
           <div class="flex items-center justify-end gap-3 pt-2">
             <button type="button"
-              class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
+              class="rounded-md border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
               @click="ctx.closeModal">Cancelar</button>
             <button type="submit" :disabled="ctx.saveMutation.isPending.value"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+              class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               {{ ctx.saveMutation.isPending.value ? 'Guardando...' : 'Guardar Gift Card' }}
             </button>
           </div>
@@ -321,7 +319,8 @@ import GiftCardPaymentFields from '../components/giftCards/GiftCardPaymentFields
 import GiftCardPaymentModal from '../components/giftCards/GiftCardPaymentModal.vue'
 import GiftCardPaymentBadge from '../components/giftCards/GiftCardPaymentBadge.vue'
 import { searchClients } from '../services/clientesService'
-import { TicketIcon, AddCircleIcon, PenIcon, TrashBin2Icon, CloseCircleIcon } from '@solar-icons/vue/linear'
+import { AddCircleIcon, PenIcon, TrashBin2Icon, CloseCircleIcon } from '@solar-icons/vue/linear'
+import { NavGiftCardIcon } from '../components/layout/navIcons'
 
 const { authStore } = useAuth()
 const businessId = computed(() => authStore.businessId)

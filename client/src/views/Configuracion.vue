@@ -1,7 +1,7 @@
 <template>
   <header class="mb-6 lg:mb-8">
     <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-      <SettingsIcon class="h-3.5 w-3.5" />
+      <NavSettingsIcon class="h-3.5 w-3.5" />
       <span>{{ t('nav.Configuración') }}</span>
     </div>
   </header>
@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { SettingsIcon } from '@solar-icons/vue/linear'
+import { NavSettingsIcon } from '../components/layout/navIcons'
 import { useAuth } from '../composables/common/useAuth'
 import { useBusinessStore } from '../store/business'
 import { isStaffingNiche } from '../config/niches'

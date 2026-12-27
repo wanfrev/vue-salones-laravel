@@ -35,7 +35,7 @@
           <tr v-for="rate in rates" :key="rate.id" class="text-sm">
             <td class="py-2 pr-3 font-medium text-text">{{ rate.role }}</td>
             <td class="py-2 pr-3 text-text-secondary">
-              <span v-if="rate.shift" class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">{{ shiftLabel(rate.shift) }}</span>
+              <span v-if="rate.shift" class="rounded bg-[var(--color-nav-active)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-nav-active-text)]">{{ shiftLabel(rate.shift) }}</span>
               <span v-else class="text-text-muted">—</span>
             </td>
             <td class="py-2 pr-3 text-right tabular-nums text-text-secondary">{{ employeeCountByRoleShift[rateKey(rate.role, rate.shift)] ?? 0 }}</td>

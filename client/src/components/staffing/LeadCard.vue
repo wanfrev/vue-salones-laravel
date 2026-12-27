@@ -1,7 +1,7 @@
 <template>
   <div
     draggable="true"
-    class="group relative cursor-grab rounded-xl border border-border bg-surface p-3 shadow-sm transition-theme hover:shadow-md hover:border-border-strong active:cursor-grabbing"
+    class="group relative cursor-grab rounded-md border border-border bg-surface p-3 transition-theme hover:border-border-strong active:cursor-grabbing"
     :class="{ 'opacity-40': isDragging }"
     @dragstart="onDragStart"
     @dragend="emit('dragend')"
@@ -27,21 +27,21 @@
     </div>
 
     <div class="mt-2.5 flex flex-wrap items-center gap-1.5 pl-1.5">
-      <span v-if="lead.priority" class="rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide" :class="priorityChipClass">
+      <span v-if="lead.priority" class="rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide" :class="priorityChipClass">
         {{ priorityLabel }}
       </span>
-      <span v-if="lead.visitDate" class="flex items-center gap-1 rounded-full bg-bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-text-secondary">
+      <span v-if="lead.visitDate" class="flex items-center gap-1 rounded bg-bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-text-secondary">
         <CalendarIcon class="h-3 w-3" />
         {{ formatDateUS(lead.visitDate) }}
       </span>
-      <span v-if="lead.companyCategory" class="truncate rounded-full bg-bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-text-secondary">
+      <span v-if="lead.companyCategory" class="truncate rounded bg-bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-text-secondary">
         {{ lead.companyCategory }}
       </span>
     </div>
 
     <div v-if="showOwner || lead.phone" class="mt-2.5 flex items-center justify-between gap-2 border-t border-border-subtle pt-2 pl-1.5">
       <span v-if="showOwner" class="flex min-w-0 items-center gap-1.5" :title="t('crm.seller')">
-        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[9px] font-bold text-primary">
+        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--color-nav-active)] text-[9px] font-semibold text-[var(--color-nav-active-text)]">
           {{ getInitials(lead.ownerName) }}
         </span>
         <span class="truncate text-[11px] text-text-muted">{{ lead.ownerName || '—' }}</span>

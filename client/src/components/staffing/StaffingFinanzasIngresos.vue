@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-border bg-surface">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-3">
         <p class="text-sm font-semibold text-text">{{ t('finance.staffing.paidInvoicesTitle') }}</p>
         <div class="flex items-center gap-2 text-xs text-text-muted">
@@ -34,7 +34,7 @@
               <span class="font-semibold text-text">{{ row.companyName }}</span>
               <span class="text-xs text-text-muted">#{{ row.invoiceNumber }}</span>
               <span
-                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                class="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold"
                 :class="row.status === 'paid' ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'"
               >
                 {{ row.status === 'paid' ? t('finance.staffing.invoiceStatus.paid') : t('finance.staffing.invoiceStatus.partial') }}
