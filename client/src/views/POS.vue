@@ -355,6 +355,8 @@
         :show-tip-adjust="showTipAdjust" :is-retail-only="activeSaleType === 'retail_only'"
         :retail-client-name="activeSaleType === 'retail_only' ? retailClientSearch : directServiceClientSearch"
         :selected-gift-card-id="selectedGiftCardId"
+        :selected-gift-card-ids="selectedGiftCardIds"
+        :active-gift-cards="activeGiftCards"
         :selected-bank-id="selectedBankId" :banks="banks" :is-bank-method="isBankMethod"
         :can-backdate="canBackdate" :paid-date="paidDate"
         :custom-total-amount="customTotalAmount"
@@ -376,6 +378,10 @@
         @update:custom-total-amount="customTotalAmount = $event"
         @update:custom-total-currency="customTotalCurrency = $event"
         @update:selected-gift-card-id="selectedGiftCardId = $event"
+        @update:gift-card-slot="setGiftCardSlot"
+        @add-gift-card-slot="addGiftCardSlot"
+        @remove-gift-card-slot="removeGiftCardSlot"
+        @complete-gift-cards-mixed="convertGiftCardsToMixed(activeGiftCards, grandTotal)"
         @update:selected-bank-id="selectedBankId = $event"
         @update:paid-date="paidDate = $event"
         @update:are-products-included="areProductsIncluded = $event"
@@ -441,6 +447,8 @@
             :show-tip-adjust="showTipAdjust" :is-retail-only="activeSaleType === 'retail_only'"
             :retail-client-name="activeSaleType === 'retail_only' ? retailClientSearch : directServiceClientSearch"
             :selected-gift-card-id="selectedGiftCardId"
+            :selected-gift-card-ids="selectedGiftCardIds"
+            :active-gift-cards="activeGiftCards"
             :selected-bank-id="selectedBankId" :banks="banks" :is-bank-method="isBankMethod"
             :can-backdate="canBackdate" :paid-date="paidDate"
             :custom-total-amount="customTotalAmount"
@@ -462,6 +470,10 @@
             @update:custom-total-amount="customTotalAmount = $event"
             @update:custom-total-currency="customTotalCurrency = $event"
             @update:selected-gift-card-id="selectedGiftCardId = $event"
+            @update:gift-card-slot="setGiftCardSlot"
+            @add-gift-card-slot="addGiftCardSlot"
+            @remove-gift-card-slot="removeGiftCardSlot"
+            @complete-gift-cards-mixed="convertGiftCardsToMixed(activeGiftCards, grandTotal)"
             @update:selected-bank-id="selectedBankId = $event"
             @update:paid-date="paidDate = $event"
             @update:are-products-included="areProductsIncluded = $event"
@@ -557,6 +569,8 @@ import AppointmentList from '../components/pos/AppointmentList.vue'
 import AddProductModal from '../components/pos/AddProductModal.vue'
 import ExchangeRateCard from '../components/finanzas/ExchangeRateCard.vue'
 import { useExchangeRate } from '../composables/finanzas/useExchangeRate'
+import { useGiftCards } from '../composables/giftCards/useGiftCards'
+import { validateMixedGiftCardSplits } from '../business/giftCardAllocation'
 import { toISODate, minutesToHHmm, formatDate as fDate } from '../lib/formatters'
 import { hasCreditPortion } from '../lib/uncollected'
 import { mapAppointmentToCita } from '../mappers/agendaMapper'
@@ -586,6 +600,7 @@ const {
 } = useExchangeRate()
 const businessId = computed(() => authStore.businessId)
 const branchId = computed(() => businessStore.currentBranchId)
+const { activeGiftCards } = useGiftCards(businessId)
 
 const {
   cart,
@@ -607,6 +622,11 @@ const {
   tipAmount,
   tipCurrency,
   selectedGiftCardId,
+  selectedGiftCardIds,
+  addGiftCardSlot,
+  removeGiftCardSlot,
+  setGiftCardSlot,
+  convertGiftCardsToMixed,
   selectedBankId,
   isBankMethod,
   banks,
@@ -1207,9 +1227,19 @@ const canPay = computed(() => {
     }
   }
 
+  if (paymentMethod.value === 'gift_card' && businessStore.features.gift_cards) {
+    const activeSet = new Set(activeGiftCards.value.map(g => g.id))
+    const hasValidSelected = selectedGiftCardIds.value.some(id => id && (activeSet.size === 0 || activeSet.has(id)))
+    if (!hasValidSelected) return false
+  }
+
   if (paymentMethod.value === 'mixed') {
     const total = paymentsBreakdown.value.reduce((sum: number, s: any) => sum + (s.currency === 'VES' ? (s.inputAmount || 0) / exchangeRate.value : (s.inputAmount || 0)), 0)
-    return Math.abs(total - grandTotal.value) < 0.01 && paymentsBreakdown.value.length > 0
+    if (Math.abs(total - grandTotal.value) >= 0.01 || paymentsBreakdown.value.length === 0) return false
+    if (businessStore.features.gift_cards && paymentsBreakdown.value.some((s: any) => s.method === 'gift_card')) {
+      if (!validateMixedGiftCardSplits(paymentsBreakdown.value, activeGiftCards.value, exchangeRate.value).valid) return false
+    }
+    return true
   }
   return true
 })
@@ -1364,6 +1394,7 @@ const handleDirectServicePayment = async () => {
     products: cart.value,
     exchangeRate: exchangeRate.value,
     tipAmount: tipAmount.value,
+    giftCards: activeGiftCards.value,
   })
   if (ok) {
     selectedAppointment.value = null
@@ -1572,6 +1603,7 @@ const confirmPayment = async (shouldPrint?: boolean) => {
       clientId: retailClientId.value,
       clientNameInput: !retailClientId.value ? retailClientSearch.value : undefined,
       clientPhoneInput: !retailClientId.value ? retailClientPhone.value : undefined,
+      giftCards: activeGiftCards.value,
       ...retailSaleExtraFields(),
     })
     if (result.success) {
@@ -1606,6 +1638,7 @@ const confirmPayment = async (shouldPrint?: boolean) => {
       products: cart.value,
       exchangeRate: exchangeRate.value,
       tipAmount: tipAmount.value,
+      giftCards: activeGiftCards.value,
     })
     if (result.success) {
       performPrintReceipt(result.transactions)
@@ -1631,6 +1664,7 @@ const confirmPayment = async (shouldPrint?: boolean) => {
     members: appt.members,
     groupPrice: appt.groupPrice,
     tipAllocations: tipAllocations.value,
+    giftCards: activeGiftCards.value,
   })
   if (result.success) { 
     performPrintReceipt(result.transactions)
@@ -1686,6 +1720,16 @@ const applyPrefill = () => {
     const b = prefill.breakdown[0]
     paymentMethod.value = b.method as PaymentMethod
     otherCurrency.value = b.currency
+    if (b.method === 'gift_card') {
+      const gcId = b.gift_card_id ?? b.giftCardId
+      selectedGiftCardIds.value = gcId ? [gcId] : ['']
+    }
+  } else if (method === 'gift_card' && Array.isArray(prefill.breakdown) && prefill.breakdown.length > 0) {
+    const ids = prefill.breakdown
+      .filter((b: any) => b.method === 'gift_card')
+      .map((b: any) => b.gift_card_id ?? b.giftCardId)
+      .filter(Boolean)
+    selectedGiftCardIds.value = ids.length > 0 ? ids : ['']
   } else {
     paymentsBreakdown.value = []
   }
