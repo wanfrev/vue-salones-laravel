@@ -1,91 +1,81 @@
 <template>
-  <Teleport to="body">
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6" @click.self="emit('close')">
-      <div class="w-full max-w-lg rounded-lg border border-border bg-surface p-6 shadow-lg">
-        <div class="mb-5">
-          <h2 class="text-lg font-semibold text-text">{{ isEditing ? t('incidents.form.titleEdit') : t('incidents.form.titleNew') }}</h2>
-        </div>
-
-        <form class="space-y-3" @submit.prevent="submit">
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text">{{ t('incidents.filter.company') }}</label>
-            <FormSearchSelect
-              v-model="form.companyId"
-              :options="companySelectOptions"
-              :placeholder="t('incidents.form.noCompany')"
-              :search-placeholder="t('incidents.form.searchCompany')"
-              @update:model-value="form.employeeId = ''"
-            />
-          </div>
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text">{{ t('incidents.form.employee') }}</label>
-            <FormSearchSelect
-              v-model="form.employeeId"
-              :options="employeeOptions"
-              :disabled="!form.companyId"
-              :placeholder="form.companyId ? t('incidents.form.selectEmployee') : t('incidents.form.selectCompanyFirst')"
-              :search-placeholder="t('incidents.form.searchEmployee')"
-              :error="attemptedSubmit && !form.employeeId ? t('incidents.form.selectEmployee') : undefined"
-            />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="inc-date">{{ t('incidents.col.date') }}</label>
-              <input id="inc-date" v-model="form.incidentDate" type="date" required :class="inputClass" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="inc-followup">{{ t('incidents.col.followUp') }}</label>
-              <input id="inc-followup" v-model="form.followUpDate" type="date" :class="inputClass" />
-            </div>
-          </div>
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text" for="inc-comments">{{ t('incidents.col.comments') }}</label>
-            <textarea id="inc-comments" v-model="form.comments" rows="3" :class="inputClass" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="inc-status">{{ t('incidents.col.status') }}</label>
-              <select id="inc-status" v-model="form.status" :class="inputClass">
-                <option v-for="s in INCIDENT_STATUS_OPTIONS" :key="s.value" :value="s.value">{{ t(`incidents.status.${s.value}` as MessageKey) }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="inc-drugtest">{{ t('incidents.col.drugTest') }}</label>
-              <select id="inc-drugtest" v-model="form.drugTestResult" :class="inputClass">
-                <option :value="null">{{ t('incidents.drug.undefined') }}</option>
-                <option v-for="d in DRUG_TEST_OPTIONS" :key="d.value" :value="d.value">{{ t(`incidents.drug.${d.value}` as MessageKey) }}</option>
-              </select>
-            </div>
-          </div>
-          <label class="flex items-center gap-2 text-sm text-text">
-            <input v-model="wantsUrgentCareModel" type="checkbox" class="h-3.5 w-3.5 rounded border-border" />
-            {{ t('incidents.form.urgentCare') }}
-          </label>
-
-          <p v-if="error" class="text-sm text-danger">{{ error }}</p>
-
-          <div class="flex items-center justify-end gap-3 pt-2">
-            <button type="button"
-              class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-              @click="emit('close')">
-              {{ t('common.cancel') }}
-            </button>
-            <button type="submit" :disabled="saving"
-              class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-              {{ saving ? t('common.saving') : t('common.save') }}
-            </button>
-          </div>
-        </form>
+  <ModalBase
+    :is-open="true"
+    :title="isEditing ? t('incidents.form.titleEdit') : t('incidents.form.titleNew')"
+    size="md"
+    :is-loading="saving"
+    :cancel-text="t('common.cancel')"
+    :confirm-text="t('common.save')"
+    :loading-text="t('common.saving')"
+    @close="emit('close')"
+    @confirm="submit"
+  >
+    <form class="space-y-3.5" @submit.prevent="submit">
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary">{{ t('incidents.filter.company') }}</label>
+        <FormSearchSelect
+          v-model="form.companyId"
+          :options="companySelectOptions"
+          :placeholder="t('incidents.form.noCompany')"
+          :search-placeholder="t('incidents.form.searchCompany')"
+          @update:model-value="form.employeeId = ''"
+        />
       </div>
-    </div>
-  </Teleport>
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary">{{ t('incidents.form.employee') }}</label>
+        <FormSearchSelect
+          v-model="form.employeeId"
+          :options="employeeOptions"
+          :disabled="!form.companyId"
+          :placeholder="form.companyId ? t('incidents.form.selectEmployee') : t('incidents.form.selectCompanyFirst')"
+          :search-placeholder="t('incidents.form.searchEmployee')"
+          :error="attemptedSubmit && !form.employeeId ? t('incidents.form.selectEmployee') : undefined"
+        />
+      </div>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="inc-date">{{ t('incidents.col.date') }}</label>
+          <input id="inc-date" v-model="form.incidentDate" type="date" required :class="inputClass" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="inc-followup">{{ t('incidents.col.followUp') }}</label>
+          <input id="inc-followup" v-model="form.followUpDate" type="date" :class="inputClass" />
+        </div>
+      </div>
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="inc-comments">{{ t('incidents.col.comments') }}</label>
+        <textarea id="inc-comments" v-model="form.comments" rows="3" :class="inputClass" class="resize-none" />
+      </div>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="inc-status">{{ t('incidents.col.status') }}</label>
+          <select id="inc-status" v-model="form.status" :class="inputClass">
+            <option v-for="s in INCIDENT_STATUS_OPTIONS" :key="s.value" :value="s.value">{{ t(`incidents.status.${s.value}` as MessageKey) }}</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="inc-drugtest">{{ t('incidents.col.drugTest') }}</label>
+          <select id="inc-drugtest" v-model="form.drugTestResult" :class="inputClass">
+            <option :value="null">{{ t('incidents.drug.undefined') }}</option>
+            <option v-for="d in DRUG_TEST_OPTIONS" :key="d.value" :value="d.value">{{ t(`incidents.drug.${d.value}` as MessageKey) }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="rounded-xl border border-border bg-bg/60 px-4 py-3">
+        <FormToggle v-model="wantsUrgentCareModel" :label="t('incidents.form.urgentCare')" />
+      </div>
+
+      <p v-if="error" class="text-sm text-danger">{{ error }}</p>
+    </form>
+  </ModalBase>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { translateError } from '../../lib/errors'
-import { FormSearchSelect } from '../forms'
+import { FormSearchSelect, FormToggle } from '../forms'
+import ModalBase from '../common/ModalBase.vue'
 import { useI18n, type MessageKey } from '../../i18n'
 import { listStaffingCompanies, staffingCompanyKeys, listCompanyEmployees } from '../../services/staffing/staffingService'
 import {
@@ -104,7 +94,7 @@ const emit = defineEmits<{ close: []; save: [data: StaffingIncidentFormData] }>(
 
 const { t } = useI18n()
 const inputClass =
-  'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30'
+  'w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20'
 
 const isEditing = computed(() => !!props.incident)
 

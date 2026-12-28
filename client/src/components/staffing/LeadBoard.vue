@@ -213,101 +213,89 @@
       </button>
     </div>
 
-    <Teleport to="body">
-      <div v-if="ctx.showModal.value" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
-        @click.self="ctx.closeModal">
-        <div class="max-h-full w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-6 shadow-lg">
-          <div class="mb-5">
-            <h2 class="text-lg font-semibold text-text">
-              {{ ctx.editingId.value ? t('crm.form.titleEdit') : t('crm.form.titleNew') }}
-            </h2>
-            <p v-if="editingLead" class="mt-1 text-xs text-text-muted" data-testid="lead-added-on">
-              {{ t('crm.addedOn', { date: addedAt(editingLead.createdAt), name: editingLead.ownerName || '—' }) }}
-            </p>
-          </div>
+    <ModalBase
+      :is-open="ctx.showModal.value"
+      :title="ctx.editingId.value ? t('crm.form.titleEdit') : t('crm.form.titleNew')"
+      size="lg"
+      :is-loading="ctx.isSaving.value"
+      :cancel-text="t('common.cancel')"
+      :confirm-text="t('common.save')"
+      :loading-text="t('common.saving')"
+      @close="ctx.closeModal"
+      @confirm="leadFormRef?.requestSubmit()"
+    >
+      <p v-if="editingLead" class="mb-3 text-xs text-text-muted" data-testid="lead-added-on">
+        {{ t('crm.addedOn', { date: addedAt(editingLead.createdAt), name: editingLead.ownerName || '—' }) }}
+      </p>
 
-          <form class="space-y-3" @submit.prevent="ctx.handleSave">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="lead-company">{{ t('crm.form.company') }}</label>
-              <input id="lead-company" v-model="ctx.form.value.companyName" type="text" required :class="inputClass"
-                :placeholder="t('crm.form.companyPlaceholder')" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="lead-area">{{ t('crm.form.workArea') }}</label>
-              <input id="lead-area" v-model="ctx.form.value.workArea" type="text" :class="inputClass"
-                :placeholder="t('crm.form.workAreaPlaceholder')" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="lead-address">{{ t('crm.col.location') }}</label>
-              <input id="lead-address" v-model="ctx.form.value.address" type="text" :class="inputClass" />
-            </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text" for="lead-phone">{{ t('crm.col.phone') }}</label>
-                <input id="lead-phone" v-model="ctx.form.value.phone" type="text" :class="inputClass" />
-              </div>
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text" for="lead-email">{{ t('crm.form.email') }}</label>
-                <input id="lead-email" v-model="ctx.form.value.email" type="email" :class="inputClass" />
-              </div>
-            </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text" for="lead-category">{{ t('crm.form.category') }}</label>
-                <input id="lead-category" v-model="ctx.form.value.companyCategory" type="text" :class="inputClass"
-                  :placeholder="t('crm.form.categoryPlaceholder')" />
-              </div>
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text" for="lead-state">{{ t('crm.col.state') }}</label>
-                <input id="lead-state" v-model="ctx.form.value.state" type="text" :class="inputClass"
-                  :placeholder="t('crm.form.statePlaceholder')" />
-              </div>
-            </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text" for="lead-priority">{{ t('crm.col.priority') }}</label>
-                <select id="lead-priority" v-model="ctx.form.value.priority" :class="inputClass">
-                  <option value="">{{ t('crm.form.undefined') }}</option>
-                  <option v-for="opt in LEAD_PRIORITY_OPTIONS" :key="opt.value" :value="opt.value">{{ priorityLabel(opt.value) }}</option>
-                </select>
-              </div>
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text" for="lead-visit-date">{{ t('crm.form.visitDate') }}</label>
-                <input id="lead-visit-date" v-model="ctx.form.value.visitDate" type="date" :class="inputClass" />
-              </div>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="lead-contact-card">{{ t('crm.form.contactCard') }}</label>
-              <input id="lead-contact-card" v-model="ctx.form.value.contactCard" type="text" :class="inputClass" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="lead-status">{{ t('crm.form.followUp') }}</label>
-              <select id="lead-status" v-model="ctx.form.value.status" :class="inputClass">
-                <option v-for="opt in LEAD_STATUS_OPTIONS" :key="opt.value" :value="opt.value">{{ statusLabel(opt.value) }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="lead-notes">{{ t('crm.col.comments') }}</label>
-              <textarea id="lead-notes" v-model="ctx.form.value.notes" rows="3" :class="inputClass" />
-            </div>
-
-            <p v-if="ctx.saveError.value" class="text-sm text-danger">{{ ctx.saveError.value }}</p>
-
-            <div class="flex items-center justify-end gap-3 pt-2">
-              <button type="button"
-                class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-                @click="ctx.closeModal">
-                {{ t('common.cancel') }}
-              </button>
-              <button type="submit" :disabled="ctx.isSaving.value"
-                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-                {{ ctx.isSaving.value ? t('common.saving') : t('common.save') }}
-              </button>
-            </div>
-          </form>
+      <form ref="leadFormRef" class="space-y-3" @submit.prevent="ctx.handleSave">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-company">{{ t('crm.form.company') }}</label>
+          <input id="lead-company" v-model="ctx.form.value.companyName" type="text" required :class="inputClass"
+            :placeholder="t('crm.form.companyPlaceholder')" />
         </div>
-      </div>
-    </Teleport>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-area">{{ t('crm.form.workArea') }}</label>
+          <input id="lead-area" v-model="ctx.form.value.workArea" type="text" :class="inputClass"
+            :placeholder="t('crm.form.workAreaPlaceholder')" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-address">{{ t('crm.col.location') }}</label>
+          <input id="lead-address" v-model="ctx.form.value.address" type="text" :class="inputClass" />
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-phone">{{ t('crm.col.phone') }}</label>
+            <input id="lead-phone" v-model="ctx.form.value.phone" type="text" :class="inputClass" />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-email">{{ t('crm.form.email') }}</label>
+            <input id="lead-email" v-model="ctx.form.value.email" type="email" :class="inputClass" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-category">{{ t('crm.form.category') }}</label>
+            <input id="lead-category" v-model="ctx.form.value.companyCategory" type="text" :class="inputClass"
+              :placeholder="t('crm.form.categoryPlaceholder')" />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-state">{{ t('crm.col.state') }}</label>
+            <input id="lead-state" v-model="ctx.form.value.state" type="text" :class="inputClass"
+              :placeholder="t('crm.form.statePlaceholder')" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-priority">{{ t('crm.col.priority') }}</label>
+            <select id="lead-priority" v-model="ctx.form.value.priority" :class="inputClass">
+              <option value="">{{ t('crm.form.undefined') }}</option>
+              <option v-for="opt in LEAD_PRIORITY_OPTIONS" :key="opt.value" :value="opt.value">{{ priorityLabel(opt.value) }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-visit-date">{{ t('crm.form.visitDate') }}</label>
+            <input id="lead-visit-date" v-model="ctx.form.value.visitDate" type="date" :class="inputClass" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-contact-card">{{ t('crm.form.contactCard') }}</label>
+          <input id="lead-contact-card" v-model="ctx.form.value.contactCard" type="text" :class="inputClass" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-status">{{ t('crm.form.followUp') }}</label>
+          <select id="lead-status" v-model="ctx.form.value.status" :class="inputClass">
+            <option v-for="opt in LEAD_STATUS_OPTIONS" :key="opt.value" :value="opt.value">{{ statusLabel(opt.value) }}</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="lead-notes">{{ t('crm.col.comments') }}</label>
+          <textarea id="lead-notes" v-model="ctx.form.value.notes" rows="3" :class="inputClass" />
+        </div>
+
+        <p v-if="ctx.saveError.value" class="text-sm text-danger">{{ ctx.saveError.value }}</p>
+      </form>
+    </ModalBase>
   </div>
 </template>
 
@@ -317,6 +305,7 @@ import { useLeads } from '../../composables/staffing/useLeads'
 import { LEAD_PRIORITY_OPTIONS, LEAD_STATUS_OPTIONS, type LeadRow } from '../../services/leadsService'
 import { getInitials, formatDateUS } from '../../lib/formatters'
 import LeadCard from './LeadCard.vue'
+import ModalBase from '../common/ModalBase.vue'
 import { useI18n, type MessageKey } from '../../i18n'
 import type { LeadPriority, LeadStatus } from '../../types/database'
 import {
@@ -332,8 +321,9 @@ const props = defineProps<{
 
 const { t } = useI18n()
 
+const leadFormRef = ref<HTMLFormElement | null>(null)
 const inputClass =
-  'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20'
+  'w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20'
 
 const businessId = computed(() => props.businessId)
 const ctx = useLeads(businessId)

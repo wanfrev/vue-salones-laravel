@@ -35,7 +35,7 @@
           searchable
           :error="errors.category"
         />
-        <div v-else class="flex gap-2">
+        <div v-else class="flex items-end gap-2">
           <FormInput
             v-model="formData.category"
             label="Categoría"
@@ -46,7 +46,7 @@
           />
           <button
             type="button"
-            class="mt-6 shrink-0 rounded-lg border border-border px-3 py-2 text-sm text-text-muted transition-theme hover:bg-bg-secondary"
+            class="shrink-0 rounded-xl border border-border px-3 py-2.5 text-sm text-text-muted transition-theme hover:bg-bg-secondary"
             @click="cancelCustomCategory"
           >
             Volver
@@ -99,59 +99,60 @@
       />
 
       <!-- Comisión Fija -->
-      <div class="rounded-lg border border-border p-4">
-        <label class="flex items-center space-x-2 text-sm font-medium text-text-primary cursor-pointer">
-          <input type="checkbox" v-model="formData.is_fixed_commission" class="rounded border-border text-primary focus:ring-primary" />
-           <span>Comisión fija por {{ t.service?.toLowerCase() || 'servicio' }} (Monto en vez de porcentaje)</span>
-        </label>
-        <p class="mt-1 text-xs text-text-muted ml-6">
-           Al activar esta opción, los {{ (t.employeePlural || 'empleados').toLowerCase() }} y asistentes que realicen este {{ t.service?.toLowerCase() || 'servicio' }} ganarán un monto de dinero exacto, ignorando su porcentaje de comisión habitual.
-        </p>
-        
-        <div v-if="formData.is_fixed_commission" class="mt-4 ml-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="rounded-xl border border-border bg-bg/60 p-4">
+        <FormToggle
+          v-model="formData.is_fixed_commission"
+          :label="`Comisión fija por ${t.service?.toLowerCase() || 'servicio'} (Monto en vez de porcentaje)`"
+          :hint="`Al activar esta opción, los ${(t.employeePlural || 'empleados').toLowerCase()} y asistentes que realicen este ${t.service?.toLowerCase() || 'servicio'} ganarán un monto de dinero exacto, ignorando su porcentaje de comisión habitual.`"
+        />
+
+        <div v-if="formData.is_fixed_commission" class="mt-4 grid grid-cols-1 gap-4 border-t border-border-subtle pt-4 sm:grid-cols-2">
           <FormInput
             v-model.number="formData.fixed_commission_amount"
-            label="Monto para el empleado ($)"
+            :label="`Monto para el ${(t.employee || 'empleado').toLowerCase()} ($)`"
             type="number"
+            step="0.01"
+            min="0"
             placeholder="0.00"
+            class="tabular-nums"
             prefix-icon="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           />
           <FormInput
             v-model.number="formData.fixed_commission_assistant_amount"
             label="Monto para el asistente ($)"
             type="number"
+            step="0.01"
+            min="0"
             placeholder="0.00"
+            class="tabular-nums"
             prefix-icon="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           />
         </div>
       </div>
 
       <!-- Visibilidad en reservas públicas -->
-      <div v-if="businessStore.hasFeature('enable_public_booking')" class="rounded-lg border border-border p-4">
-        <label class="flex items-center space-x-2 text-sm font-medium text-text-primary cursor-pointer">
-          <input type="checkbox" v-model="formData.show_in_public_booking" class="rounded border-border text-primary focus:ring-primary" />
-          <span>Visible en el link de reserva pública</span>
-        </label>
-        <p class="mt-1 text-xs text-text-muted ml-6">
-           Si lo desactivas, este {{ t.service?.toLowerCase() || 'servicio' }} no aparecerá en el catálogo que ven los {{ (t.clientPlural || 'clientes').toLowerCase() }} al reservar por su cuenta desde el link de invitación.
-        </p>
+      <div v-if="businessStore.hasFeature('enable_public_booking')" class="rounded-xl border border-border bg-bg/60 p-4">
+        <FormToggle
+          v-model="formData.show_in_public_booking"
+          label="Visible en el link de reserva pública"
+          :hint="`Si lo desactivas, este ${t.service?.toLowerCase() || 'servicio'} no aparecerá en el catálogo que ven los ${(t.clientPlural || 'clientes').toLowerCase()} al reservar por su cuenta desde el link de invitación.`"
+        />
       </div>
 
       <!-- Insumos Consumibles del Inventario (Múltiples Productos) -->
-      <div class="rounded-lg border border-border p-4 space-y-3">
-        <label class="flex items-center space-x-2 text-sm font-medium text-text-primary cursor-pointer">
-          <input type="checkbox" v-model="hasLinkedProduct" @change="onToggleHasLinkedProduct" class="rounded border-border text-primary focus:ring-primary" />
-          <span>Vincular a productos de inventario (Insumos consumibles)</span>
-        </label>
-        <p class="text-xs text-text-muted ml-6">
-          Al cobrar este servicio en el punto de venta, se descontará automáticamente del inventario la cantidad especificada de cada producto.
-        </p>
-        
-        <div v-if="hasLinkedProduct" class="mt-4 space-y-3">
+      <div class="rounded-xl border border-border bg-bg/60 p-4 space-y-3">
+        <FormToggle
+          v-model="hasLinkedProduct"
+          label="Vincular a productos de inventario (Insumos consumibles)"
+          hint="Al cobrar este servicio en el punto de venta, se descontará automáticamente del inventario la cantidad especificada de cada producto."
+          @update:model-value="onToggleHasLinkedProduct"
+        />
+
+        <div v-if="hasLinkedProduct" class="mt-4 space-y-3 border-t border-border-subtle pt-4">
           <div
             v-for="(item, index) in linkedProductsList"
             :key="index"
-            class="p-3 rounded-lg border border-border bg-bg-secondary/30 space-y-3 relative"
+            class="p-3.5 rounded-xl border border-border bg-surface space-y-3 relative"
           >
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-text-secondary">Insumo #{{ index + 1 }}</span>
@@ -160,6 +161,7 @@
                 @click="removeLinkedProductRow(index)"
                 class="text-text-muted hover:text-danger p-1 rounded transition-colors"
                 title="Eliminar insumo"
+                aria-label="Eliminar insumo"
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -203,7 +205,7 @@
           <button
             type="button"
             @click="addLinkedProductRow"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary bg-primary-light hover:bg-primary-hover/20 rounded-lg transition-colors"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary bg-primary-light hover:bg-primary/15 rounded-xl transition-colors"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -228,7 +230,7 @@ import { useFormValidation } from '../../composables/common/useFormValidation'
 import { servicioFormSchema } from '../../lib/validation'
 import type { Servicio, ServicioFormData, LinkedProductItem } from '../../types/servicio'
 import ModalBase from '../common/ModalBase.vue'
-import { FormInput, FormDropdown, FormTextarea } from '../forms'
+import { FormInput, FormDropdown, FormTextarea, FormToggle } from '../forms'
 
 const MODAL_ID = 'servicio-form-modal'
 

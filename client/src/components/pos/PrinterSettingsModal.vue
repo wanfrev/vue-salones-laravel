@@ -1,10 +1,27 @@
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6" @click.self="emit('close')">
-      <div class="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-xl">
-        <div class="mb-4">
-          <h2 class="text-lg font-semibold text-text">Impresora térmica</h2>
-          <p class="text-sm text-text-muted">Configura la impresora de esta computadora — es un ajuste local, no afecta a otros equipos.</p>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Impresora térmica"
+        class="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-xl"
+      >
+        <div class="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-text">Impresora térmica</h2>
+            <p class="text-sm text-text-muted">Configura la impresora de esta computadora — es un ajuste local, no afecta a otros equipos.</p>
+          </div>
+          <button
+            type="button"
+            class="shrink-0 rounded-xl p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text"
+            aria-label="Cerrar"
+            @click="emit('close')"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
         <div v-if="status === 'checking'" class="flex items-center gap-2 py-4 text-sm text-text-muted">
@@ -68,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useBusinessStore } from '../../store/business'
 import {
   getSelectedPrinterName, isQzAvailable, listQzPrinters, printThermalReceiptESC, setSelectedPrinterName,
@@ -106,7 +123,21 @@ const checkAndLoad = async () => {
   status.value = 'available'
 }
 
-onMounted(checkAndLoad)
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') {
+    e.stopPropagation()
+    emit('close')
+  }
+}
+
+onMounted(() => {
+  checkAndLoad()
+  window.addEventListener('keydown', onKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+})
 
 const save = () => {
   setSelectedPrinterName(selected.value || null)

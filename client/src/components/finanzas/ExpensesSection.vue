@@ -158,80 +158,73 @@
     </template>
   </div>
 
-  <Teleport to="body">
-    <div v-if="expensesCtx.showExpenseModal.value"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" @click.self="expensesCtx.closeModal">
-      <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
-        <div class="mb-4">
-          <h2 class="text-lg font-semibold text-text">{{ expensesCtx.editingExpenseId.value ? 'Editar gasto' : 'Registrar gasto' }}</h2>
-          <p class="text-sm text-text-muted">{{ expensesCtx.editingExpenseId.value ? 'Modifica los datos del egreso' : 'Agrega un egreso al negocio' }}</p>
-        </div>
-        <form class="space-y-4" @submit.prevent="handleSave">
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text" for="exp-name">Concepto</label>
-            <input id="exp-name" v-model="expensesCtx.expenseForm.value.name" type="text"
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-              placeholder="Ej: Renta del local" required />
-          </div>
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="exp-category">Categoría</label>
-              <select id="exp-category" v-model="expensesCtx.expenseForm.value.category"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option value="Fijos">Fijos</option>
-                <option value="Insumos">Insumos</option>
-                <option value="General">General</option>
-              </select>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="exp-amount">Monto</label>
-              <input id="exp-amount" v-model.number="expensesCtx.expenseForm.value.amount" type="number" min="0"
-                step="0.01"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-                placeholder="0.00" required />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="exp-currency">Moneda</label>
-              <select id="exp-currency" v-model="expensesCtx.expenseForm.value.currency"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option value="USD">USD $</option>
-                <option v-if="!isSingleCurrency" value="VES">Bs</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text" for="exp-date">Fecha</label>
-            <input id="exp-date" v-model="expensesCtx.expenseForm.value.date" type="date"
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-              required />
-          </div>
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text" for="exp-notes">Notas</label>
-            <textarea id="exp-notes" v-model="expensesCtx.expenseForm.value.notes" rows="2"
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-              placeholder="Opcional" />
-          </div>
-          <p v-if="expensesCtx.saveError.value" class="text-sm text-danger">{{ expensesCtx.saveError.value }}</p>
-          <div class="flex items-center justify-end gap-3">
-            <button type="button"
-              class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-              @click="expensesCtx.closeModal">Cancelar</button>
-            <button type="submit" :disabled="expensesCtx.saveMutation.isPending.value"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-              {{ expensesCtx.saveMutation.isPending.value ? 'Guardando...' : 'Guardar' }}
-            </button>
-          </div>
-        </form>
+  <ModalBase
+    :is-open="expensesCtx.showExpenseModal.value"
+    :title="expensesCtx.editingExpenseId.value ? 'Editar gasto' : 'Registrar gasto'"
+    :subtitle="expensesCtx.editingExpenseId.value ? 'Modifica los datos del egreso' : 'Agrega un egreso al negocio'"
+    size="md"
+    :is-loading="expensesCtx.saveMutation.isPending.value"
+    confirm-text="Guardar"
+    loading-text="Guardando..."
+    @close="expensesCtx.closeModal"
+    @confirm="expenseFormRef?.requestSubmit()"
+  >
+    <form ref="expenseFormRef" class="space-y-4" @submit.prevent="handleSave">
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="exp-name">Concepto</label>
+        <input id="exp-name" v-model="expensesCtx.expenseForm.value.name" type="text"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+          placeholder="Ej: Renta del local" required />
       </div>
-    </div>
-  </Teleport>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="exp-category">Categoría</label>
+          <select id="exp-category" v-model="expensesCtx.expenseForm.value.category"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option value="Fijos">Fijos</option>
+            <option value="Insumos">Insumos</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="exp-amount">Monto</label>
+          <input id="exp-amount" v-model.number="expensesCtx.expenseForm.value.amount" type="number" min="0"
+            step="0.01"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="0.00" required />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="exp-currency">Moneda</label>
+          <select id="exp-currency" v-model="expensesCtx.expenseForm.value.currency"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option value="USD">USD $</option>
+            <option v-if="!isSingleCurrency" value="VES">Bs</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="exp-date">Fecha</label>
+        <input id="exp-date" v-model="expensesCtx.expenseForm.value.date" type="date"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+          required />
+      </div>
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="exp-notes">Notas</label>
+        <textarea id="exp-notes" v-model="expensesCtx.expenseForm.value.notes" rows="2"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+          placeholder="Opcional" />
+      </div>
+      <p v-if="expensesCtx.saveError.value" class="text-sm text-danger">{{ expensesCtx.saveError.value }}</p>
+    </form>
+  </ModalBase>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useCurrency } from '../../composables/common/useCurrency'
 import { useExpenses } from '../../composables/finanzas/useExpenses'
 import type { ExpenseRow } from '../../services/expensesService'
+import ModalBase from '../common/ModalBase.vue'
 
 const props = defineProps<{
   expenses: ExpenseRow[]
@@ -248,6 +241,7 @@ const emit = defineEmits<{
 const { formatUSD, formatSecondary, formatVESEs, isSingleCurrency } = useCurrency()
 
 const expensesCtx = useExpenses(computed(() => props.businessId))
+const expenseFormRef = ref<HTMLFormElement | null>(null)
 
 const handleSave = async () => {
   try {

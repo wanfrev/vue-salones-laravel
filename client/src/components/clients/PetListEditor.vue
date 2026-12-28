@@ -6,7 +6,7 @@
       </p>
       <button
         type="button"
-        class="flex items-center gap-1.5 rounded-lg border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5 transition-colors"
+        class="flex items-center gap-1.5 rounded-xl border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5 transition-colors"
         @click="addPet"
       >
         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -16,7 +16,7 @@
       </button>
     </div>
 
-    <div v-if="props.modelValue.filter(p => !p._delete).length === 0" class="text-center py-6 text-sm text-text-muted border border-dashed border-border rounded-lg">
+    <div v-if="props.modelValue.filter(p => !p._delete).length === 0" class="text-center py-6 text-sm text-text-muted border border-dashed border-border rounded-xl">
       Sin {{ (terminology?.pet || 'mascotas').toLowerCase() }} registradas
     </div>
 
@@ -24,15 +24,16 @@
       v-for="(pet, index) in props.modelValue"
       :key="index"
       v-show="!pet._delete"
-      class="rounded-lg border border-border bg-bg-secondary/30 p-3 space-y-3"
+      class="rounded-xl border border-border bg-bg/60 p-3.5 space-y-3"
     >
       <div class="flex items-center justify-between">
         <span class="text-sm font-medium text-text">
-          {{ terminology?.pet || 'Mascota' }} {{ index + 1 }}
+          {{ terminology?.pet || 'Mascota' }} {{ activePetNumber(index) }}
         </span>
         <button
           type="button"
-          class="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted hover:bg-danger/10 hover:text-danger transition-colors"
+          aria-label="Eliminar mascota"
+          class="flex h-8 w-8 items-center justify-center rounded-xl text-text-muted hover:bg-danger/10 hover:text-danger transition-colors"
           @click="removePet(index)"
         >
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -112,6 +113,9 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   'update:modelValue': [pets: PetFormData[]]
 }>()
+
+const activePetNumber = (index: number) =>
+  props.modelValue.slice(0, index + 1).filter(p => !p._delete).length
 
 const addPet = () => {
   const newPet: PetFormData = { name: '', breed: '', weight: '', birthday: undefined, notes: '' }

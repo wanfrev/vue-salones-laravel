@@ -5,33 +5,47 @@
       <span v-if="required" class="text-danger">*</span>
     </label>
     <div class="flex items-center gap-1.5 min-w-0 w-full">
-      <select :id="inputId" :value="hour12" @change="onHourChange" :disabled="disabled"
-        class="flex-1 min-w-[56px] rounded-xl border bg-surface-elevated text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-bg-secondary px-2 py-2 text-sm font-medium"
-        :class="error ? 'border-danger' : 'border-border hover:border-border-strong'">
+      <select
+        :id="inputId"
+        :value="hour12"
+        aria-label="Hora"
+        @change="onHourChange"
+        :disabled="disabled"
+        class="flex-1 min-w-[56px] rounded-xl border bg-surface-elevated text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-bg-secondary px-2 py-2 text-base sm:text-sm font-medium tabular-nums"
+        :class="error ? 'border-danger' : 'border-border hover:border-border-strong'"
+      >
         <option v-for="h in 12" :key="h" :value="h">{{ h }}</option>
       </select>
       <span class="text-text-muted font-bold shrink-0 px-0.5">:</span>
-      <select :value="minute" @change="onMinuteChange" :disabled="disabled"
-        class="flex-1 min-w-[56px] rounded-xl border bg-surface-elevated text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-bg-secondary px-2 py-2 text-sm font-medium"
-        :class="error ? 'border-danger' : 'border-border hover:border-border-strong'">
+      <select
+        :value="minute"
+        aria-label="Minutos"
+        @change="onMinuteChange"
+        :disabled="disabled"
+        class="flex-1 min-w-[56px] rounded-xl border bg-surface-elevated text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-bg-secondary px-2 py-2 text-base sm:text-sm font-medium tabular-nums"
+        :class="error ? 'border-danger' : 'border-border hover:border-border-strong'"
+      >
         <option v-for="m in minuteOptions" :key="m.value" :value="m.value">{{ m.label }}</option>
       </select>
-      <button type="button" :disabled="disabled" @click="toggleAmPm"
-        class="shrink-0 rounded-xl border bg-surface-elevated text-xs font-bold px-2 py-2 outline-none transition-theme hover:bg-bg-secondary disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-bg-secondary min-w-[42px] text-center"
+      <button
+        type="button"
+        :disabled="disabled"
+        :aria-label="isPM ? 'Cambiar a AM' : 'Cambiar a PM'"
+        @click="toggleAmPm"
+        class="shrink-0 rounded-xl border bg-surface-elevated text-xs font-bold px-2.5 py-2 outline-none transition-theme hover:bg-bg-secondary disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-bg-secondary min-w-[44px] text-center"
         :class="[
           error ? 'border-danger' : 'border-border hover:border-border-strong',
-          isPM ? 'text-warning' : 'text-primary'
-        ]">{{ isPM ? 'PM' : 'AM' }}</button>
+          isPM ? 'text-warning' : 'text-primary',
+        ]"
+      >{{ isPM ? 'PM' : 'AM' }}</button>
     </div>
-    <p v-if="error" class="text-sm text-danger">{{ error }}</p>
-    <p v-else-if="hint" class="text-sm text-text-muted">{{ hint }}</p>
+    <p v-if="error" class="text-xs text-danger">{{ error }}</p>
+    <p v-else-if="hint" class="text-xs text-text-muted">{{ hint }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-
-let idCounter = 0
+import { computed, useId } from 'vue'
 
 interface Props {
   modelValue: string
@@ -51,7 +65,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
-const inputId = computed(() => props.id || `form-time-${++idCounter}`)
+const autoId = useId()
+const inputId = computed(() => props.id || autoId)
 
 const minuteOptions = Array.from({ length: 12 }, (_, i) => {
   const m = i * 5
@@ -65,8 +80,7 @@ function parseTime(value: string): { h24: number; m: number } {
 
 const hour12 = computed(() => {
   const { h24 } = parseTime(props.modelValue)
-  const h = h24 % 12 || 12
-  return h
+  return h24 % 12 || 12
 })
 
 const isPM = computed(() => {
@@ -76,8 +90,7 @@ const isPM = computed(() => {
 
 const minute = computed(() => {
   const { m } = parseTime(props.modelValue)
-  const snapped = Math.round(m / 5) * 5
-  return snapped
+  return Math.round(m / 5) * 5
 })
 
 function emitTime(h24: number, m: number) {
@@ -89,7 +102,7 @@ function emitTime(h24: number, m: number) {
 function onHourChange(e: Event) {
   const h12 = Number((e.target as HTMLSelectElement).value)
   const { m } = parseTime(props.modelValue)
-  const h24 = isPM.value ? (h12 % 12 + 12) : (h12 % 12)
+  const h24 = isPM.value ? ((h12 % 12) + 12) : (h12 % 12)
   emitTime(h24, m)
 }
 

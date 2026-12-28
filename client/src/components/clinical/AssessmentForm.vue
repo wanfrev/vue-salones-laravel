@@ -29,9 +29,9 @@
       <FormTextarea v-model="notes" label="Observaciones (opcional)" :rows="2" class="mt-4" :show-char-count="false" />
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm">
+    <div class="sticky bottom-2 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface/95 px-4 py-3 shadow-md backdrop-blur-sm">
       <div class="flex flex-wrap items-center gap-3">
-        <span class="text-sm text-text-muted">Puntaje <span class="text-lg font-bold text-text">{{ score.total }}</span> / {{ definition.maxScore }}</span>
+        <span class="text-sm text-text-muted">Puntaje <span class="text-lg font-bold tabular-nums text-text">{{ score.total }}</span> / {{ definition.maxScore }}</span>
         <span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="SEVERITY_TONE[score.severity]">{{ SEVERITY_LABELS[score.severity] }}</span>
         <span v-if="score.riskFlag" class="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger">Ítem de ideación positivo</span>
       </div>

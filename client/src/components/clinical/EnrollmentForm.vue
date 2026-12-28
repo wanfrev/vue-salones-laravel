@@ -54,7 +54,7 @@
           </div>
         </div>
 
-        <div v-if="selectedDays.length > 0" class="flex flex-wrap items-end gap-3 rounded-lg border border-border-subtle bg-bg-secondary/40 p-3">
+        <div v-if="selectedDays.length > 0" class="flex flex-wrap items-end gap-3 rounded-xl border border-border-subtle bg-bg/60 p-3">
           <p class="w-full text-xs text-text-muted">Hora de cada día (puede ser distinta):</p>
           <label v-for="d in selectedDays" :key="d.value" class="flex flex-col gap-1 text-xs font-semibold text-text-secondary">
             {{ d.label }}
@@ -63,7 +63,7 @@
               :value="times[d.value]"
               @input="setTime(d.value, ($event.target as HTMLInputElement).value)"
               :aria-label="`Hora del ${d.label}`"
-              class="w-32 rounded-xl border border-border bg-surface-elevated px-3 py-2 text-sm font-normal text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+              class="w-32 rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base sm:text-sm font-normal tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </label>
         </div>
@@ -75,23 +75,23 @@
           <li
             v-for="(r, i) in rows"
             :key="i"
-            class="rounded-lg border p-2"
-            :class="conflicts.has(i) ? 'border-danger/50 bg-danger/5' : 'border-border-subtle bg-bg-secondary/40'"
+            class="rounded-xl border p-2.5"
+            :class="conflicts.has(i) ? 'border-danger/50 bg-danger/5' : 'border-border-subtle bg-bg/60'"
           >
             <div class="grid grid-cols-1 items-center gap-2 sm:grid-cols-[3.5rem_14rem_1fr_1fr]">
-              <span class="text-sm font-semibold text-text">N.º {{ i + 1 }}</span>
+              <span class="text-sm font-semibold text-text tabular-nums">N.º {{ i + 1 }}</span>
               <input
                 type="datetime-local"
                 v-model="r.start"
                 :aria-label="`Fecha y hora de la sesión ${i + 1}`"
-                class="min-w-0 rounded-xl border border-border bg-surface-elevated px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+                class="min-w-0 rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
               <select
                 v-if="services.length > 1"
                 :value="r.serviceId"
                 @change="onServiceChange(r, ($event.target as HTMLSelectElement).value)"
                 :aria-label="`Especialidad de la sesión ${i + 1}`"
-                class="min-w-0 rounded-xl border border-border bg-surface-elevated px-3 py-2 text-sm text-text outline-none focus:border-primary"
+                class="min-w-0 rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base sm:text-sm text-text outline-none focus:border-primary"
               >
                 <option v-for="s in services" :key="s.id" :value="s.id">{{ s.name }}</option>
               </select>
@@ -100,7 +100,7 @@
                 :value="r.employeeId"
                 @change="onEmployeeChange(r, ($event.target as HTMLSelectElement).value)"
                 :aria-label="`Especialista de la sesión ${i + 1}`"
-                class="min-w-0 rounded-xl border border-border bg-surface-elevated px-3 py-2 text-sm text-text outline-none focus:border-primary"
+                class="min-w-0 rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base sm:text-sm text-text outline-none focus:border-primary"
               >
                 <option value="" disabled>Elige especialista</option>
                 <option v-for="e in employees" :key="e.id" :value="e.id">{{ e.name }}</option>

@@ -41,7 +41,7 @@
       </div>
 
       <div>
-        <div class="mb-2 flex items-center justify-between">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p class="text-sm font-semibold text-text">Mercancía</p>
           <div class="flex items-center gap-2">
             <button type="button" @click="addNewProductLine"
@@ -82,7 +82,7 @@
                 </p>
               </div>
               <div class="sm:col-span-1 flex sm:justify-end">
-                <button type="button" title="Quitar línea" :disabled="lines.length === 1"
+                <button type="button" title="Quitar línea" aria-label="Quitar línea" :disabled="lines.length === 1"
                   @click="removeLine(idx)"
                   class="rounded-lg p-2 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40">
                   <TrashBin2Icon class="h-4 w-4" />

@@ -103,198 +103,181 @@
     </div>
   </section>
 
-  <Teleport to="body">
-    <div v-if="ctx.showModal.value"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
-      @click.self="ctx.closeModal"
-    >
-      <div class="w-full max-w-lg rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
-        <div class="mb-5 flex items-center justify-between">
-          <div>
-            <h2 class="text-lg font-semibold text-text">{{ ctx.editingId.value ? 'Editar Gift Card' : 'Nueva Gift Card' }}</h2>
-            <p class="text-sm text-text-muted">{{ ctx.editingId.value ? 'Modifica los datos de la gift card' : 'Registra una nueva tarjeta de regalo' }}</p>
-          </div>
-          <button @click="ctx.closeModal" class="rounded-md p-1 text-text-muted hover:text-text">
-            <CloseCircleIcon class="h-5 w-5" />
+  <ModalBase
+    :is-open="ctx.showModal.value"
+    :title="ctx.editingId.value ? 'Editar Gift Card' : 'Nueva Gift Card'"
+    :subtitle="ctx.editingId.value ? 'Modifica los datos de la gift card' : 'Registra una nueva tarjeta de regalo'"
+    size="lg"
+    :is-loading="ctx.saveMutation.isPending.value"
+    confirm-text="Guardar Gift Card"
+    loading-text="Guardando..."
+    @close="ctx.closeModal"
+    @confirm="giftCardFormRef?.requestSubmit()"
+  >
+    <form ref="giftCardFormRef" class="space-y-4" @submit.prevent="handleSave">
+      <!-- Código único -->
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary">Código único de Gift Card</label>
+        <div class="flex gap-2">
+          <input
+            v-model="ctx.form.value.code"
+            type="text"
+            class="flex-1 rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm font-mono uppercase text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="GC-XXXXXX"
+            required
+          />
+          <button
+            type="button"
+            @click="ctx.form.value.code = generateGiftCardCode()"
+            class="shrink-0 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs font-semibold text-primary transition-theme hover:bg-primary/10"
+          >
+            Generar
           </button>
         </div>
+      </div>
 
-        <form class="space-y-4" @submit.prevent="handleSave">
-          <!-- Código único -->
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text">Código único de Gift Card</label>
-            <div class="flex gap-2">
-              <input
-                v-model="ctx.form.value.code"
-                type="text"
-                class="flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-mono uppercase text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
-                placeholder="GC-XXXXXX"
-                required
-              />
-              <button
-                type="button"
-                @click="ctx.form.value.code = generateGiftCardCode()"
-                class="rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary transition-theme hover:bg-primary/10"
-              >
-                ⚡ Generar
-              </button>
-            </div>
-          </div>
+      <!-- Comprador con Autocompletar -->
+      <div class="rounded-xl border border-border bg-bg-secondary/30 p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-text-muted">1. Comprador (Quien paga)</span>
+          <label class="flex items-center gap-1.5 cursor-pointer text-xs text-text-muted">
+            <input type="checkbox" v-model="ctx.saveBuyerAsClient.value" class="rounded border-border text-primary focus:ring-primary" />
+            Guardar como cliente
+          </label>
+        </div>
 
-          <!-- Comprador con Autocompletar -->
-          <div class="rounded-lg border border-border p-3.5 space-y-3 bg-bg-secondary/30">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-text-muted">1. Comprador (Quien paga)</span>
-              <label class="flex items-center gap-1.5 cursor-pointer text-xs text-text-muted">
-                <input type="checkbox" v-model="ctx.saveBuyerAsClient.value" class="rounded border-border text-primary focus:ring-primary" />
-                Guardar como cliente
-              </label>
-            </div>
+        <div class="relative">
+          <label class="mb-1.5 block text-xs font-medium text-text-secondary">Buscar o Nombre</label>
+          <input
+            v-model="ctx.form.value.buyerName"
+            @input="onSearchBuyer(($event.target as HTMLInputElement).value)"
+            type="text"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="Escribe para buscar o ingresar nombre"
+            required
+          />
 
-            <div class="relative">
-              <label class="mb-1 block text-xs font-medium text-text">Buscar o Nombre</label>
-              <input
-                v-model="ctx.form.value.buyerName"
-                @input="onSearchBuyer(($event.target as HTMLInputElement).value)"
-                type="text"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
-                placeholder="Escribe para buscar o ingresar nombre"
-                required
-              />
-
-              <!-- Suggestions dropdown -->
-              <div v-if="buyerSuggestions.length > 0" class="absolute left-0 right-0 top-full z-20 mt-1 max-h-40 overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-lg">
-                <button
-                  v-for="cli in buyerSuggestions"
-                  :key="cli.id"
-                  type="button"
-                  @click="selectBuyerSuggestion(cli)"
-                  class="w-full rounded-md px-3 py-2 text-left text-xs transition-colors hover:bg-bg-secondary flex items-center justify-between"
-                >
-                  <span class="font-semibold text-text">{{ cli.full_name }}</span>
-                  <span class="text-text-muted">{{ cli.phone || 'Sin teléfono' }}</span>
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label class="mb-1 block text-xs font-medium text-text">Teléfono del comprador (Opcional)</label>
-              <input
-                v-model="ctx.form.value.buyerPhone"
-                type="text"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
-                placeholder="+58 414-1234567"
-              />
-            </div>
-          </div>
-
-          <!-- Beneficiario con Autocompletar -->
-          <div class="rounded-lg border border-border p-3.5 space-y-3 bg-bg-secondary/30">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-text-muted">2. Beneficiario (Quien recibe)</span>
-              <label class="flex items-center gap-1.5 cursor-pointer text-xs text-text-muted">
-                <input type="checkbox" v-model="ctx.saveRecipientAsClient.value" class="rounded border-border text-primary focus:ring-primary" />
-                Guardar como cliente
-              </label>
-            </div>
-
-            <div class="relative">
-              <label class="mb-1 block text-xs font-medium text-text">Buscar o Nombre</label>
-              <input
-                v-model="ctx.form.value.recipientName"
-                @input="onSearchRecipient(($event.target as HTMLInputElement).value)"
-                type="text"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
-                placeholder="Escribe para buscar o ingresar nombre"
-                required
-              />
-
-              <!-- Suggestions dropdown -->
-              <div v-if="recipientSuggestions.length > 0" class="absolute left-0 right-0 top-full z-20 mt-1 max-h-40 overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-lg">
-                <button
-                  v-for="cli in recipientSuggestions"
-                  :key="cli.id"
-                  type="button"
-                  @click="selectRecipientSuggestion(cli)"
-                  class="w-full rounded-md px-3 py-2 text-left text-xs transition-colors hover:bg-bg-secondary flex items-center justify-between"
-                >
-                  <span class="font-semibold text-text">{{ cli.full_name }}</span>
-                  <span class="text-text-muted">{{ cli.phone || 'Sin teléfono' }}</span>
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label class="mb-1 block text-xs font-medium text-text">Teléfono del beneficiario (Opcional)</label>
-              <input
-                v-model="ctx.form.value.recipientPhone"
-                type="text"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary"
-                placeholder="+58 414-1234567"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text" for="gc-amount">Monto / Saldo Inicial (USD)</label>
-            <input id="gc-amount" v-model.number="ctx.form.value.amount" type="number" min="0.01" step="0.01"
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-              placeholder="0.00" required />
-          </div>
-
-          <!-- Cómo se pagó: dinero recibido que entra al Cuadre del Día (no es ingreso hasta que se use la gift card) -->
-          <div v-if="!ctx.editingId.value" class="space-y-2.5 rounded-lg border border-border bg-bg-secondary/30 p-3.5" data-testid="gc-create-payment">
-            <div class="flex items-center justify-between gap-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-text-muted">3. Cómo se pagó</span>
-              <label class="flex cursor-pointer items-center gap-1.5 text-xs text-text-muted">
-                <input type="checkbox" v-model="ctx.skipPayment.value" class="rounded border-border text-primary focus:ring-primary" data-testid="gc-skip-payment" />
-                Registrar el cobro después
-              </label>
-            </div>
-            <GiftCardPaymentFields
-              v-if="!ctx.skipPayment.value"
-              v-model:lines="ctx.paymentLines.value"
-              v-model:rate="ctx.paymentRate.value"
-              :banks="ctx.banks.value"
-              :target="ctx.form.value.amount > 0 ? ctx.form.value.amount : null"
-            />
-            <p v-else class="text-xs text-warning">Mientras no registres el cobro, este dinero no aparece en el Cuadre del Día.</p>
-          </div>
-
-          <div v-if="ctx.editingId.value">
-            <label class="mb-1 block text-sm font-medium text-text" for="gc-status">Estado</label>
-            <select id="gc-status" v-model="ctx.form.value.status"
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-              <option value="active">Activa</option>
-              <option value="redeemed">Canjeada / Consumida</option>
-              <option value="expired">Expirada</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text" for="gc-notes">Notas</label>
-            <textarea id="gc-notes" v-model="ctx.form.value.notes" rows="2"
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-              placeholder="Notas opcionales" />
-          </div>
-
-          <p v-if="ctx.saveError.value" class="text-sm text-danger">{{ ctx.saveError.value }}</p>
-          <p v-if="ctx.formErrors.value?.recipientName" class="text-xs text-danger">{{ ctx.formErrors.value.recipientName }}</p>
-          <p v-if="ctx.formErrors.value?.amount" class="text-xs text-danger">{{ ctx.formErrors.value.amount }}</p>
-
-          <div class="flex items-center justify-end gap-3 pt-2">
-            <button type="button"
-              class="rounded-md border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-              @click="ctx.closeModal">Cancelar</button>
-            <button type="submit" :disabled="ctx.saveMutation.isPending.value"
-              class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-              {{ ctx.saveMutation.isPending.value ? 'Guardando...' : 'Guardar Gift Card' }}
+          <!-- Suggestions dropdown -->
+          <div v-if="buyerSuggestions.length > 0" class="absolute left-0 right-0 top-full z-20 mt-1 max-h-40 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg">
+            <button
+              v-for="cli in buyerSuggestions"
+              :key="cli.id"
+              type="button"
+              @click="selectBuyerSuggestion(cli)"
+              class="w-full rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-bg-secondary flex items-center justify-between"
+            >
+              <span class="font-semibold text-text">{{ cli.full_name }}</span>
+              <span class="text-text-muted">{{ cli.phone || 'Sin teléfono' }}</span>
             </button>
           </div>
-        </form>
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-xs font-medium text-text-secondary">Teléfono del comprador (Opcional)</label>
+          <input
+            v-model="ctx.form.value.buyerPhone"
+            type="text"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="+58 414-1234567"
+          />
+        </div>
       </div>
-    </div>
-  </Teleport>
+
+      <!-- Beneficiario con Autocompletar -->
+      <div class="rounded-xl border border-border bg-bg-secondary/30 p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-text-muted">2. Beneficiario (Quien recibe)</span>
+          <label class="flex items-center gap-1.5 cursor-pointer text-xs text-text-muted">
+            <input type="checkbox" v-model="ctx.saveRecipientAsClient.value" class="rounded border-border text-primary focus:ring-primary" />
+            Guardar como cliente
+          </label>
+        </div>
+
+        <div class="relative">
+          <label class="mb-1.5 block text-xs font-medium text-text-secondary">Buscar o Nombre</label>
+          <input
+            v-model="ctx.form.value.recipientName"
+            @input="onSearchRecipient(($event.target as HTMLInputElement).value)"
+            type="text"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="Escribe para buscar o ingresar nombre"
+            required
+          />
+
+          <!-- Suggestions dropdown -->
+          <div v-if="recipientSuggestions.length > 0" class="absolute left-0 right-0 top-full z-20 mt-1 max-h-40 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg">
+            <button
+              v-for="cli in recipientSuggestions"
+              :key="cli.id"
+              type="button"
+              @click="selectRecipientSuggestion(cli)"
+              class="w-full rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-bg-secondary flex items-center justify-between"
+            >
+              <span class="font-semibold text-text">{{ cli.full_name }}</span>
+              <span class="text-text-muted">{{ cli.phone || 'Sin teléfono' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-xs font-medium text-text-secondary">Teléfono del beneficiario (Opcional)</label>
+          <input
+            v-model="ctx.form.value.recipientPhone"
+            type="text"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="+58 414-1234567"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="gc-amount">Monto / Saldo Inicial (USD)</label>
+        <input id="gc-amount" v-model.number="ctx.form.value.amount" type="number" min="0.01" step="0.01"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+          placeholder="0.00" required />
+      </div>
+
+      <!-- Cómo se pagó: dinero recibido que entra al Cuadre del Día (no es ingreso hasta que se use la gift card) -->
+      <div v-if="!ctx.editingId.value" class="space-y-2.5 rounded-xl border border-border bg-bg-secondary/30 p-3.5" data-testid="gc-create-payment">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-text-muted">3. Cómo se pagó</span>
+          <label class="flex cursor-pointer items-center gap-1.5 text-xs text-text-muted">
+            <input type="checkbox" v-model="ctx.skipPayment.value" class="rounded border-border text-primary focus:ring-primary" data-testid="gc-skip-payment" />
+            Registrar el cobro después
+          </label>
+        </div>
+        <GiftCardPaymentFields
+          v-if="!ctx.skipPayment.value"
+          v-model:lines="ctx.paymentLines.value"
+          v-model:rate="ctx.paymentRate.value"
+          :banks="ctx.banks.value"
+          :target="ctx.form.value.amount > 0 ? ctx.form.value.amount : null"
+        />
+        <p v-else class="text-xs text-warning">Mientras no registres el cobro, este dinero no aparece en el Cuadre del Día.</p>
+      </div>
+
+      <div v-if="ctx.editingId.value">
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="gc-status">Estado</label>
+        <select id="gc-status" v-model="ctx.form.value.status"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20">
+          <option value="active">Activa</option>
+          <option value="redeemed">Canjeada / Consumida</option>
+          <option value="expired">Expirada</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="gc-notes">Notas</label>
+        <textarea id="gc-notes" v-model="ctx.form.value.notes" rows="2"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+          placeholder="Notas opcionales" />
+      </div>
+
+      <p v-if="ctx.saveError.value" class="text-sm text-danger">{{ ctx.saveError.value }}</p>
+      <p v-if="ctx.formErrors.value?.recipientName" class="text-xs text-danger">{{ ctx.formErrors.value.recipientName }}</p>
+      <p v-if="ctx.formErrors.value?.amount" class="text-xs text-danger">{{ ctx.formErrors.value.amount }}</p>
+    </form>
+  </ModalBase>
 
   <GiftCardPaymentModal
     v-if="ctx.paymentTarget.value"
@@ -314,17 +297,18 @@ import { computed, ref } from 'vue'
 import { useAuth } from '../composables/common/useAuth'
 import { useGiftCards, generateGiftCardCode } from '../composables/giftCards/useGiftCards'
 import { useCurrency } from '../composables/common/useCurrency'
-import { FeatureGate } from '../components/common'
+import { FeatureGate, ModalBase } from '../components/common'
 import GiftCardPaymentFields from '../components/giftCards/GiftCardPaymentFields.vue'
 import GiftCardPaymentModal from '../components/giftCards/GiftCardPaymentModal.vue'
 import GiftCardPaymentBadge from '../components/giftCards/GiftCardPaymentBadge.vue'
 import { searchClients } from '../services/clientesService'
-import { AddCircleIcon, PenIcon, TrashBin2Icon, CloseCircleIcon } from '@solar-icons/vue/linear'
+import { AddCircleIcon, PenIcon, TrashBin2Icon } from '@solar-icons/vue/linear'
 import { NavGiftCardIcon } from '../components/layout/navIcons'
 
 const { authStore } = useAuth()
 const businessId = computed(() => authStore.businessId)
 const ctx = useGiftCards(businessId)
+const giftCardFormRef = ref<HTMLFormElement | null>(null)
 const { formatUSD, formatVESInline } = useCurrency()
 
 const activeTab = ref<'active' | 'used'>('active')

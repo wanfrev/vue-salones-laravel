@@ -1,8 +1,8 @@
 <template>
   <ModalBase
     :is-open="isOpen"
-    title="Cita rápida"
-    subtitle="Busca al paciente por nombre, teléfono o cédula y agenda en segundos"
+    :title="`${t.appointment || 'Cita'} rápida`"
+    :subtitle="`Busca al ${(t.client || 'cliente').toLowerCase()} por nombre, teléfono o cédula y agenda en segundos`"
     icon="M13 10V3L4 14h7v7l9-11h-7z"
     size="md"
     :is-loading="saveInProgress"
@@ -35,8 +35,8 @@
 
       <FormDropdown
         :model-value="formData.service"
-        label="Tipo de consulta"
-        placeholder="Seleccionar tipo de consulta"
+        :label="t.service || 'Servicio'"
+        :placeholder="`Seleccionar ${(t.service || 'servicio').toLowerCase()}`"
         :options="serviceOptions"
         searchable
         required
@@ -46,8 +46,8 @@
       <FormDropdown
         v-if="!isSingleEmployee"
         :model-value="formData.employee"
-        :label="t.employee || 'Odontólogo'"
-        :placeholder="`Seleccionar ${(t.employee || 'odontólogo').toLowerCase()}`"
+        :label="t.employee || 'Especialista'"
+        :placeholder="`Seleccionar ${(t.employee || 'especialista').toLowerCase()}`"
         :options="employeeOptions"
         searchable
         required
@@ -162,11 +162,11 @@ const isFormValid = computed(() => {
 
 const confirmButtonLabel = computed(() => {
   if (saveInProgress.value) return 'Agendando...'
-  if (formData.value.clientName.trim().length < 2) return 'Falta el nombre del paciente'
+  if (formData.value.clientName.trim().length < 2) return `Falta el nombre del ${(t.value.client || 'cliente').toLowerCase()}`
   if (!hidePhoneFromEmployee.value && formData.value.clientPhone.trim().length < 7) return 'Falta el teléfono'
-  if (!formData.value.service) return 'Falta el tipo de consulta'
-  if (!formData.value.employee) return `Falta seleccionar ${(t.value.employee || 'odontólogo').toLowerCase()}`
-  return 'Agendar cita'
+  if (!formData.value.service) return `Falta ${(t.value.service || 'servicio').toLowerCase()}`
+  if (!formData.value.employee) return `Falta seleccionar ${(t.value.employee || 'especialista').toLowerCase()}`
+  return `Agendar ${(t.value.appointment || 'cita').toLowerCase()}`
 })
 
 function handleSubmit() {

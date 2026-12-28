@@ -32,7 +32,7 @@
           @edit-option="startEditCategory"
           @delete-option="handleDeleteCategory"
         />
-        <div v-else-if="editingCategoryId" class="flex gap-2">
+        <div v-else-if="editingCategoryId" class="flex items-end gap-2">
           <FormInput
             v-model="editingCategoryName"
             label="Editar categoría"
@@ -42,21 +42,21 @@
           />
           <button
             type="button"
-            class="mt-6 shrink-0 rounded-lg border border-border px-3 py-2 text-sm text-text-muted transition-theme hover:bg-bg-secondary"
+            class="shrink-0 rounded-xl border border-border px-3 py-2.5 text-sm text-text-muted transition-theme hover:bg-bg-secondary"
             @click="cancelEditCategory"
           >
             Cancelar
           </button>
           <button
             type="button"
-            class="mt-6 shrink-0 rounded-lg bg-primary px-3 py-2 text-sm text-white transition-theme hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            class="shrink-0 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
             :disabled="isSavingCategoryEdit || !editingCategoryName.trim()"
             @click="saveEditCategory"
           >
             Guardar
           </button>
         </div>
-        <div v-else class="flex gap-2">
+        <div v-else class="flex items-end gap-2">
           <FormInput
             v-model="newCategoryName"
             label="Categoría"
@@ -66,7 +66,7 @@
           />
           <button
             type="button"
-            class="mt-6 shrink-0 rounded-lg border border-border px-3 py-2 text-sm text-text-muted transition-theme hover:bg-bg-secondary"
+            class="shrink-0 rounded-xl border border-border px-3 py-2.5 text-sm text-text-muted transition-theme hover:bg-bg-secondary"
             @click="cancelCustomCategory"
           >
             Volver
@@ -114,30 +114,36 @@
         />
       </div>
 
-      <FormToggle
-        v-model="formData.isSellable"
-        label="Vendible en POS"
-        description="Disponible para venta desde el punto de venta"
-      />
+      <div class="rounded-xl border border-border bg-bg/60 px-4 divide-y divide-border-subtle">
+        <div class="py-3">
+          <FormToggle
+            v-model="formData.isSellable"
+            label="Vendible en POS"
+            description="Disponible para venta desde el punto de venta"
+          />
+        </div>
 
-      <FormToggle
-        v-if="businessStore.hasCapability('commerce.tax')"
-        v-model="taxExemptModel"
-        label="Exento de impuesto"
-        description="No aplica IVA a este producto en el POS"
-      />
+        <div v-if="businessStore.hasCapability('commerce.tax')" class="py-3">
+          <FormToggle
+            v-model="taxExemptModel"
+            label="Exento de impuesto"
+            description="No aplica IVA a este producto en el POS"
+          />
+        </div>
 
-      <FormToggle
-        v-if="businessStore.hasCapability('commerce.catalog')"
-        v-model="showInCatalogModel"
-        label="Mostrar en catálogo público"
-        description="Visible para que los clientes puedan pedirlo desde tu link de tienda online"
-      />
+        <div v-if="businessStore.hasCapability('commerce.catalog')" class="py-3">
+          <FormToggle
+            v-model="showInCatalogModel"
+            label="Mostrar en catálogo público"
+            description="Visible para que los clientes puedan pedirlo desde tu link de tienda online"
+          />
+        </div>
+      </div>
 
       <!-- Foto principal del producto (catálogo público) -->
-      <div v-if="businessStore.hasCapability('commerce.catalog')" class="rounded-lg border border-border bg-bg-secondary/30 p-3.5">
+      <div v-if="businessStore.hasCapability('commerce.catalog')" class="rounded-xl border border-border bg-bg/60 p-3.5">
         <div class="flex items-center gap-3.5">
-          <div class="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface">
+          <div class="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
             <img
               v-if="imagePreviewUrl"
               :src="imagePreviewUrl"
@@ -150,9 +156,9 @@
           </div>
           <div class="min-w-0 flex-1 space-y-1.5">
             <p class="text-xs font-semibold text-text">Foto del producto (opcional)</p>
-            <p class="text-[11px] text-text-muted">JPG, PNG o WebP · máximo 5 MB</p>
+            <p class="text-xs text-text-muted">JPG, PNG o WebP · máximo 5 MB</p>
             <div class="flex flex-wrap items-center gap-2">
-              <label class="cursor-pointer rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text transition-colors hover:bg-bg-secondary">
+              <label class="cursor-pointer rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text transition-colors hover:bg-bg-secondary">
                 {{ imagePreviewUrl ? 'Cambiar foto' : 'Subir foto' }}
                 <input
                   ref="imageInputRef"
@@ -165,7 +171,7 @@
               <button
                 v-if="imagePreviewUrl"
                 type="button"
-                class="rounded-lg px-2 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger/10"
+                class="rounded-xl px-2.5 py-1.5 text-xs font-medium text-danger transition-colors hover:bg-danger/10"
                 @click="clearSelectedImage"
               >
                 Quitar
@@ -175,44 +181,61 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <FormInput
-          v-model.number="formData.unitCost"
-          label="Costo unitario ($)"
-          type="number"
-          placeholder="0.00"
-          required
-          :error="errors.unitCost"
-        />
-        <FormInput
-          v-model.number="formData.unitPrice"
-          :label="!isTienda ? (formData.isSellable ? 'Precio de venta ($)' : 'Precio de venta ($) — opcional') : (formData.isSellable ? 'Precio de venta 1 ($)' : 'Precio de venta 1 ($) — opcional')"
-          type="number"
-          placeholder="0.00"
-          :error="errors.unitPrice"
-        />
-        <FormInput
-          v-if="isTienda"
-          v-model.number="formData.unitPrice2"
-          label="Precio de venta 2 ($) — opcional"
-          type="number"
-          placeholder="0.00"
-        />
-        <FormInput
-          v-model.number="formData.reorderPoint"
-          label="Stock mínimo"
-          type="number"
-          placeholder="0"
-          :error="errors.reorderPoint"
-        />
-        <FormInput
-          v-if="!isEditing"
-          v-model.number="formData.initialStock"
-          label="Stock inicial"
-          type="number"
-          min="0"
-          placeholder="0"
-        />
+      <div class="space-y-4 border-t border-border-subtle pt-4">
+        <p class="text-xs font-semibold uppercase tracking-wider text-text-secondary">Precios y stock</p>
+        <div :class="['grid grid-cols-1 gap-4 items-end', isTienda ? 'sm:grid-cols-3' : 'sm:grid-cols-2']">
+          <FormInput
+            v-model.number="formData.unitCost"
+            label="Costo unitario ($)"
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="0.00"
+            required
+            class="tabular-nums"
+            :error="errors.unitCost"
+          />
+          <FormInput
+            v-model.number="formData.unitPrice"
+            :label="!isTienda ? (formData.isSellable ? 'Precio de venta ($)' : 'Precio de venta ($) — opc.') : (formData.isSellable ? 'Precio venta 1 ($)' : 'Precio venta 1 ($) — opc.')"
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="0.00"
+            class="tabular-nums"
+            :error="errors.unitPrice"
+          />
+          <FormInput
+            v-if="isTienda"
+            v-model.number="formData.unitPrice2"
+            label="Precio venta 2 ($) — opc."
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="0.00"
+            class="tabular-nums"
+          />
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormInput
+            v-model.number="formData.reorderPoint"
+            label="Stock mínimo"
+            type="number"
+            min="0"
+            placeholder="0"
+            class="tabular-nums"
+            :error="errors.reorderPoint"
+          />
+          <FormInput
+            v-if="!isEditing"
+            v-model.number="formData.initialStock"
+            label="Stock inicial"
+            type="number"
+            min="0"
+            placeholder="0"
+            class="tabular-nums"
+          />
+        </div>
       </div>
     </form>
   </ModalBase>

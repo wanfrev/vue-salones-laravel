@@ -20,7 +20,12 @@ const { formatVESInline } = useCurrency()
   <Teleport to="body">
     <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center p-4" @click.self="$emit('cancel')">
       <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
-      <div class="relative w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Confirmar cobro"
+        class="relative w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+      >
         <div class="text-center mb-4">
           <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
             <svg class="h-7 w-7 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -41,7 +46,7 @@ const { formatVESInline } = useCurrency()
             <button
               @click="$emit('confirm', false)"
               :disabled="isProcessing"
-              class="flex items-center justify-center rounded-xl border border-border bg-bg-secondary px-3 py-3 text-sm font-bold text-text transition-theme hover:bg-bg-tertiary disabled:opacity-60"
+              class="flex items-center justify-center rounded-xl border border-border bg-bg-secondary px-3 py-3 text-sm font-bold text-text transition-theme hover:bg-border-subtle disabled:opacity-60"
             >
               {{ isProcessing ? 'Procesando...' : 'Cobrar' }}
             </button>

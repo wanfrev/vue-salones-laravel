@@ -8,48 +8,43 @@
     :is-confirm-disabled="!form.name.trim() || saveMutation.isPending.value"
     confirm-text="Guardar"
     @close="$emit('close')"
-    @confirm="$emit('save')"
+    @confirm="handleSubmit"
   >
-    <form class="space-y-4" @submit.prevent="$emit('save')">
+    <form class="space-y-4" @submit.prevent="handleSubmit">
       <div>
-        <label class="mb-1 block text-sm font-medium text-text" for="branch-name">Nombre</label>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="branch-name">Nombre</label>
         <input
           id="branch-name"
           v-model="form.name"
           type="text"
-          class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
           placeholder="Ej: Salón Bella Vista"
           required
         />
       </div>
       <div>
-        <label class="mb-1 block text-sm font-medium text-text" for="branch-address">Dirección</label>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="branch-address">Dirección</label>
         <input
           id="branch-address"
           v-model="form.address"
           type="text"
-          class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
           placeholder="Calle, número, ciudad"
         />
       </div>
       <div>
-        <label class="mb-1 block text-sm font-medium text-text" for="branch-phone">Teléfono</label>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="branch-phone">Teléfono</label>
         <input
           id="branch-phone"
           v-model="form.phone"
           type="tel"
-          class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
           placeholder="+58 414 123 4567"
         />
       </div>
-      <label class="flex items-center gap-3 cursor-pointer">
-        <input
-          v-model="form.isDefault"
-          type="checkbox"
-          class="h-4 w-4 rounded border-border text-primary focus:ring-primary/30"
-        />
-        <span class="text-sm text-text">Sucursal principal</span>
-      </label>
+      <div class="rounded-xl border border-border bg-bg/60 px-4 py-3">
+        <FormToggle v-model="form.isDefault" label="Sucursal principal" />
+      </div>
       <p v-if="saveError" class="text-sm text-danger">{{ saveError }}</p>
     </form>
   </ModalBase>
@@ -57,9 +52,10 @@
 
 <script setup lang="ts">
 import { ModalBase } from '../common'
+import { FormToggle } from '../forms'
 import type { BranchFormData } from '../../services/branchesService'
 
-defineProps<{
+const props = defineProps<{
   isOpen: boolean
   isEditing: boolean
   form: BranchFormData
@@ -67,8 +63,13 @@ defineProps<{
   saveMutation: { isPending: { value: boolean } }
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   close: []
   save: []
 }>()
+
+const handleSubmit = () => {
+  if (!props.form.name.trim() || props.saveMutation.isPending.value) return
+  emit('save')
+}
 </script>

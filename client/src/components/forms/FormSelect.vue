@@ -5,14 +5,24 @@
       <span v-if="required" class="text-danger">*</span>
     </label>
     <div class="relative">
-      <select :id="selectId" :value="modelValue" @change="handleChange" @blur="$emit('blur', $event)"
-        :required="required" :disabled="disabled" :class="[
+      <select
+        :id="selectId"
+        :value="modelValue"
+        @change="handleChange"
+        @blur="$emit('blur', $event)"
+        :required="required"
+        :disabled="disabled"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="feedbackId"
+        style="-webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: none;"
+        :class="[
           'w-full appearance-none bg-none rounded-xl border bg-surface-elevated text-text outline-none transition-theme',
           'focus:border-primary focus:ring-2 focus:ring-primary/20',
           'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-bg-secondary',
           error ? 'border-danger focus:border-danger focus:ring-danger/20' : 'border-border hover:border-border-strong',
           sizeClasses[size],
-        ]">
+        ]"
+      >
         <option v-if="placeholder" value="" disabled>{{ placeholder }}</option>
         <option v-for="option in options" :key="option.value" :value="option.value" :disabled="option.disabled">
           {{ option.label }}
@@ -24,8 +34,8 @@
         </svg>
       </div>
     </div>
-    <p v-if="error" class="text-sm text-danger">{{ error }}</p>
-    <p v-else-if="hint" class="text-sm text-text-muted">{{ hint }}</p>
+    <p v-if="error" :id="feedbackId" class="text-xs text-danger">{{ error }}</p>
+    <p v-else-if="hint" :id="feedbackId" class="text-xs text-text-muted">{{ hint }}</p>
   </div>
 </template>
 
@@ -64,10 +74,11 @@ const emit = defineEmits<{
 
 const autoId = useId()
 const selectId = computed(() => props.id || autoId)
+const feedbackId = computed(() => (props.error || props.hint ? `${selectId.value}-feedback` : undefined))
 
 const sizeClasses: Record<SelectSize, string> = {
-  sm: 'py-1.5 pl-3 pr-10 text-sm',
-  md: 'py-2.5 pl-4 pr-10 text-sm',
+  sm: 'py-1.5 pl-3 pr-10 text-base sm:text-sm',
+  md: 'py-2.5 pl-4 pr-10 text-base sm:text-sm',
   lg: 'py-3 pl-4 pr-10 text-base',
 }
 
@@ -83,5 +94,11 @@ select {
   -moz-appearance: none;
   appearance: none;
   background-image: none;
+}
+select::-ms-expand {
+  display: none;
+}
+select::picker-icon {
+  display: none;
 }
 </style>

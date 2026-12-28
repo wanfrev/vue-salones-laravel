@@ -117,87 +117,80 @@
     </div>
 
     <!-- Edit Modal -->
-    <Teleport to="body">
-      <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0" enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100" leave-to-class="opacity-0">
-        <div v-if="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm" @click.self="closeEdit">
-          <div class="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-2xl" @click.stop>
-            <h2 class="mb-4 text-base font-bold text-text">Editar {{ business.name }}</h2>
-            <form class="space-y-3" @submit.prevent="handleEditSubmit">
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-text">Nombre</label>
-                <input v-model="editForm.name" type="text" :class="inputClass" />
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="mb-1 block text-xs font-semibold text-text">Teléfono</label>
-                  <input v-model="editForm.phone" type="text" :class="inputClass" />
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs font-semibold text-text">Zona horaria</label>
-                  <input v-model="editForm.timezone" type="text" :class="inputClass" />
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="mb-1 block text-xs font-semibold text-text">Moneda</label>
-                  <select v-model="editForm.currency" :class="inputClass">
-                    <option value="USD">USD</option>
-                    <option value="DOP">DOP</option>
-                    <option value="EUR">EUR</option>
-                    <option value="MXN">MXN</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs font-semibold text-text">Nicho</label>
-                  <select v-model="editForm.niche_type" :class="inputClass">
-                    <option v-for="n in registeredNiches" :key="n.id" :value="n.id">{{ n.label }}</option>
-                    <option v-if="isUnregisteredNiche" :value="business.niche_type" disabled>{{ business.niche_type }} — sin configurar</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-text">Dirección</label>
-                <input v-model="editForm.address" type="text" :class="inputClass" />
-              </div>
-              <p v-if="editFormError" class="text-xs text-danger">{{ editFormError }}</p>
-              <div class="flex justify-end gap-2 pt-2">
-                <button type="button" class="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-bg-secondary" @click="closeEdit">Cancelar</button>
-                <button type="submit" :disabled="isUpdating" class="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary-hover disabled:opacity-50">
-                  {{ isUpdating ? 'Guardando…' : 'Guardar cambios' }}
-                </button>
-              </div>
-            </form>
+    <ModalBase
+      :is-open="showEditModal"
+      :title="`Editar ${business.name}`"
+      size="md"
+      :is-loading="isUpdating"
+      confirm-text="Guardar cambios"
+      loading-text="Guardando…"
+      @close="closeEdit"
+      @confirm="editFormRef?.requestSubmit()"
+    >
+      <form ref="editFormRef" class="space-y-4" @submit.prevent="handleEditSubmit">
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold text-text-secondary">Nombre</label>
+          <input v-model="editForm.name" type="text" :class="inputClass" />
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-text-secondary">Teléfono</label>
+            <input v-model="editForm.phone" type="text" :class="inputClass" />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-text-secondary">Zona horaria</label>
+            <input v-model="editForm.timezone" type="text" :class="inputClass" />
           </div>
         </div>
-      </Transition>
-    </Teleport>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-text-secondary">Moneda</label>
+            <select v-model="editForm.currency" :class="inputClass">
+              <option value="USD">USD</option>
+              <option value="DOP">DOP</option>
+              <option value="EUR">EUR</option>
+              <option value="MXN">MXN</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-text-secondary">Nicho</label>
+            <select v-model="editForm.niche_type" :class="inputClass">
+              <option v-for="n in registeredNiches" :key="n.id" :value="n.id">{{ n.label }}</option>
+              <option v-if="isUnregisteredNiche" :value="business.niche_type" disabled>{{ business.niche_type }} — sin configurar</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold text-text-secondary">Dirección</label>
+          <input v-model="editForm.address" type="text" :class="inputClass" />
+        </div>
+        <p v-if="editFormError" class="text-xs text-danger">{{ editFormError }}</p>
+      </form>
+    </ModalBase>
 
     <!-- Purge Modal -->
-    <Teleport to="body">
-      <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0" enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100" leave-to-class="opacity-0">
-        <div v-if="showPurgeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm" @click.self="closePurge">
-          <div class="w-full max-w-md rounded-2xl border border-danger/30 bg-surface p-6 shadow-2xl" @click.stop>
-            <h2 class="mb-1 text-base font-bold text-danger">Purgar "{{ business.name }}" permanentemente</h2>
-            <p class="mb-4 text-xs leading-relaxed text-text-muted">
-              Esto borra el negocio y absolutamente todos sus datos. <b class="text-text">No se puede deshacer.</b>
-            </p>
-            <label class="mb-1 block text-xs font-semibold text-text">
-              Escribe <span class="font-mono text-danger">{{ business.name }}</span> para confirmar
-            </label>
-            <input v-model="purgeConfirmInput" type="text" autocomplete="off"
-              class="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-danger focus:ring-2 focus:ring-danger/10" />
-            <p v-if="purgeError" class="mt-2 text-xs text-danger">{{ purgeError }}</p>
-            <div class="flex justify-end gap-2 pt-4">
-              <button type="button" class="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-bg-secondary" @click="closePurge">Cancelar</button>
-              <button type="button" :disabled="isPurging || purgeConfirmInput !== business.name"
-                class="rounded-xl bg-danger px-4 py-2 text-xs font-bold text-white hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-40" @click="handlePurge">
-                {{ isPurging ? 'Purgando…' : 'Purgar permanentemente' }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <ModalBase
+      :is-open="showPurgeModal"
+      :title="`Purgar &quot;${business.name}&quot; permanentemente`"
+      size="sm"
+      variant="danger"
+      :is-loading="isPurging"
+      :is-confirm-disabled="purgeConfirmInput !== business.name"
+      confirm-text="Purgar permanentemente"
+      loading-text="Purgando…"
+      @close="closePurge"
+      @confirm="handlePurge"
+    >
+      <p class="mb-4 text-xs leading-relaxed text-text-muted">
+        Esto borra el negocio y absolutamente todos sus datos. <b class="text-text">No se puede deshacer.</b>
+      </p>
+      <label class="mb-1.5 block text-xs font-semibold text-text-secondary">
+        Escribe <span class="font-mono text-danger">{{ business.name }}</span> para confirmar
+      </label>
+      <input v-model="purgeConfirmInput" type="text" autocomplete="off"
+        class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-danger focus:ring-2 focus:ring-danger/20" />
+      <p v-if="purgeError" class="mt-2 text-xs text-danger">{{ purgeError }}</p>
+    </ModalBase>
   </section>
 </template>
 
@@ -219,12 +212,14 @@ import BillingPanel from './BillingPanel.vue'
 import BusinessAccessPanel from './BusinessAccessPanel.vue'
 import BusinessInfoAndRiskPanel from './BusinessInfoAndRiskPanel.vue'
 import FeaturesPanel from './FeaturesPanel.vue'
+import ModalBase from '../common/ModalBase.vue'
 import type { Business } from '../../types/database'
 
 const props = defineProps<{ business: Business; allBusinesses: Business[]; nicheLabel: string }>()
 const emit = defineEmits<{ (e: 'back'): void; (e: 'deleted', id: string): void; (e: 'purged', id: string): void }>()
 
-const inputClass = 'w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/10'
+const editFormRef = ref<HTMLFormElement | null>(null)
+const inputClass = 'w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20'
 const queryClient = useQueryClient()
 const route = useRoute()
 const router = useRouter()

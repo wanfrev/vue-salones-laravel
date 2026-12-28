@@ -6,10 +6,12 @@
         v-for="face in FACES"
         :key="face"
         type="button"
-        class="flex h-7 w-9 items-center justify-center rounded-md border text-[11px] font-bold transition-theme"
+        class="flex h-8 w-9 items-center justify-center rounded-lg border text-xs font-bold transition-theme"
         :class="modelValue[face]
           ? 'border-danger bg-danger/15 text-danger'
           : 'border-border bg-bg-secondary text-text-muted hover:border-danger/40'"
+        :aria-pressed="Boolean(modelValue[face])"
+        :aria-label="`${FACE_LABELS[face]} diente ${tooth}`"
         :title="`${FACE_LABELS[face]}${modelValue[face] ? ' — con placa' : ' — sin placa'}`"
         @click="toggle(face)"
       >

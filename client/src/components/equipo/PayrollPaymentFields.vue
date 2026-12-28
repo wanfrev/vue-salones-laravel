@@ -2,10 +2,10 @@
   <div v-if="form.paymentMethod === 'mixed'" class="space-y-3">
     <div class="flex items-end justify-between gap-3">
       <div class="flex-1">
-        <label class="mb-1 block text-sm font-medium text-text">Método</label>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary">Método</label>
         <select
           v-model="form.paymentMethod"
-          class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           <option v-for="m in PAYROLL_PAYMENT_METHODS" :key="m.value" :value="m.value">{{ m.label }}</option>
         </select>
@@ -13,13 +13,13 @@
       <button
         type="button"
         @click="addSplit"
-        class="shrink-0 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs font-semibold text-primary transition-theme hover:bg-primary/10"
+        class="shrink-0 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2.5 text-xs font-semibold text-primary transition-theme hover:bg-primary/10"
       >
         + Agregar parte
       </button>
     </div>
 
-    <div class="space-y-2 rounded-lg border border-border bg-bg-secondary/40 p-3">
+    <div class="space-y-2 rounded-xl border border-border bg-bg-secondary/40 p-3">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-text">Desglose del pago mixto</span>
         <span v-if="rateLabel" class="text-[11px] text-text-muted">{{ rateLabel }}</span>
@@ -34,7 +34,7 @@
           <select
             v-model="split.method"
             :aria-label="`Método parte ${idx + 1}`"
-            class="w-full rounded-lg border border-border bg-surface px-2.5 py-2 text-xs text-text outline-none transition-theme focus:border-primary"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-2.5 py-2 text-xs text-text outline-none transition-theme focus:border-primary"
           >
             <option v-for="m in PAYROLL_SINGLE_METHODS" :key="m.value" :value="m.value">{{ m.label }}</option>
           </select>
@@ -43,7 +43,7 @@
           <select
             v-model="split.currency"
             :aria-label="`Moneda parte ${idx + 1}`"
-            class="w-full rounded-lg border border-border bg-surface px-2 py-2 text-xs text-text outline-none transition-theme focus:border-primary"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-2 py-2 text-xs text-text outline-none transition-theme focus:border-primary"
           >
             <option value="USD">USD $</option>
             <option value="VES">Bs</option>
@@ -57,7 +57,7 @@
             min="0.01"
             step="0.01"
             placeholder="0.00"
-            class="w-full rounded-lg border border-border bg-surface px-2.5 py-2 text-xs tabular-nums text-text outline-none transition-theme focus:border-primary"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-2.5 py-2 text-xs tabular-nums text-text outline-none transition-theme focus:border-primary"
           />
         </div>
         <div v-if="form.mixedSplits.length > 2" class="col-span-1 flex justify-end">
@@ -108,9 +108,9 @@
     </div>
   </div>
 
-  <div v-else class="grid grid-cols-3 gap-3">
-    <div class="col-span-3 sm:col-span-1">
-      <label class="mb-1 block text-sm font-medium text-text">Monto</label>
+  <div v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div class="col-span-2 sm:col-span-1">
+      <label class="mb-1.5 block text-sm font-medium text-text-secondary">Monto</label>
       <input
         v-model.number="form.amount"
         type="number"
@@ -118,28 +118,28 @@
         step="0.01"
         placeholder="0.00"
         required
-        class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
+        class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
       />
-      <p v-if="convertedAmount" class="mt-1 text-xs text-text-muted">
+      <p v-if="convertedAmount" class="mt-1 text-xs text-text-muted tabular-nums">
         {{ form.currency === 'USD' ? '≈' : '=' }} {{ convertedAmount }}
         <span v-if="rateLabel" class="text-text-muted/60">({{ rateLabel }})</span>
       </p>
     </div>
     <div>
-      <label class="mb-1 block text-sm font-medium text-text">Moneda</label>
+      <label class="mb-1.5 block text-sm font-medium text-text-secondary">Moneda</label>
       <select
         v-model="form.currency"
-        class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
+        class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
       >
         <option value="USD">USD $</option>
         <option value="VES">Bs</option>
       </select>
     </div>
     <div>
-      <label class="mb-1 block text-sm font-medium text-text">Método</label>
+      <label class="mb-1.5 block text-sm font-medium text-text-secondary">Método</label>
       <select
         v-model="form.paymentMethod"
-        class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
+        class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
       >
         <option v-for="m in PAYROLL_PAYMENT_METHODS" :key="m.value" :value="m.value">{{ m.label }}</option>
       </select>

@@ -12,6 +12,7 @@ import {
 } from '../../services/staffing/staffingService'
 import { useNotification } from '../../composables/common/useNotification'
 import { useI18n } from '../../i18n'
+import ModalBase from '../common/ModalBase.vue'
 
 const props = defineProps<{
   companyId: string
@@ -36,6 +37,7 @@ const form = ref({
   active: true,
 })
 const showModal = ref(false)
+const projectFormRef = ref<HTMLFormElement | null>(null)
 
 const openNew = () => {
   form.value = { id: '', name: '', active: true }
@@ -119,44 +121,44 @@ const confirmDelete = (p: StaffingProject) => {
       </div>
     </div>
 
-    <Teleport to="body">
-      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="showModal = false">
-        <div class="w-full max-w-sm rounded-lg border border-border bg-surface p-5 shadow-lg">
-          <h2 class="mb-4 text-lg font-semibold text-text">{{ form.id ? t('projects.edit') : t('projects.new') }}</h2>
-          <form @submit.prevent="saveMutation.mutate()" class="space-y-4">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('projects.name') }}</label>
-              <input v-model="form.name" type="text" required class="w-full rounded-lg border border-border bg-bg-secondary px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
-            </div>
-            <div class="flex items-center gap-3">
-              <button
-                type="button"
-                role="switch"
-                :aria-checked="form.active"
-                @click="form.active = !form.active"
-                :class="[
-                  'relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2',
-                  form.active ? 'bg-primary border-primary' : 'bg-border border-border'
-                ]"
-              >
-                <span
-                  :class="[
-                    'inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
-                    form.active ? 'translate-x-4' : 'translate-x-0'
-                  ]"
-                />
-              </button>
-              <span class="text-sm font-medium text-text">{{ t('projects.isActive') }}</span>
-            </div>
-            <div class="mt-6 flex justify-end gap-2">
-              <button type="button" class="rounded-lg px-4 py-2 text-sm font-semibold text-text-muted hover:bg-bg-secondary" @click="showModal = false">{{ t('common.cancel') }}</button>
-              <button type="submit" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover" :disabled="saveMutation.isPending.value">
-                {{ saveMutation.isPending.value ? t('common.saving') : t('common.save') }}
-              </button>
-            </div>
-          </form>
+    <ModalBase
+      :is-open="showModal"
+      :title="form.id ? t('projects.edit') : t('projects.new')"
+      size="sm"
+      :is-loading="saveMutation.isPending.value"
+      :cancel-text="t('common.cancel')"
+      :confirm-text="t('common.save')"
+      :loading-text="t('common.saving')"
+      @close="showModal = false"
+      @confirm="projectFormRef?.requestSubmit()"
+    >
+      <form ref="projectFormRef" class="space-y-4" @submit.prevent="saveMutation.mutate()">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary">{{ t('projects.name') }}</label>
+          <input v-model="form.name" type="text" required class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
         </div>
-      </div>
-    </Teleport>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="form.active"
+            :aria-label="t('projects.isActive')"
+            @click="form.active = !form.active"
+            :class="[
+              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-theme',
+              form.active ? 'bg-primary' : 'bg-border-strong'
+            ]"
+          >
+            <span
+              :class="[
+                'inline-block h-4 w-4 rounded-full bg-text-inverse shadow-sm transition-transform',
+                form.active ? 'translate-x-6' : 'translate-x-1'
+              ]"
+            />
+          </button>
+          <span class="text-sm font-medium text-text">{{ t('projects.isActive') }}</span>
+        </div>
+      </form>
+    </ModalBase>
   </div>
 </template>

@@ -4,7 +4,7 @@
     :title="readOnly ? tr('workerModal.titleView', { noun: empNoun.toLowerCase() }) : (isEditing ? tr('workerModal.titleEdit', { noun: empNoun }) : tr('workerModal.titleNew', { noun: empNoun }))"
     :subtitle="readOnly ? tr('workerModal.subtitleView', { name: formData.name }) : (isEditing ? tr('workerModal.subtitleEdit', { name: formData.name }) : tr('workerModal.subtitleNew', { noun: empNoun.toLowerCase() }))"
     :icon="isEditing ? 'M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z' : 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z'"
-    :size="isStaffing ? 'xl' : 'full'"
+    :size="'xl'"
     :is-loading="isLoading"
     :is-confirm-disabled="!isFormValid"
     :show-confirm-button="!readOnly"
@@ -39,7 +39,7 @@
       <div v-else class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <!-- COLUMNA IZQUIERDA: Perfil y Acceso -->
         <div class="space-y-4">
-          <p class="text-xs font-semibold uppercase tracking-wider text-primary">Perfil y acceso</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-secondary">Perfil y acceso</p>
 
           <FormInput
             v-model="formData.name"
@@ -56,7 +56,7 @@
             <div class="flex gap-2">
               <button v-for="opt in systemRoleOptions" :key="opt.value" type="button"
                 @click="formData.systemRole = opt.value"
-                class="flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-all"
+                class="flex-1 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all"
                 :class="formData.systemRole === opt.value ? 'border-primary bg-primary/10 text-primary' : 'border-border text-text-muted hover:border-border-strong'">
                 {{ opt.label }}
               </button>
@@ -74,7 +74,7 @@
               searchable
               :error="errors.role"
             />
-            <div v-else class="flex gap-2">
+            <div v-else class="flex items-end gap-2">
               <FormInput
                 v-model="formData.role"
                 label="Rol / Puesto"
@@ -85,7 +85,7 @@
               />
               <button
                 type="button"
-                class="mt-6 shrink-0 rounded-lg border border-border px-3 py-2 text-sm text-text-muted transition-theme hover:bg-bg-secondary"
+                class="shrink-0 rounded-xl border border-border px-3 py-2.5 text-sm text-text-muted transition-theme hover:bg-bg-secondary"
                 @click="cancelCustomRole"
               >
                 Volver
@@ -129,205 +129,21 @@
             autocomplete="new-password"
           />
 
-          <label v-if="formData.systemRole !== 'cajero'" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Desactivar agenda</p>
-              <p class="text-xs text-text-muted">Oculta Calendario y Agenda para este empleado</p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              :aria-checked="formData.disableAgenda"
-              @click="formData.disableAgenda = !formData.disableAgenda"
-              :class="[
-                'relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2',
-                formData.disableAgenda ? 'bg-primary border-primary' : 'bg-border border-border'
-              ]"
-            >
-              <span
-                :class="[
-                  'inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
-                  formData.disableAgenda ? 'translate-x-4' : 'translate-x-0'
-                ]"
-              />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'cajero'" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede agendar citas</p>
-              <p class="text-xs text-text-muted">Permite crear y gestionar citas desde su perfil</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canCreateAppointments"
-              @click="formData.canCreateAppointments = !formData.canCreateAppointments"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canCreateAppointments ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canCreateAppointments ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'cajero' && businessStore.features.enable_public_booking" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Visible en reserva pública</p>
-               <p class="text-xs text-text-muted">Aparece como opción cuando el {{ businessStore.terminology.client?.toLowerCase() || 'cliente' }} elige "cualquier {{ businessStore.terminology.employee?.toLowerCase() || 'empleado' }}" en el link de reserva. Desactívalo para puestos que no atienden {{ (businessStore.terminology.clientPlural || 'clientes').toLowerCase() }} (mantenimiento, limpieza, etc).</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.showInPublicBooking"
-              @click="formData.showInPublicBooking = !formData.showInPublicBooking"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.showInPublicBooking ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.showInPublicBooking ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'cajero'" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-               <p class="text-sm font-medium text-text">Puede crear {{ (businessStore.terminology.clientPlural || 'clientes').toLowerCase() }}</p>
-               <p class="text-xs text-text-muted">Permite registrar nuevos {{ (businessStore.terminology.clientPlural || 'clientes').toLowerCase() }} desde su perfil</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canCreateClients"
-              @click="formData.canCreateClients = !formData.canCreateClients"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canCreateClients ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canCreateClients ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'cajero' && isPetNicheBusiness" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede ver Consultorio</p>
-              <p class="text-xs text-text-muted">Permite acceder al módulo de historia clínica veterinaria</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canAccessConsultorio"
-              @click="formData.canAccessConsultorio = !formData.canAccessConsultorio"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canAccessConsultorio ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canAccessConsultorio ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'cajero' && isDentalNicheBusiness" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede ver Expediente Dental</p>
-              <p class="text-xs text-text-muted">Permite acceder al odontograma, historia clínica y anexos</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canAccessDentalClinical"
-              @click="formData.canAccessDentalClinical = !formData.canAccessDentalClinical"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canAccessDentalClinical ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canAccessDentalClinical ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <!-- Nicho psicologia: mismo flag de perfil (can_access_dental_clinical, genérico de "expediente
-               clínico"), con texto propio. El servidor lo impone en los endpoints clinical.*. -->
-          <label v-if="formData.systemRole !== 'cajero' && isClinicalNicheBusiness" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede ver Expediente Clínico</p>
-              <p class="text-xs text-text-muted">Permite acceder a historias clínicas, notas de sesión, planes y evaluaciones (información confidencial)</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canAccessDentalClinical"
-              @click="formData.canAccessDentalClinical = !formData.canAccessDentalClinical"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canAccessDentalClinical ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canAccessDentalClinical ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'cajero' && isDentalNicheBusiness && formData.canAccessDentalClinical" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Modo Gabinete</p>
-              <p class="text-xs text-text-muted">Simplifica su menú a solo Agenda del día y Pacientes — para el odontólogo, no para recepción</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.gabineteMode"
-              @click="formData.gabineteMode = !formData.gabineteMode"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.gabineteMode ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.gabineteMode ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <!-- Store Permissions -->
-          <label v-if="formData.systemRole !== 'encargado' && businessStore.features.inventario" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede acceder a Inventario</p>
-              <p class="text-xs text-text-muted">Permite consultar el inventario (solo lectura)</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canAccessInventory"
-              @click="formData.canAccessInventory = !formData.canAccessInventory"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canAccessInventory ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canAccessInventory ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'encargado' && businessStore.features.inventario && formData.canAccessInventory" class="ml-4 flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede editar inventario</p>
-              <p class="text-xs text-text-muted">Si está apagado, solo puede consultar — no crear, editar ni ajustar stock</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="!formData.disableInventoryEdit"
-              @click="formData.disableInventoryEdit = !formData.disableInventoryEdit"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', !formData.disableInventoryEdit ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', !formData.disableInventoryEdit ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'encargado' && businessStore.features.inventario && formData.canAccessInventory && !formData.disableInventoryEdit" class="ml-4 flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede agregar facturas de compra</p>
-              <p class="text-xs text-text-muted">Permite registrar facturas de mercancía entrante y generar su PDF</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canAddPurchaseInvoice"
-              @click="formData.canAddPurchaseInvoice = !formData.canAddPurchaseInvoice"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canAddPurchaseInvoice ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canAddPurchaseInvoice ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'encargado' && businessStore.features.pos" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede acceder al POS</p>
-              <p class="text-xs text-text-muted">Permite procesar ventas en el Punto de Venta</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canAccessPos"
-              @click="formData.canAccessPos = !formData.canAccessPos"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canAccessPos ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canAccessPos ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'encargado' && businessStore.features.proveedores" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede gestionar Proveedores</p>
-              <p class="text-xs text-text-muted">Permite ver y editar la lista de proveedores</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canAccessSuppliers"
-              @click="formData.canAccessSuppliers = !formData.canAccessSuppliers"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canAccessSuppliers ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canAccessSuppliers ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'encargado' && isTienda" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede acceder a Finanzas</p>
-              <p class="text-xs text-text-muted">Permite ver el módulo de finanzas de la tienda</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canAccessFinanzas"
-              @click="formData.canAccessFinanzas = !formData.canAccessFinanzas"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canAccessFinanzas ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canAccessFinanzas ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
-
-          <label v-if="formData.systemRole !== 'encargado' && isTienda" class="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary/50 px-3 py-2.5 cursor-pointer transition-theme hover:border-border-strong">
-            <div class="flex-1">
-              <p class="text-sm font-medium text-text">Puede acceder a Requerimientos</p>
-              <p class="text-xs text-text-muted">Permite ver y registrar productos faltantes</p>
-            </div>
-            <button type="button" role="switch" :aria-checked="formData.canAccessRequirements"
-              @click="formData.canAccessRequirements = !formData.canAccessRequirements"
-              :class="['relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2', formData.canAccessRequirements ? 'bg-primary border-primary' : 'bg-border border-border']">
-              <span :class="['inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform', formData.canAccessRequirements ? 'translate-x-4' : 'translate-x-0']" />
-            </button>
-          </label>
+          <EmpleadoPermissionsPanel
+            :form-data="formData"
+            :is-pet-niche-business="isPetNicheBusiness"
+            :is-dental-niche-business="isDentalNicheBusiness"
+            :is-clinical-niche-business="isClinicalNicheBusiness"
+            :is-tienda="isTienda"
+            :features="businessStore.features"
+            :terminology="businessStore.terminology"
+            @update:model-value="formData = $event"
+          />
         </div>
 
         <!-- COLUMNA DERECHA: Contratación -->
-        <div class="space-y-4 lg:border-l lg:border-border lg:pl-6">
-          <p class="text-xs font-semibold uppercase tracking-wider text-primary">Contratación</p>
+        <div class="space-y-4 border-t border-border-subtle pt-5 lg:border-t-0 lg:border-l lg:border-border-subtle lg:pt-0 lg:pl-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-secondary">Contratación</p>
 
           <!-- Tipo de pago -->
           <SalaryConfig
@@ -352,10 +168,10 @@
       <EmployeeDocumentsSection v-if="isStaffing && isEditing && modalData?.empleado?.id"
         :employee-id="modalData.empleado.id" :read-only="readOnly" />
 
-      <div v-if="isEditing && !readOnly" class="border-t border-border mt-6 pt-4">
+      <div v-if="isEditing && !readOnly" class="border-t border-border-subtle mt-6 pt-4">
         <button
           type="button"
-          class="rounded-lg border border-danger/30 px-4 py-2 text-sm font-semibold text-danger transition-theme hover:bg-danger/10"
+          class="rounded-xl border border-danger/30 px-4 py-2 text-sm font-semibold text-danger transition-theme hover:bg-danger/10"
           @click="confirmDelete"
         >
           Eliminar {{ t.employee.toLowerCase() }}
@@ -383,6 +199,8 @@ import { FormInput, FormDropdown } from '../forms'
 import SalaryConfig from '../equipo/SalaryConfig.vue'
 import ScheduleEditor from '../equipo/ScheduleEditor.vue'
 import StaffingEmployeeFields from '../equipo/StaffingEmployeeFields.vue'
+import EmpleadoPermissionsPanel from '../equipo/EmpleadoPermissionsPanel.vue'
+import { confirmAction } from '../../lib/confirmDialog'
 import { useI18n } from '../../i18n'
 import EmployeeDocumentsSection from '../equipo/EmployeeDocumentsSection.vue'
 
@@ -687,12 +505,12 @@ const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email)
 }
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   const id = modalData.value?.empleado?.id
   if (!id) return
   const name = formData.value.name
   const msg = `¿Eliminar a "${name}"?\n\nEl empleado perderá el acceso al sistema. Esta acción no se puede deshacer.`
-  if (window.confirm(msg)) {
+  if (await confirmAction(msg)) {
     emit('delete', id)
   }
 }

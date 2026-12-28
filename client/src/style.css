@@ -13,6 +13,12 @@
   display: none;
 }
 
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
 /* ============================================================
    SISTEMA DE DISEÑO SEMANTICO - TOKENS PARA CLARO/OSCURO
    ============================================================ */
@@ -50,10 +56,13 @@
   /* Colores de Estado */
   /* Naturales (verde salvia bosque, ocre, ladrillo): sin neón y con mejor contraste */
   --color-success: #467857;
+  --color-success-hover: #3a6649;
   --color-success-light: #E6F0E8;
   --color-warning: #9c6a1c;
+  --color-warning-hover: #855916;
   --color-warning-light: #f5ebd3;
   --color-danger: #b8483f;
+  --color-danger-hover: #9f3c34;
   --color-danger-light: #f5e1de;
   --color-info: #7B9279;
   --color-info-light: #EBF1E9;
@@ -124,10 +133,13 @@
 
   /* Colores de Estado ajustados para dark */
   --color-success: #87B393;
+  --color-success-hover: #97c1a2;
   --color-success-light: #1E2C22;
   --color-warning: #dab56a;
+  --color-warning-hover: #e4c37e;
   --color-warning-light: #3c3220;
   --color-danger: #e38f87;
+  --color-danger-hover: #eba099;
   --color-danger-light: #412624;
   --color-info: #8FA48C;
   --color-info-light: #242D24;
@@ -375,10 +387,13 @@
   --color-primary-dark: var(--color-primary-dark);
 
   --color-success: var(--color-success);
+  --color-success-hover: var(--color-success-hover);
   --color-success-light: var(--color-success-light);
   --color-warning: var(--color-warning);
+  --color-warning-hover: var(--color-warning-hover);
   --color-warning-light: var(--color-warning-light);
   --color-danger: var(--color-danger);
+  --color-danger-hover: var(--color-danger-hover);
   --color-danger-light: var(--color-danger-light);
   --color-info: var(--color-info);
   --color-info-light: var(--color-info-light);

@@ -19,7 +19,7 @@
            behavior) rather than threading :disabled through every field individually — the
            backend's appointments-edit gate is what actually blocks the write, this is just the
            UI half so it doesn't read as editable and then 403 on submit. -->
-      <fieldset :disabled="isReadOnly" class="contents">
+      <fieldset :disabled="isReadOnly" class="border-0 p-0 m-0 min-w-0 space-y-5">
       <!-- BLOQUE 1: DATOS GENERALES -->
       <div class="space-y-3">
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -63,50 +63,65 @@
       </div>
 
       <!-- BLOQUE 2: TABLA DE SERVICIOS -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-           <label class="text-sm font-semibold text-text">{{ t.servicePlural }}</label>
-          <button type="button" @click="addServiceRow" class="flex items-center gap-1.5 rounded-lg border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5 transition-colors">
+      <div class="space-y-2.5 border-t border-border-subtle pt-4">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-text-secondary">{{ t.servicePlural }}</label>
+          <button type="button" @click="addServiceRow" class="flex items-center gap-1.5 rounded-xl border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5 transition-colors">
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
             Agregar {{ t.service.toLowerCase() }}
           </button>
         </div>
-        <div class="hidden sm:grid grid-cols-[2fr_1.5fr_1fr_80px_60px_36px_36px] gap-2 px-1">
+        <div class="hidden sm:grid grid-cols-[2fr_1.4fr_1fr_92px_68px_36px_36px] gap-2 px-1">
           <span class="text-xs font-medium text-text-muted uppercase tracking-wider">{{ t.service }}</span>
-           <span class="text-xs font-medium text-text-muted uppercase tracking-wider">{{ t.employee }}</span>
+          <span class="text-xs font-medium text-text-muted uppercase tracking-wider">{{ t.employee }}</span>
           <span class="text-xs font-medium text-text-muted uppercase tracking-wider">Asistente</span>
           <span class="text-xs font-medium text-text-muted uppercase tracking-wider text-right">Precio</span>
           <span class="text-xs font-medium text-text-muted uppercase tracking-wider text-right">Min</span>
           <span></span><span></span>
         </div>
 
-        <div v-for="(row, index) in serviceRows" :key="index" class="rounded-lg border border-border bg-bg-secondary/30">
-          <div class="grid grid-cols-1 sm:grid-cols-[2fr_1.5fr_1fr_80px_60px_36px_36px] gap-2 p-2.5 items-start">
-            <FormDropdown :model-value="row.serviceId" :placeholder="`Seleccionar ${t.service.toLowerCase()}`" :options="serviceOptions" :error="getRowError(index, 'serviceId')" size="sm" searchable @update:model-value="updateServiceRow(index, 'serviceId', $event)" />
-            <FormDropdown :model-value="row.employeeId" :placeholder="t.employee" :options="employeeOptions" :error="getRowError(index, 'employeeId')" size="sm" searchable @update:model-value="updateServiceRow(index, 'employeeId', $event)" />
-            <FormDropdown :model-value="row.assistantEmployeeId" placeholder="Sin asist." :options="assistantOptions" :error="getRowError(index, 'assistantEmployeeId')" size="sm" @update:model-value="updateServiceRow(index, 'assistantEmployeeId', $event)" />
+        <div v-for="(row, index) in serviceRows" :key="index" class="rounded-xl border border-border bg-bg/60">
+          <div class="grid grid-cols-1 sm:grid-cols-[2fr_1.4fr_1fr_92px_68px_36px_36px] gap-2 p-2.5 items-start">
+            <div class="min-w-0">
+              <span class="mb-1 block text-xs font-medium text-text-muted sm:hidden">{{ t.service }}</span>
+              <FormDropdown :model-value="row.serviceId" :placeholder="`Seleccionar ${t.service.toLowerCase()}`" :options="serviceOptions" :error="getRowError(index, 'serviceId')" size="sm" searchable @update:model-value="updateServiceRow(index, 'serviceId', $event)" />
+            </div>
+            <div class="min-w-0">
+              <span class="mb-1 block text-xs font-medium text-text-muted sm:hidden">{{ t.employee }}</span>
+              <FormDropdown :model-value="row.employeeId" :placeholder="t.employee" :options="employeeOptions" :error="getRowError(index, 'employeeId')" size="sm" searchable @update:model-value="updateServiceRow(index, 'employeeId', $event)" />
+            </div>
+            <div class="min-w-0">
+              <span class="mb-1 block text-xs font-medium text-text-muted sm:hidden">Asistente</span>
+              <FormDropdown :model-value="row.assistantEmployeeId" placeholder="Sin asist." :options="assistantOptions" :error="getRowError(index, 'assistantEmployeeId')" size="sm" @update:model-value="updateServiceRow(index, 'assistantEmployeeId', $event)" />
+            </div>
             <div>
-              <div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-sm font-medium">$</span>
-                <input :value="String(row.price)" @input="setRowPrice(index, ($event.target as HTMLInputElement).value)" type="number" min="0" step="0.01" class="w-full rounded-lg border bg-surface text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20 py-1.5 pl-6 pr-2 text-sm border-border hover:border-border-strong text-right" />
+              <span class="mb-1 block text-xs font-medium text-text-muted sm:hidden">Precio ($)</span>
+              <div class="relative"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-sm font-medium">$</span>
+                <input :value="String(row.price)" @input="setRowPrice(index, ($event.target as HTMLInputElement).value)" type="number" min="0" step="0.01" class="w-full rounded-xl border bg-surface text-text tabular-nums outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20 py-1.5 pl-6 pr-2 text-base sm:text-sm border-border hover:border-border-strong text-right" />
               </div>
               <p v-if="getRowError(index, 'price')" class="text-xs text-danger mt-0.5">{{ getRowError(index, 'price') }}</p>
             </div>
-            <div><input :value="String(row.duration)" @input="setRowDuration(index, ($event.target as HTMLInputElement).value)" type="number" class="w-full rounded-lg border bg-surface text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20 py-1.5 px-2 text-sm border-border hover:border-border-strong text-right" /></div>
-             <button v-if="!disableCommissionEdit && (getEmployeeDefaultPercentage(row.employeeId) != null || isServiceFixedCommission(row.serviceId) || row.assistantEmployeeId)" type="button" @click="toggleCommissionDetail(index)" class="flex h-8 w-8 items-center justify-center rounded-lg transition-colors" :class="commissionDetailOpen.has(index) ? 'bg-primary/10 text-primary' : 'text-text-muted hover:bg-bg-secondary hover:text-text'" :title="commissionDetailOpen.has(index) ? 'Ocultar comisión' : 'Personalizar comisión'">
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-            </button>
-            <span v-else class="w-8"></span>
-            <button v-if="serviceRows.length > 1" type="button" @click="removeServiceRow(index)" class="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:bg-danger/10 hover:text-danger transition-colors" title="Eliminar servicio">
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-            </button>
-            <span v-else class="w-8"></span>
+            <div>
+              <span class="mb-1 block text-xs font-medium text-text-muted sm:hidden">Min</span>
+              <input :value="String(row.duration)" @input="setRowDuration(index, ($event.target as HTMLInputElement).value)" type="number" class="w-full rounded-xl border bg-surface text-text tabular-nums outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20 py-1.5 px-2 text-base sm:text-sm border-border hover:border-border-strong text-right" />
+            </div>
+            <div class="flex items-center justify-end gap-1 sm:contents">
+              <button v-if="!disableCommissionEdit && (getEmployeeDefaultPercentage(row.employeeId) != null || isServiceFixedCommission(row.serviceId) || row.assistantEmployeeId)" type="button" @click="toggleCommissionDetail(index)" class="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-xl transition-colors" :class="commissionDetailOpen.has(index) ? 'bg-primary/10 text-primary' : 'text-text-muted hover:bg-bg-secondary hover:text-text'" :title="commissionDetailOpen.has(index) ? 'Ocultar comisión' : 'Personalizar comisión'" :aria-label="commissionDetailOpen.has(index) ? 'Ocultar comisión' : 'Personalizar comisión'">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              </button>
+              <span v-else class="hidden sm:block sm:w-8"></span>
+              <button v-if="serviceRows.length > 1" type="button" @click="removeServiceRow(index)" class="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-xl text-text-muted hover:bg-danger/10 hover:text-danger transition-colors" title="Eliminar servicio" aria-label="Eliminar servicio">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+              </button>
+              <span v-else class="hidden sm:block sm:w-8"></span>
+            </div>
           </div>
 
           <!-- Commission panel -->
-          <div v-if="!disableCommissionEdit && commissionDetailOpen.has(index) && (getEmployeeDefaultPercentage(row.employeeId) != null || isServiceFixedCommission(row.serviceId) || row.assistantEmployeeId)" class="border-t border-border px-3 py-2 space-y-3 bg-primary/5">
+          <div v-if="!disableCommissionEdit && commissionDetailOpen.has(index) && (getEmployeeDefaultPercentage(row.employeeId) != null || isServiceFixedCommission(row.serviceId) || row.assistantEmployeeId)" class="border-t border-border-subtle px-3 py-2.5 space-y-3 bg-surface rounded-b-xl">
             <!-- Employee Commission -->
             <div class="flex items-center gap-3 text-xs flex-wrap">
-               <span class="text-text-muted font-medium w-20">{{ t.employee }}:</span>
+              <span class="text-text-muted font-medium w-20">{{ t.employee }}:</span>
               <div class="flex items-center gap-2 border-l border-border pl-3">
                 <label class="flex items-center gap-1 cursor-pointer">
                   <input type="radio" :name="'emp_comm_type_' + index" :value="false" :checked="!getIsEmployeeFixedOverride(index)" @change="setEmployeeCommType(index, 'percent')" class="text-primary focus:ring-primary h-3.5 w-3.5" /> %
@@ -116,10 +131,10 @@
                 </label>
               </div>
               
-              <input v-if="!getIsEmployeeFixedOverride(index)" :value="getEmployeePercentageOverrideValue(index)" @input="setEmployeePercentageOverride(index, ($event.target as HTMLInputElement).value)" type="number" min="0" max="100" placeholder="%" class="w-16 rounded border border-primary/30 bg-bg px-1.5 py-0.5 text-xs text-text focus:border-primary focus:ring-1 focus:ring-primary" />
+              <input v-if="!getIsEmployeeFixedOverride(index)" :value="getEmployeePercentageOverrideValue(index)" @input="setEmployeePercentageOverride(index, ($event.target as HTMLInputElement).value)" type="number" min="0" max="100" placeholder="%" class="w-16 rounded-lg border border-border bg-bg px-2 py-1 text-base sm:text-xs tabular-nums text-text focus:border-primary focus:ring-1 focus:ring-primary" />
               <div v-else class="relative">
-                <span class="absolute left-1.5 top-1/2 -translate-y-1/2 text-text-muted">$</span>
-                <input :value="getEmployeeAmountOverrideValue(index)" @input="setEmployeeAmountOverride(index, ($event.target as HTMLInputElement).value)" type="number" min="0" step="0.01" placeholder="0.00" class="w-20 rounded border border-primary/30 bg-bg pl-4 pr-1.5 py-0.5 text-xs text-text focus:border-primary focus:ring-1 focus:ring-primary" />
+                <span class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-text-muted">$</span>
+                <input :value="getEmployeeAmountOverrideValue(index)" @input="setEmployeeAmountOverride(index, ($event.target as HTMLInputElement).value)" type="number" min="0" step="0.01" placeholder="0.00" class="w-24 rounded-lg border border-border bg-bg pl-5 pr-2 py-1 text-base sm:text-xs tabular-nums text-text focus:border-primary focus:ring-1 focus:ring-primary" />
               </div>
             </div>
 
@@ -135,14 +150,14 @@
                 </label>
               </div>
               
-              <input v-if="!getIsAssistantFixedOverride(index)" :value="getAssistantPercentageValue(index)" @input="setAssistantPercentage(index, ($event.target as HTMLInputElement).value)" type="number" min="0" max="100" placeholder="%" class="w-16 rounded border border-primary/30 bg-bg px-1.5 py-0.5 text-xs text-text focus:border-primary focus:ring-1 focus:ring-primary" />
+              <input v-if="!getIsAssistantFixedOverride(index)" :value="getAssistantPercentageValue(index)" @input="setAssistantPercentage(index, ($event.target as HTMLInputElement).value)" type="number" min="0" max="100" placeholder="%" class="w-16 rounded-lg border border-border bg-bg px-2 py-1 text-base sm:text-xs tabular-nums text-text focus:border-primary focus:ring-1 focus:ring-primary" />
               <div v-else class="relative">
-                <span class="absolute left-1.5 top-1/2 -translate-y-1/2 text-text-muted">$</span>
-                <input :value="getAssistantAmountOverrideValue(index)" @input="setAssistantAmountOverride(index, ($event.target as HTMLInputElement).value)" type="number" min="0" step="0.01" placeholder="0.00" class="w-20 rounded border border-primary/30 bg-bg pl-4 pr-1.5 py-0.5 text-xs text-text focus:border-primary focus:ring-1 focus:ring-primary" />
+                <span class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-text-muted">$</span>
+                <input :value="getAssistantAmountOverrideValue(index)" @input="setAssistantAmountOverride(index, ($event.target as HTMLInputElement).value)" type="number" min="0" step="0.01" placeholder="0.00" class="w-24 rounded-lg border border-border bg-bg pl-5 pr-2 py-1 text-base sm:text-xs tabular-nums text-text focus:border-primary focus:ring-1 focus:ring-primary" />
               </div>
             </div>
 
-            <div class="flex justify-end gap-2 border-t border-border/60 pt-2">
+            <div class="flex justify-end gap-2 border-t border-border-subtle pt-2">
               <button type="button" @click="cancelCommissionDetail(index)" class="rounded-lg px-2.5 py-1 text-xs font-semibold text-text-muted hover:bg-bg-secondary hover:text-text transition-colors">
                 Cancelar
               </button>
@@ -154,30 +169,31 @@
         </div>
 
         <!-- Totales -->
-        <div class="flex items-center gap-4 rounded-lg bg-primary/5 px-4 py-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/15 bg-primary-light/70 px-4 py-3">
           <div class="flex items-center gap-2">
             <span class="text-sm font-semibold text-text">Total:</span>
-            <DualAmount :amount="totalPrice" orientation="inline" size="sm" primary-class="text-primary font-semibold" />
+            <DualAmount :amount="totalPrice" orientation="inline" size="sm" primary-class="text-primary font-bold tabular-nums" />
           </div>
-          <span class="text-text-muted">·</span>
           <div class="flex items-center gap-1.5">
             <span class="text-sm font-medium text-text-muted">Duración:</span>
-            <input :value="editableDuration" @input="onTotalDurationChange(($event.target as HTMLInputElement).value)" @blur="onTotalDurationBlur" type="number" class="w-16 rounded border border-border bg-surface px-1.5 py-0.5 text-sm font-semibold text-text text-center outline-none focus:border-primary" />
+            <input :value="editableDuration" @input="onTotalDurationChange(($event.target as HTMLInputElement).value)" @blur="onTotalDurationBlur" type="number" class="w-16 rounded-lg border border-border bg-surface px-2 py-1 text-base sm:text-sm font-semibold text-text text-center tabular-nums outline-none focus:border-primary" />
             <span class="text-sm text-text-muted">min</span>
           </div>
         </div>
       </div>
 
       <!-- BLOQUE 3: NOTAS -->
-       <FormTextarea v-model="formData.notes" label="Notas" :placeholder="`Notas adicionales sobre la ${t.appointment.toLowerCase()}...`" :rows="2" :error="errors.notes" />
+      <div class="border-t border-border-subtle pt-4">
+        <FormTextarea v-model="formData.notes" label="Notas" :placeholder="`Notas adicionales sobre la ${t.appointment.toLowerCase()}...`" :rows="2" :error="errors.notes" />
+      </div>
 
       <!-- BLOQUE HISTORIA CLÍNICA VETERINARIA -->
-      <div v-if="showPetSelector && formData.petId" class="space-y-4 rounded-lg border border-primary/20 bg-primary/5 p-4 mt-4">
-        <div class="flex items-center gap-2 mb-2">
-          <svg class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <div v-if="showPetSelector && formData.petId" class="space-y-4 border-t border-border-subtle pt-4">
+        <div class="flex items-center gap-2">
+          <svg class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
-          <h3 class="font-bold text-primary">Historia Clínica Específica</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-text-secondary">Historia Clínica Específica</h3>
         </div>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -194,42 +210,42 @@
         </div>
         <FormTextarea v-model="formData.clinicalHistory['Otros']" label="Otros diagnósticos" placeholder="Cualquier otro hallazgo relevante..." :rows="2" />
         
-        <div class="border-t border-primary/20 pt-4 mt-2">
+        <div class="border-t border-border-subtle pt-4">
           <FormTextarea v-model="formData.treatment" label="Tratamiento" placeholder="Procedimiento, medicamentos, indicaciones..." :rows="3" />
         </div>
       </div>
 
       <!-- BLOQUE 4: PRODUCTOS / INSUMOS ASOCIADOS (Vet y Odontología) -->
-      <div v-if="showAssociatedProducts" class="space-y-3 rounded-lg border border-primary/20 bg-primary/5 p-3.5">
-        <div class="flex items-center justify-between">
+      <div v-if="showAssociatedProducts" class="space-y-3 border-t border-border-subtle pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <label class="text-xs font-bold uppercase tracking-wider text-primary">Productos / Insumos a usar en la cita</label>
-            <p class="text-[11px] text-text-muted">Se cargarán automáticamente al cobrar en el Punto de Venta (el empleado no gana comisión por productos).</p>
+            <label class="text-xs font-semibold uppercase tracking-wider text-text-secondary">Productos / Insumos a usar en la cita</label>
+            <p class="text-xs text-text-muted">Se cargarán automáticamente al cobrar en el Punto de Venta (el empleado no gana comisión por productos).</p>
           </div>
-          <button type="button" @click="addAssociatedProductRow" class="flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors">
+          <button type="button" @click="addAssociatedProductRow" class="flex items-center gap-1.5 rounded-xl border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5 transition-colors">
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
             Agregar producto
           </button>
         </div>
 
         <div v-if="formData.associatedProducts && formData.associatedProducts.length > 0" class="space-y-2">
-          <div v-for="(pRow, pIdx) in formData.associatedProducts" :key="pIdx" class="flex items-center gap-2 rounded-lg border border-border bg-surface p-2 shadow-xs">
-            <div class="flex-1 min-w-0">
-              <select :value="pRow.productId" @change="updateAssociatedProductRow(pIdx, 'productId', ($event.target as HTMLSelectElement).value)" class="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-text outline-none transition-theme focus:border-primary">
+          <div v-for="(pRow, pIdx) in formData.associatedProducts" :key="pIdx" class="flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-xl border border-border bg-bg/60 p-2.5">
+            <div class="w-full sm:flex-1 min-w-0">
+              <select :value="pRow.productId" @change="updateAssociatedProductRow(pIdx, 'productId', ($event.target as HTMLSelectElement).value)" class="w-full rounded-xl border border-border bg-surface px-3 py-2 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary">
                 <option value="">-- Seleccionar producto --</option>
                 <option v-for="prod in availableProducts" :key="prod.id" :value="prod.id">
                   {{ prod.name }} (Stock: {{ prod.available_qty ?? 0 }}) - ${{ Number(prod.unit_price ?? prod.price ?? 0).toFixed(2) }}
                 </option>
               </select>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-xs text-text-muted font-medium">Cant:</span>
-              <input type="number" min="1" :value="pRow.quantity" @input="updateAssociatedProductRow(pIdx, 'quantity', ($event.target as HTMLInputElement).value)" class="w-14 rounded-lg border border-border bg-surface px-2 py-1 text-xs font-semibold text-text text-center outline-none focus:border-primary" />
+              <input type="number" min="1" :value="pRow.quantity" @input="updateAssociatedProductRow(pIdx, 'quantity', ($event.target as HTMLInputElement).value)" class="w-16 rounded-xl border border-border bg-surface px-2 py-1.5 text-base sm:text-sm font-semibold text-text text-center tabular-nums outline-none focus:border-primary" />
             </div>
-            <div class="w-16 shrink-0 text-right text-xs font-bold text-text tabular-nums">
+            <div class="w-20 shrink-0 text-right text-sm font-bold text-text tabular-nums ml-auto sm:ml-0">
               ${{ (Number(pRow.unitPrice || 0) * Number(pRow.quantity || 1)).toFixed(2) }}
             </div>
-            <button type="button" @click="removeAssociatedProductRow(pIdx)" class="rounded-md p-1 text-text-muted hover:bg-danger/10 hover:text-danger transition-colors">
+            <button type="button" @click="removeAssociatedProductRow(pIdx)" aria-label="Quitar producto" class="rounded-xl p-1.5 text-text-muted hover:bg-danger/10 hover:text-danger transition-colors">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
@@ -240,8 +256,8 @@
       <PaymentEditor ref="paymentEditorRef" />
       </fieldset>
 
-      <div v-if="isEditing && !isReadOnly" class="border-t border-border pt-4">
-        <button type="button" class="rounded-lg border border-danger/30 px-4 py-2 text-sm font-semibold text-danger transition-theme hover:bg-danger/10" @click="confirmDelete">
+      <div v-if="isEditing && !isReadOnly" class="border-t border-border-subtle pt-4">
+        <button type="button" class="rounded-xl border border-danger/30 px-4 py-2 text-sm font-semibold text-danger transition-theme hover:bg-danger/10" @click="confirmDelete">
           Eliminar {{ t.appointment.toLowerCase() }}
         </button>
       </div>
@@ -381,7 +397,7 @@ const loadClientPets = async (clientId: string) => {
 const isLoading = computed(() => saveInProgress.value)
 const isEditing = computed(() => !!(modalData.value?.cita?.id))
 
-const serviceOptions = computed(() => (props.servicios ?? []).map(s => ({ value: s.id, label: s.name, sublabel: `$${s.price} · ${s.duration} min`, icon: '✂' })))
+const serviceOptions = computed(() => (props.servicios ?? []).map(s => ({ value: s.id, label: s.name, sublabel: `$${s.price} · ${s.duration} min` })))
 const employeeOptions = computed(() => {
   const empList = (props.empleados ?? []).filter(e => !e.disableAgenda)
   if (isEmployee.value) { const me = empList.find(e => e.id === (authStore.profile?.id ?? '')); return me ? [{ value: me.id, label: me.name, icon: getInitials(me.name) }] : [] }
@@ -480,9 +496,24 @@ const removeServiceRow = (index: number) => {
     const ei = index - 1
     if (ei >= 0 && ei < formData.value.extraServices.length) {
       formData.value.extraServices.splice(ei, 1)
-      activeEmployeeOverrides.delete(index)
-      commissionDetailOpen.delete(index)
-      commissionSnapshots.delete(index)
+      const shiftSet = (set: Set<number>) => {
+        const next = new Set<number>()
+        for (const k of set) {
+          if (k < index) next.add(k)
+          else if (k > index) next.add(k - 1)
+        }
+        set.clear()
+        for (const k of next) set.add(k)
+      }
+      shiftSet(activeEmployeeOverrides)
+      shiftSet(commissionDetailOpen)
+      const nextSnaps = new Map<number, (typeof commissionSnapshots extends Map<number, infer V> ? V : never)>()
+      for (const [k, v] of commissionSnapshots.entries()) {
+        if (k < index) nextSnaps.set(k, v)
+        else if (k > index) nextSnaps.set(k - 1, v)
+      }
+      commissionSnapshots.clear()
+      for (const [k, v] of nextSnaps.entries()) commissionSnapshots.set(k, v)
     }
   }
 }
