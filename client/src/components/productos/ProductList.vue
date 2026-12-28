@@ -18,6 +18,7 @@
       <li
         v-for="producto in products"
         :key="producto.id"
+        v-memo="[producto.id, producto.name, producto.unitCost, producto.unitPrice, producto.unitPrice2, producto.stockTotal, producto.status, producto.showInPublicCatalog, togglingCatalogIds?.has(producto.id), exchangeRate]"
         data-testid="product-row"
         :class="[gridClass, 'relative px-4 py-3 transition-colors hover:bg-bg-secondary/40', producto.status === 'Inactivo' ? 'opacity-60' : '']"
       >
@@ -28,6 +29,7 @@
             :src="resolveApiUrl(producto.imageUrl) || ''"
             :alt="producto.name"
             loading="lazy"
+            decoding="async"
             class="h-10 w-10 shrink-0 rounded-md border border-border object-cover bg-bg-secondary"
           />
           <div class="min-w-0 flex-1">
@@ -143,7 +145,7 @@ defineEmits<{
   toggleCatalog: [p: any]
 }>()
 
-const { formatVESInline } = useCurrency()
+const { formatVESInline, exchangeRate } = useCurrency()
 
 // Cada botón mide 1.75rem; la última columna es de ancho fijo para que las filas queden alineadas.
 const actionCount = computed(() =>

@@ -22,7 +22,7 @@
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
-      <span class="hidden shrink-0 text-xs font-medium text-text-muted xl:inline">
+      <span class="hidden shrink-0 text-xs font-medium text-text-muted xl:inline tabular-nums">
         {{ filteredProducts.length }} producto{{ filteredProducts.length === 1 ? '' : 's' }}
       </span>
     </div>
@@ -47,91 +47,123 @@
       </button>
     </div>
 
-    <div class="flex-1 overflow-y-auto bg-bg-secondary/20 p-3 sm:p-4">
-      <div v-if="filteredProducts.length === 0" class="flex flex-col items-center justify-center py-12 text-text-muted">
+    <div class="flex-1 overflow-y-auto bg-bg-secondary/20 p-3 sm:p-4" @scroll.passive="onGridScroll">
+      <div
+        v-if="isLoading && products.length === 0"
+        class="grid gap-3 sm:gap-4"
+        style="grid-template-columns: repeat(auto-fill, minmax(168px, 1fr))"
+        aria-busy="true"
+      >
+        <div
+          v-for="n in 8"
+          :key="n"
+          class="flex min-h-[148px] flex-col justify-between rounded-lg border border-border bg-surface p-3 sm:min-h-[160px] sm:p-4"
+        >
+          <div class="space-y-2">
+            <div class="h-3 w-16 animate-pulse rounded bg-bg-secondary" />
+            <div class="h-4 w-3/4 animate-pulse rounded bg-bg-secondary" />
+            <div class="h-3 w-1/2 animate-pulse rounded bg-bg-secondary" />
+          </div>
+          <div class="h-10 w-full animate-pulse rounded-md bg-bg-secondary" />
+        </div>
+      </div>
+
+      <div v-else-if="filteredProducts.length === 0" class="flex flex-col items-center justify-center py-12 text-text-muted">
         <svg class="h-12 w-12 mb-3 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
         <p class="text-sm font-medium">{{ search ? 'Sin resultados para tu búsqueda' : 'No hay productos en esta categoría' }}</p>
       </div>
 
-      <div v-else class="grid gap-3 sm:gap-4" style="grid-template-columns: repeat(auto-fill, minmax(168px, 1fr))">
-        <div
-          v-for="product in filteredProducts"
-          :key="product.id"
-          v-memo="[product.id, product.available_qty, cartQty(product.id)]"
-          @click="onProductClick(product)"
-          role="button"
-          tabindex="0"
-          class="group relative flex h-full min-h-[148px] flex-col items-start rounded-lg border bg-surface p-3 text-left transition-colors sm:min-h-[160px] sm:p-4"
-          :class="[
-            Number(product.available_qty ?? 0) > 0
-              ? 'border-border hover:border-primary/60 hover:bg-bg-secondary/20 cursor-pointer'
-              : 'border-border/50 opacity-60 cursor-not-allowed bg-bg-secondary pointer-events-none'
-          ]"
-        >
-          <!-- In-cart quantity badge: live feedback that this product is already on the ticket -->
+      <div v-else class="space-y-4">
+        <div class="grid gap-3 sm:gap-4" style="grid-template-columns: repeat(auto-fill, minmax(168px, 1fr))">
           <div
-            v-if="cartQty(product.id) > 0"
-            class="absolute -top-2 -right-2 flex h-6 min-w-[24px] items-center justify-center rounded-md bg-primary px-1.5 text-text-inverse text-xs font-bold ring-2 ring-surface z-10 tabular-nums"
+            v-for="product in visibleProducts"
+            :key="product.id"
+            v-memo="[product.id, product.available_qty, cartQty(product.id), exchangeRate]"
+            @click="onProductClick(product)"
+            role="button"
+            tabindex="0"
+            class="group relative flex h-full min-h-[148px] flex-col items-start rounded-lg border bg-surface p-3 text-left transition-colors sm:min-h-[160px] sm:p-4"
+            :class="[
+              Number(product.available_qty ?? 0) > 0
+                ? 'border-border hover:border-primary/60 hover:bg-bg-secondary/20 cursor-pointer'
+                : 'border-border/50 opacity-60 cursor-not-allowed bg-bg-secondary pointer-events-none'
+            ]"
           >
-            {{ cartQty(product.id) }}
-          </div>
+            <!-- In-cart quantity badge: live feedback that this product is already on the ticket -->
+            <div
+              v-if="cartQty(product.id) > 0"
+              class="absolute -top-2 -right-2 flex h-6 min-w-[24px] items-center justify-center rounded-md bg-primary px-1.5 text-text-inverse text-xs font-bold ring-2 ring-surface z-10 tabular-nums"
+            >
+              {{ cartQty(product.id) }}
+            </div>
 
-          <!-- Out-of-stock ribbon -->
-          <div v-if="Number(product.available_qty ?? 0) <= 0" class="absolute top-2 right-2 rounded-md bg-danger/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-danger">
-            Agotado
-          </div>
+            <!-- Out-of-stock ribbon -->
+            <div v-if="Number(product.available_qty ?? 0) <= 0" class="absolute top-2 right-2 rounded-md bg-danger/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-danger">
+              Agotado
+            </div>
 
-          <div class="mb-2 w-full">
-            <span v-if="product.category?.name" class="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-bg-secondary text-text-muted mb-1.5 border border-border">
-              {{ product.category.name }}
-            </span>
-            <h4 class="text-sm sm:text-[15px] font-bold text-text line-clamp-2 leading-tight group-hover:text-primary transition-colors">
-              {{ product.name }}
-            </h4>
-            <p v-if="product.sku || product.barcode" class="mt-0.5 text-[10px] font-mono text-text-muted/70 truncate">
-              {{ product.sku || product.barcode }}
-            </p>
-          </div>
+            <div class="mb-2 w-full">
+              <span v-if="product.category?.name" class="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-bg-secondary text-text-muted mb-1.5 border border-border">
+                {{ product.category.name }}
+              </span>
+              <h4 class="text-sm sm:text-[15px] font-bold text-text line-clamp-2 leading-tight group-hover:text-primary transition-colors">
+                {{ product.name }}
+              </h4>
+              <p v-if="product.sku || product.barcode" class="mt-0.5 text-[10px] font-mono text-text-muted/70 truncate">
+                {{ product.sku || product.barcode }}
+              </p>
+            </div>
 
-          <div class="mt-auto w-full space-y-2">
-            <p class="text-[11px] font-medium text-text-muted">
-              Stock: <span :class="Number(product.available_qty ?? 0) > 5 ? 'text-success' : 'text-warning'">{{ Number(product.available_qty ?? 0) }}</span>
-            </p>
+            <div class="mt-auto w-full space-y-2">
+              <p class="text-[11px] font-medium text-text-muted">
+                Stock: <span :class="Number(product.available_qty ?? 0) > 5 ? 'text-success' : 'text-warning'">{{ Number(product.available_qty ?? 0) }}</span>
+              </p>
 
-            <div class="flex flex-col gap-1.5 w-full">
-              <div
-                v-if="!isRetailOnly || !product.unit_price_2"
-                class="w-full flex flex-col gap-0.5 bg-primary/5 border border-primary/20 rounded-md px-3 py-2 text-primary"
-              >
-                <span class="text-[9px] font-bold uppercase text-primary/60">Precio</span>
-                <span class="text-sm sm:text-base font-bold leading-tight">{{ formatUSD(product.unit_price) }}</span>
-                <span class="text-[10px] text-primary/60 leading-tight">{{ formatVES(product.unit_price) }}</span>
-              </div>
-
-              <template v-else>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <div
-                    class="flex flex-col items-center justify-center gap-0.5 bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-md py-2 px-1 transition-colors min-w-0"
-                  >
-                    <span class="text-[9px] font-bold text-primary/70 uppercase">P1</span>
-                    <span class="text-xs sm:text-sm font-bold text-primary leading-tight truncate max-w-full">{{ formatUSD(product.unit_price) }}</span>
-                    <span class="text-[9px] text-primary/50 leading-tight truncate max-w-full">{{ formatVES(product.unit_price) }}</span>
-                  </div>
-                  <button
-                    @click.stop="onProductClick(product, 2)"
-                    :disabled="Number(product.available_qty ?? 0) <= 0"
-                    class="flex flex-col items-center justify-center gap-0.5 bg-surface hover:bg-bg-secondary border border-border rounded-md py-2 px-1 transition-colors disabled:opacity-50 min-w-0"
-                  >
-                    <span class="text-[9px] font-bold text-text-muted uppercase">P2</span>
-                    <span class="text-xs sm:text-sm font-bold text-text leading-tight truncate max-w-full">{{ formatUSD(product.unit_price_2) }}</span>
-                    <span class="text-[9px] text-text-muted/70 leading-tight truncate max-w-full">{{ formatVES(product.unit_price_2) }}</span>
-                  </button>
+              <div class="flex flex-col gap-1.5 w-full">
+                <div
+                  v-if="!isRetailOnly || !product.unit_price_2"
+                  class="w-full flex flex-col gap-0.5 bg-primary/5 border border-primary/20 rounded-md px-3 py-2 text-primary"
+                >
+                  <span class="text-[9px] font-bold uppercase text-primary/60">Precio</span>
+                  <span class="text-sm sm:text-base font-bold leading-tight">{{ formatUSD(product.unit_price) }}</span>
+                  <span class="text-[10px] text-primary/60 leading-tight">{{ formatVES(product.unit_price) }}</span>
                 </div>
-              </template>
+
+                <template v-else>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <div
+                      class="flex flex-col items-center justify-center gap-0.5 bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-md py-2 px-1 transition-colors min-w-0"
+                    >
+                      <span class="text-[9px] font-bold text-primary/70 uppercase">P1</span>
+                      <span class="text-xs sm:text-sm font-bold text-primary leading-tight truncate max-w-full">{{ formatUSD(product.unit_price) }}</span>
+                      <span class="text-[9px] text-primary/50 leading-tight truncate max-w-full">{{ formatVES(product.unit_price) }}</span>
+                    </div>
+                    <button
+                      @click.stop="onProductClick(product, 2)"
+                      :disabled="Number(product.available_qty ?? 0) <= 0"
+                      class="flex flex-col items-center justify-center gap-0.5 bg-surface hover:bg-bg-secondary border border-border rounded-md py-2 px-1 transition-colors disabled:opacity-50 min-w-0"
+                    >
+                      <span class="text-[9px] font-bold text-text-muted uppercase">P2</span>
+                      <span class="text-xs sm:text-sm font-bold text-text leading-tight truncate max-w-full">{{ formatUSD(product.unit_price_2) }}</span>
+                      <span class="text-[9px] text-text-muted/70 leading-tight truncate max-w-full">{{ formatVES(product.unit_price_2) }}</span>
+                    </button>
+                  </div>
+                </template>
+              </div>
             </div>
           </div>
+        </div>
+
+        <div v-if="remainingCount > 0" class="flex justify-center pt-1">
+          <button
+            type="button"
+            class="rounded-md border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
+            @click="loadMoreProducts"
+          >
+            Mostrar más ({{ remainingCount }} restantes)
+          </button>
         </div>
       </div>
     </div>
@@ -167,8 +199,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useCurrency } from '../../composables/common/useCurrency'
+import { buildRetailProductIndex, filterRetailProducts } from '../../business/retailProductIndex'
 
 const props = withDefaults(defineProps<{
   products: any[]
@@ -176,40 +209,74 @@ const props = withDefaults(defineProps<{
   /** productId -> quantity currently in the cart, for the live "already added" badge. */
   cartQuantities?: Record<string, number>
   showSearch?: boolean
+  isLoading?: boolean
 }>(), {
   showSearch: true,
+  isLoading: false,
 })
 
 const emit = defineEmits<{
   'add-product': [product: any]
 }>()
 
-const { formatUSD, formatVES } = useCurrency()
+const { formatUSD, formatVES, exchangeRate } = useCurrency()
 
+const PAGE_SIZE = 60
 const selectedCategory = ref('all')
 const search = ref('')
+const debouncedSearch = ref('')
+const visibleCount = ref(PAGE_SIZE)
 const searchInputRef = ref<HTMLInputElement | null>(null)
+let searchTimer: ReturnType<typeof setTimeout> | null = null
 
-const categories = computed(() => {
-  const cats = new Set<string>()
-  for (const p of props.products) {
-    if (p.category?.name) cats.add(p.category.name)
+watch(search, (value) => {
+  if (searchTimer) clearTimeout(searchTimer)
+  if (!value.trim()) {
+    debouncedSearch.value = ''
+    return
   }
-  return Array.from(cats).sort()
+  searchTimer = setTimeout(() => {
+    debouncedSearch.value = value
+  }, 120)
 })
 
-const filteredProducts = computed(() => {
-  let list = selectedCategory.value === 'all' ? props.products : props.products.filter(p => p.category?.name === selectedCategory.value)
-  const q = search.value.trim().toLowerCase()
-  if (q) {
-    list = list.filter((p: any) =>
-      p.name.toLowerCase().includes(q) ||
-      (p.sku && String(p.sku).toLowerCase().includes(q)) ||
-      (p.barcode && String(p.barcode).toLowerCase().includes(q))
-    )
-  }
-  return list
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer)
 })
+
+const productIndex = computed(() => buildRetailProductIndex(props.products))
+const categories = computed(() => productIndex.value.categories)
+
+const filteredProducts = computed(() =>
+  filterRetailProducts(productIndex.value, selectedCategory.value, debouncedSearch.value)
+)
+
+const visibleProducts = computed(() =>
+  filteredProducts.value.slice(0, visibleCount.value)
+)
+
+const remainingCount = computed(() =>
+  Math.max(0, filteredProducts.value.length - visibleProducts.value.length)
+)
+
+watch([debouncedSearch, selectedCategory, () => props.products], () => {
+  visibleCount.value = PAGE_SIZE
+})
+
+const loadMoreProducts = () => {
+  if (remainingCount.value > 0) {
+    visibleCount.value += PAGE_SIZE
+  }
+}
+
+const onGridScroll = (e: Event) => {
+  if (remainingCount.value <= 0) return
+  const el = e.target as HTMLElement | null
+  if (!el) return
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 240) {
+    loadMoreProducts()
+  }
+}
 
 const cartQty = (productId: string): number => props.cartQuantities?.[productId] ?? 0
 
@@ -237,34 +304,29 @@ const selectVariant = (product: any, variant: any) => {
 }
 
 /**
- * Scanner-gun workflow: a barcode scanner types the code then sends Enter. An exact
- * sku/barcode match adds and clears immediately so the next scan can start right away.
- * Falls back to "add the only match" for keyboard-only exact-name entry.
+ * Scanner-gun workflow: a barcode scanner types the code then sends Enter. Uses the pre-built
+ * O(1) exactCodeMap so even catalogs with thousands of products respond instantaneously.
  */
 const onSearchEnter = () => {
   const q = search.value.trim().toLowerCase()
   if (!q) return
 
-  for (const p of props.products) {
-    const variant = (p.variants ?? []).find((v: any) =>
-      (v.barcode && String(v.barcode).toLowerCase() === q) ||
-      (v.sku && String(v.sku).toLowerCase() === q)
-    )
-    if (variant) {
-      selectVariant(p, variant)
-      search.value = ''
-      return
-    }
+  const exact = productIndex.value.exactCodeMap.get(q)
+  if (exact?.variant) {
+    selectVariant(exact.product, exact.variant)
+    search.value = ''
+    debouncedSearch.value = ''
+    return
   }
 
-  const exact = props.products.find((p: any) =>
-    (p.barcode && String(p.barcode).toLowerCase() === q) ||
-    (p.sku && String(p.sku).toLowerCase() === q)
-  )
-  const target = exact ?? (filteredProducts.value.length === 1 ? filteredProducts.value[0] : null)
+  const instantMatches = exact
+    ? [exact.product]
+    : filterRetailProducts(productIndex.value, selectedCategory.value, q)
+  const target = exact?.product ?? (instantMatches.length === 1 ? instantMatches[0] : null)
   if (!target || Number(target.available_qty ?? 0) <= 0) return
   onProductClick(target)
   search.value = ''
+  debouncedSearch.value = ''
 }
 
 defineExpose({
@@ -272,8 +334,11 @@ defineExpose({
     searchInputRef.value?.focus()
   },
   reset() {
+    if (searchTimer) clearTimeout(searchTimer)
     search.value = ''
+    debouncedSearch.value = ''
     selectedCategory.value = 'all'
+    visibleCount.value = PAGE_SIZE
   },
 })
 </script>

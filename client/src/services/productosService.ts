@@ -38,31 +38,36 @@ export const listProductos = async (businessId: string, branchId?: string | null
     productsQuery = productsQuery.eq('branch_id', branchId)
   }
 
+  const { data: productsData, error } = await productsQuery
+  if (error) throw error
+
+  const products = (productsData ?? []) as Array<Product & { category?: { id: string; name: string } | null; stock_total?: number }>
+  if (products.length === 0) return []
+
+  // Si el backend ya devuelve stock_total agregado, evitamos dos round-trips pesados extra (categorías + todo inventory_stock).
+  const hasServerStock = products[0].stock_total !== undefined
+  if (hasServerStock) {
+    return products.map(p =>
+      mapProductToProducto(p, p.category?.name, Number(p.stock_total ?? 0))
+    )
+  }
+
+  // Fallback seguro durante despliegues escalonados antes de reiniciar el backend.
   let catQuery = db
     .from('product_categories')
     .select('id, name')
     .eq('business_id', businessId)
-
-  if (branchId) {
-    catQuery = catQuery.eq('branch_id', branchId)
-  }
-
   let stockQuery = db
     .from('inventory_stock')
     .select('product_id, quantity')
     .eq('business_id', businessId)
 
   if (branchId) {
+    catQuery = catQuery.eq('branch_id', branchId)
     stockQuery = stockQuery.eq('branch_id', branchId)
   }
 
-  const [
-    { data: products, error },
-    { data: categories },
-    { data: stock },
-  ] = await Promise.all([productsQuery, catQuery, stockQuery])
-
-  if (error) throw error
+  const [{ data: categories }, { data: stock }] = await Promise.all([catQuery, stockQuery])
 
   const catMap = new Map<string, string>()
   for (const cat of (categories ?? []) as ProductCategory[]) {
@@ -74,8 +79,8 @@ export const listProductos = async (businessId: string, branchId?: string | null
     stockMap.set(s.product_id, (stockMap.get(s.product_id) ?? 0) + Number(s.quantity))
   }
 
-  return (products as Product[]).map(p =>
-    mapProductToProducto(p, catMap.get(p.category_id ?? ''), stockMap.get(p.id) ?? 0)
+  return products.map(p =>
+    mapProductToProducto(p, p.category?.name ?? catMap.get(p.category_id ?? ''), stockMap.get(p.id) ?? 0)
   )
 }
 

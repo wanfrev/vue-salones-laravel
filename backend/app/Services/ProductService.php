@@ -18,7 +18,7 @@ class ProductService
 {
     public function list(string $businessId, ?string $branchId = null): Collection
     {
-        $query = Product::with('category')
+        $query = Product::with('category:id,name')
             ->where('business_id', $businessId)
             ->orderBy('name');
 
@@ -28,7 +28,30 @@ class ProductService
             });
         }
 
-        return $query->get();
+        $products = $query->get();
+
+        if ($products->isEmpty()) {
+            return $products;
+        }
+
+        $stockQuery = DB::table('inventory_stock')
+            ->select('product_id', DB::raw('COALESCE(SUM(quantity), 0) as stock_total'))
+            ->where('business_id', $businessId)
+            ->groupBy('product_id');
+
+        if ($branchId) {
+            $stockQuery->where(function ($q) use ($branchId) {
+                $q->whereNull('branch_id')->orWhere('branch_id', $branchId);
+            });
+        }
+
+        $stockTotals = $stockQuery->pluck('stock_total', 'product_id');
+
+        foreach ($products as $product) {
+            $product->stock_total = (float) ($stockTotals[$product->id] ?? 0);
+        }
+
+        return $products;
     }
 
     public function store(array $data, string $businessId): Product

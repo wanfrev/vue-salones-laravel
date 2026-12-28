@@ -3,6 +3,16 @@ import { db } from '../../lib/api'
 import { useAuth } from '../common/useAuth'
 import { useBusinessStore } from '../../store/business'
 
+const USD_FORMATTER = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+const VES_FORMATTER = new Intl.NumberFormat('es-VE', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
 export function useCurrency() {
   const { authStore } = useAuth()
   const businessStore = useBusinessStore()
@@ -32,10 +42,7 @@ export function useCurrency() {
   const formatUSD = (value: number) => {
     const normalized = Object.is(value, -0) ? 0 : value
     const sign = normalized < 0 ? '-' : ''
-    return `${sign}$${new Intl.NumberFormat('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Math.abs(normalized))}`
+    return `${sign}$${USD_FORMATTER.format(Math.abs(normalized))}`
   }
 
   /**
@@ -47,10 +54,7 @@ export function useCurrency() {
 
   const formatVESEs = (vesValue: number) => {
     if (isSingleCurrency.value) return ''
-    return `${new Intl.NumberFormat('es-VE', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(vesValue)} Bs`
+    return `${VES_FORMATTER.format(vesValue)} Bs`
   }
 
   const formatVES = (value: number, rate?: number) => {
@@ -66,19 +70,13 @@ export function useCurrency() {
   const formatVESInline = (usdValue: number, rate?: number) => {
     if (isSingleCurrency.value) return ''
     const vesValue = usdValue * (rate ?? exchangeRate.value)
-    return new Intl.NumberFormat('es-VE', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(vesValue)
+    return VES_FORMATTER.format(vesValue)
   }
 
   const formatEmployeeVESInline = (usdValue: number, rate?: number) => {
     if (isSingleCurrency.value) return ''
     const vesValue = usdValue * (rate ?? employeeRate.value)
-    return new Intl.NumberFormat('es-VE', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(vesValue)
+    return VES_FORMATTER.format(vesValue)
   }
 
   /**
