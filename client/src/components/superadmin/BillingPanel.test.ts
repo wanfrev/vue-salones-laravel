@@ -68,6 +68,7 @@ describe('BillingPanel', () => {
 
     expect(wrapper.text()).toContain('Registrar pago')
     expect(wrapper.text()).toContain('Vencido hace 8 días')
+    expect((wrapper.find('[data-testid="payment-next-due"]').element as HTMLInputElement).value).toBe('2027-01-20')
     expect(wrapper.find('[data-testid="billing-config-form"]').exists()).toBe(false)
 
     await wrapper.findAll('button').find(b => b.text().includes('Configurar plan'))!.trigger('click')

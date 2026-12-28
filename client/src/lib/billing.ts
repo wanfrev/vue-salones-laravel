@@ -146,6 +146,23 @@ export function addMonthsISO(iso: string, months: number): string {
   return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}`
 }
 
+/**
+ * Próxima fecha de cobro después de registrar un pago. Espejo exacto de
+ * BillingService::nextDueAfterPayment: si cae en el pasado o a menos de 15 días del pago
+ * (p. ej. cobro de los 30 pagado el 23), avanza al mismo día del siguiente ciclo.
+ */
+export function nextDueAfterPaymentISO(coveredISO: string, paidOnISO: string, cycle: BillingCycle): string | null {
+  const months = CYCLE_OPTIONS.find(c => c.value === cycle)?.months ?? 0
+  if (!months) return null
+  let steps = 1
+  let next = addMonthsISO(coveredISO, months)
+  while (diffDaysISO(paidOnISO, next) <= 0 || (cycle === 'monthly' && diffDaysISO(paidOnISO, next) < 15)) {
+    steps++
+    next = addMonthsISO(coveredISO, months * steps)
+  }
+  return next
+}
+
 /** Diferencia en días calendario (`toISO - fromISO`) en UTC para evitar desfases por cambio de hora. */
 export function diffDaysISO(fromISO: string, toISO: string): number {
   const [fy, fm, fd] = fromISO.split('-').map(Number)

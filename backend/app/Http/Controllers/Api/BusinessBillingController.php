@@ -63,6 +63,7 @@ class BusinessBillingController
         $data = $request->validate([
             'amount' => ['nullable', 'numeric', 'min:0.01', 'max:1000000'],
             'paid_on' => ['nullable', 'date_format:Y-m-d'],
+            'next_due_on' => ['nullable', 'date_format:Y-m-d'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 

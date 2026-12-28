@@ -52,6 +52,7 @@
       v-if="data?.plan"
       :payments="data?.payments ?? []"
       :next-due-on="data?.plan?.next_due_on ?? null"
+      :cycle="data?.plan?.cycle ?? 'monthly'"
       :is-initial="!!data?.plan?.next_is_initial && (data?.plan?.initial_amount ?? 0) > 0"
       :amount-due="data?.amount_due ?? null"
       :currency="data?.plan?.currency ?? 'USD'"
