@@ -72,21 +72,48 @@
 
     <ProductSalesHistory v-if="activeTab === 'ventas'" :search="salesSearch" />
     <InventoryMovements v-else-if="activeTab === 'movimientos'" :search="movementSearch" />
-    <ProductList
-      v-else
-      :products="filteredProductos"
-      :readonly="disableInventoryEdit"
-      :show-transfer="canTransferStock"
-      :show-catalog-controls="hasCatalog"
-      :toggling-catalog-ids="togglingCatalogIds"
-      @edit="safeOpenProductModal"
-      @adjust="safeOpenAdjustModal"
-      @deactivate="safeOpenDeleteModal"
-      @delete="safeOpenPermanentDeleteModal"
-      @variants="safeOpenVariantsModal"
-      @transfer="safeOpenTransferModal"
-      @toggle-catalog="toggleCatalogVisibility"
-    />
+    <template v-else>
+      <div v-if="isLoading && productos.length === 0" class="divide-y divide-border-subtle" aria-busy="true">
+        <div v-for="i in 6" :key="i" class="flex items-center justify-between gap-4 px-4 py-3.5">
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <div class="h-3.5 w-44 animate-pulse rounded bg-bg-secondary" />
+            <div class="h-2.5 w-24 animate-pulse rounded bg-bg-secondary" />
+          </div>
+          <div class="h-3.5 w-16 animate-pulse rounded bg-bg-secondary" />
+          <div class="h-3.5 w-16 animate-pulse rounded bg-bg-secondary" />
+          <div class="h-3.5 w-12 animate-pulse rounded bg-bg-secondary" />
+        </div>
+      </div>
+      <ProductList
+        v-else
+        :products="paginatedProductos"
+        :readonly="disableInventoryEdit"
+        :show-transfer="canTransferStock"
+        :show-catalog-controls="hasCatalog"
+        :toggling-catalog-ids="togglingCatalogIds"
+        @edit="safeOpenProductModal"
+        @adjust="safeOpenAdjustModal"
+        @deactivate="safeOpenDeleteModal"
+        @delete="safeOpenPermanentDeleteModal"
+        @variants="safeOpenVariantsModal"
+        @transfer="safeOpenTransferModal"
+        @toggle-catalog="toggleCatalogVisibility"
+      />
+      <ListPagination
+        v-if="!isLoading && filteredProductos.length > 0"
+        :current-page="currentPage"
+        :total-pages="totalPages"
+        :page-numbers="pageNumbers"
+        :has-next="hasNextPage"
+        :has-previous="hasPreviousPage"
+        :start="paginationStart"
+        :end="paginationEnd"
+        :total="filteredProductos.length"
+        @goto="goToPage"
+        @next="nextPage"
+        @previous="previousPage"
+      />
+    </template>
   </section>
 
   <ProductoFormModal
@@ -172,7 +199,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useAuth } from '../composables/common/useAuth'
 import { useBusinessStore } from '../store/business'
@@ -193,6 +220,8 @@ import PurchaseInvoiceHistoryModal from '../components/productos/PurchaseInvoice
 import VariantesManagerModal from '../components/modals/VariantesManagerModal.vue'
 import TransferStockModal from '../components/inventory/TransferStockModal.vue'
 import { ModalBase, FeatureGate } from '../components/common'
+import ListPagination from '../components/common/ListPagination.vue'
+import { usePagination } from '../composables/common/usePagination'
 import { AddCircleIcon, SettingsIcon, BillListIcon, ClipboardIcon } from '@solar-icons/vue/linear'
 import { NavInventoryIcon } from '../components/layout/navIcons'
 import { hasRetailModule } from '../config/niches'
@@ -248,6 +277,8 @@ const safeOpenTransferModal = (producto: any) => {
 
 const {
   productoModalRef,
+  productos,
+  isLoading,
   saveProductoMutation,
   deleteMutation,
   handleSaveProducto,
@@ -299,6 +330,22 @@ const {
 } = useInventoryTransfer()
 
 const movementSearch = ref('')
+
+const {
+  currentPage,
+  totalPages,
+  paginatedData: paginatedProductos,
+  paginationStart,
+  paginationEnd,
+  hasNextPage,
+  hasPreviousPage,
+  goToPage,
+  nextPage,
+  previousPage,
+  pageNumbers,
+} = usePagination({ data: filteredProductos, pageSize: 50 })
+
+watch([searchQuery, activeTab], () => goToPage(1))
 
 // Cada vista conserva su propia búsqueda (productos / movimientos), como siempre.
 const onSearch = (value: string) => {

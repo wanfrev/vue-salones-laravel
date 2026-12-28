@@ -95,7 +95,7 @@ class PosService
      */
     public function getSaleableProducts(string $businessId, ?string $branchId = null): Collection
     {
-        $products = Product::with('category')
+        $products = Product::with('category:id,name')
             ->where('business_id', $businessId)
             ->where('active', true)
             ->where('is_sellable', true)
@@ -108,17 +108,21 @@ class PosService
         }
 
         $products = $products->get();
-        $productIds = $products->pluck('id')->toArray();
 
-        if (empty($productIds)) {
+        if ($products->isEmpty()) {
             return collect();
         }
 
+        // Una sola consulta agregada por (product_id, variant_id) sin whereIn masivo.
         $stockQuery = DB::table('inventory_stock')
-            ->select('product_id', DB::raw('SUM(quantity) as total_qty'), DB::raw('COALESCE(SUM(reserved_qty), 0) as total_reserved'))
+            ->select(
+                'product_id',
+                'variant_id',
+                DB::raw('COALESCE(SUM(quantity), 0) as total_qty'),
+                DB::raw('COALESCE(SUM(reserved_qty), 0) as total_reserved'),
+            )
             ->where('business_id', $businessId)
-            ->whereIn('product_id', $productIds)
-            ->groupBy('product_id');
+            ->groupBy('product_id', 'variant_id');
 
         if ($branchId) {
             $stockQuery->where(function ($q) use ($branchId) {
@@ -126,37 +130,56 @@ class PosService
             });
         }
 
-        $stockMap = $stockQuery->get()->keyBy('product_id');
+        $productStockTotals = [];
+        $variantStockTotals = [];
+        foreach ($stockQuery->get() as $row) {
+            $qty = (float) $row->total_qty;
+            $reserved = (float) $row->total_reserved;
+            if (!isset($productStockTotals[$row->product_id])) {
+                $productStockTotals[$row->product_id] = ['qty' => 0.0, 'reserved' => 0.0];
+            }
+            $productStockTotals[$row->product_id]['qty'] += $qty;
+            $productStockTotals[$row->product_id]['reserved'] += $reserved;
 
-        $variantStockQuery = DB::table('inventory_stock')
-            ->select('variant_id', DB::raw('SUM(quantity) as total_qty'), DB::raw('COALESCE(SUM(reserved_qty), 0) as total_reserved'))
-            ->where('business_id', $businessId)
-            ->whereIn('product_id', $productIds)
-            ->whereNotNull('variant_id')
-            ->groupBy('variant_id');
+            if ($row->variant_id !== null) {
+                $variantStockTotals[$row->variant_id] = ['qty' => $qty, 'reserved' => $reserved];
+            }
+        }
+
+        // JOIN directo a products en vez de whereIn masivo + sin cargar attributeValues.attribute (no usado en POS).
+        $variantsQuery = ProductVariant::query()
+            ->join('products', 'products.id', '=', 'product_variants.product_id')
+            ->where('products.business_id', $businessId)
+            ->where('products.active', true)
+            ->where('products.is_sellable', true)
+            ->where('product_variants.active', true)
+            ->select([
+                'product_variants.id',
+                'product_variants.product_id',
+                'product_variants.branch_id',
+                'product_variants.name',
+                'product_variants.sku',
+                'product_variants.barcode',
+                'product_variants.unit_cost',
+                'product_variants.unit_price',
+                'product_variants.active',
+            ]);
 
         if ($branchId) {
-            $variantStockQuery->where(function ($q) use ($branchId) {
-                $q->whereNull('branch_id')->orWhere('branch_id', $branchId);
+            $variantsQuery->where(function ($q) use ($branchId) {
+                $q->whereNull('products.branch_id')->orWhere('products.branch_id', $branchId);
             });
         }
 
-        $variantStockMap = $variantStockQuery->get()->keyBy('variant_id');
+        $variants = $variantsQuery->get()->groupBy('product_id');
 
-        $variants = ProductVariant::with('attributeValues.attribute')
-            ->whereIn('product_id', $productIds)
-            ->where('active', true)
-            ->get()
-            ->groupBy('product_id');
+        return $products->map(function (Product $product) use ($productStockTotals, $variantStockTotals, $variants) {
+            $stock = $productStockTotals[$product->id] ?? null;
+            $product->available_qty = $stock ? max(0, $stock['qty'] - $stock['reserved']) : 0;
 
-        return $products->map(function (Product $product) use ($stockMap, $variantStockMap, $variants) {
-            $stock = $stockMap->get($product->id);
-            $available = $stock ? max(0, (float) $stock->total_qty - (float) $stock->total_reserved) : 0;
-            $product->available_qty = $available;
-
-            $product->variants = ($variants->get($product->id) ?? collect())->map(function (ProductVariant $variant) use ($variantStockMap) {
-                $vStock = $variantStockMap->get($variant->id);
-                $variant->available_qty = $vStock ? max(0, (float) $vStock->total_qty - (float) $vStock->total_reserved) : 0;
+            $product->variants = ($variants->get($product->id) ?? collect())->map(function (ProductVariant $variant) use ($variantStockTotals) {
+                $vStock = $variantStockTotals[$variant->id] ?? null;
+                $variant->available_qty = $vStock ? max(0, $vStock['qty'] - $vStock['reserved']) : 0;
                 return $variant;
             })->values();
 

@@ -316,6 +316,7 @@
         <RetailProductGrid
           ref="retailGridRef"
           :products="products"
+          :is-loading="productsLoading"
           :is-retail-only="activeSaleType === 'retail_only'"
           :cart-quantities="cartQuantities"
           @add-product="addRetailProduct"
@@ -825,9 +826,9 @@ const { data: appointmentsData, refetch: refetchAppointments } = useQuery({
     try { queryError.value = null; return await listPendingAppointments(businessId.value!, branchId.value) }
     catch (err) { queryError.value = (err as any)?.message ?? String(err); return [] }
   },
-  enabled: computed(() => !!businessId.value), staleTime: 0,
+  enabled: computed(() => !!businessId.value && businessStore.features.agenda), staleTime: 0,
 })
-const { data: productsData } = useQuery({
+const { data: productsData, isLoading: productsLoading } = useQuery({
   queryKey: computed(() => posKeys.products(businessId.value, branchId.value)),
   queryFn: () => listSaleableProducts(businessId.value!, branchId.value),
   enabled: computed(() => !!businessId.value), staleTime: 0,
@@ -1010,7 +1011,7 @@ const posCitaModalRef = ref<InstanceType<typeof CitaFormModal> | null>(null)
 const { data: posServiciosData } = useQuery({
   queryKey: computed(() => ['pos-servicios', businessId.value, branchId.value]),
   queryFn: () => listServicios(businessId.value!, branchId.value),
-  enabled: computed(() => !!businessId.value),
+  enabled: computed(() => !!businessId.value && businessStore.features.servicios),
   staleTime: 5 * 60 * 1000,
 })
 const posServiciosList = computed(() => (posServiciosData.value ?? []).map((s: any) => ({
@@ -1020,7 +1021,12 @@ const posServiciosList = computed(() => (posServiciosData.value ?? []).map((s: a
 const { data: posEmpleadosData } = useQuery({
   queryKey: computed(() => ['pos-empleados', businessId.value, branchId.value]),
   queryFn: () => listEquipo(businessId.value!, branchId.value),
-  enabled: computed(() => !!businessId.value),
+  enabled: computed(() =>
+    !!businessId.value &&
+    (businessStore.features.agenda ||
+      businessStore.features.pos_direct_service_sale ||
+      businessStore.hasCapability('pos.standalone_tips'))
+  ),
   staleTime: 5 * 60 * 1000,
 })
 const posEmpleadosList = computed(() => (posEmpleadosData.value ?? []).map((e: any) => ({

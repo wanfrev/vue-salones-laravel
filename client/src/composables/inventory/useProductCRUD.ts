@@ -32,31 +32,52 @@ export function useProductCRUD() {
     ],
   })
 
-  const totalProductos = computed(() => crud.items.value.filter(p => p.status === 'Activo').length)
-  const totalCategorias = computed(() => {
-    const cats = new Set(crud.items.value.map(p => p.categoryName).filter(Boolean))
-    return cats.size
+  const inventoryStats = computed(() => {
+    let activos = 0
+    let bajo = 0
+    let valor = 0
+    const cats = new Set<string>()
+    for (const p of crud.items.value) {
+      if (p.categoryName) cats.add(p.categoryName)
+      if (p.status === 'Activo') {
+        activos++
+        if (p.stockTotal <= p.reorderPoint) bajo++
+      }
+      valor += p.unitCost * p.stockTotal
+    }
+    return { activos, categorias: cats.size, bajo, valor }
   })
-  const stockBajo = computed(() => crud.items.value.filter(p => p.stockTotal <= p.reorderPoint && p.status === 'Activo').length)
-  const valorInventarioNumerico = computed(() =>
-    crud.items.value.reduce((sum, p) => sum + p.unitCost * p.stockTotal, 0)
-  )
-  const valorUSD = computed(() => formatUSD(valorInventarioNumerico.value))
-  const valorVES = computed(() => formatVESInline(valorInventarioNumerico.value))
+
+  const totalProductos = computed(() => inventoryStats.value.activos)
+  const totalCategorias = computed(() => inventoryStats.value.categorias)
+  const stockBajo = computed(() => inventoryStats.value.bajo)
+  const valorUSD = computed(() => formatUSD(inventoryStats.value.valor))
+  const valorVES = computed(() => formatVESInline(inventoryStats.value.valor))
 
   const searchQuery = ref('')
   const activeTab = ref('todos')
 
+  const indexedProducts = computed(() =>
+    crud.items.value.map(item => ({
+      item,
+      nameLower: item.name.toLowerCase(),
+      skuLower: item.sku ? item.sku.toLowerCase() : '',
+    }))
+  )
+
   const filteredProductos = computed(() => {
     const q = searchQuery.value.trim().toLowerCase()
     const tab = activeTab.value
-    return crud.items.value.filter(p => {
-      if (tab === 'activos' && p.status !== 'Activo') return false
-      if (tab === 'inactivos' && p.status !== 'Inactivo') return false
-      if (tab === 'catalogo' && !(p.status === 'Activo' && p.isSellable && p.showInPublicCatalog)) return false
-      if (q && !p.name.toLowerCase().includes(q) && !(p.sku && p.sku.toLowerCase().includes(q))) return false
-      return true
-    })
+    const result: Producto[] = []
+    for (const entry of indexedProducts.value) {
+      const p = entry.item
+      if (tab === 'activos' && p.status !== 'Activo') continue
+      if (tab === 'inactivos' && p.status !== 'Inactivo') continue
+      if (tab === 'catalogo' && !(p.status === 'Activo' && p.isSellable && p.showInPublicCatalog)) continue
+      if (q && !entry.nameLower.includes(q) && !(entry.skuLower && entry.skuLower.includes(q))) continue
+      result.push(p)
+    }
+    return result
   })
 
   const togglingCatalogIds = ref<Set<string>>(new Set())
@@ -131,6 +152,7 @@ export function useProductCRUD() {
   return {
     productoModalRef,
     productos: crud.items,
+    isLoading: crud.isLoading,
     saveProductoMutation: crud.saveMutation,
     deleteMutation: crud.deleteMutation,
     handleSaveProducto: crud.handleSave,
