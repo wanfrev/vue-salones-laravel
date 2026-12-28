@@ -54,15 +54,6 @@
     </div>
 
     <div v-else class="space-y-6">
-      <style scoped>
-        .print-only { display: none; }
-        @media print {
-          .print-only { display: block; }
-          .print-hidden { display: none !important; }
-          .expandable-body { display: block !important; }
-        }
-      </style>
-
       <div class="flex items-center justify-between print-hidden">
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">
           {{ visits.length }} {{ visits.length === 1 ? 'historia registrada' : 'historias registradas' }}
@@ -243,6 +234,8 @@ import { ref, watch, onMounted } from 'vue'
 import { apiRequest } from '../../lib/api'
 import { useModal } from '../../composables/common/useModal'
 import { deleteCita } from '../../services/agendaService'
+import { confirmAction } from '../../lib/confirmDialog'
+import { escapeHtml } from '../../lib/html'
 import { useBusinessStore } from '../../store/business'
 import ConsultorioFichaModal from './ConsultorioFichaModal.vue'
 import HistoriaMedicaModal from './HistoriaMedicaModal.vue'
@@ -368,10 +361,10 @@ const printSingleVisit = (visit: any) => {
 
   let systemHtml = ''
   for (const sys of systemKeys) {
-    const val = clinicalHist[sys.key] || 'No aplica'
+    const val = escapeHtml(clinicalHist[sys.key] || 'No aplica')
     systemHtml += `
       <div style="background: #f8faf8; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8e2;">
-        <div style="font-weight: 700; font-size: 11px; color: #869C84; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">${sys.label}</div>
+        <div style="font-weight: 700; font-size: 11px; color: #7B9279; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">${escapeHtml(sys.label)}</div>
         <div style="font-size: 13px; color: #27272a; line-height: 1.4;">${val}</div>
       </div>
     `
@@ -384,19 +377,28 @@ const printSingleVisit = (visit: any) => {
       <div style="margin-top: 20px;">
         <div style="font-size: 11px; font-weight: 700; color: #71717a; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Insumos / Productos Aplicados</div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          ${products.map((p: any) => `<span style="background: #ffffff; border: 1px solid #e4e4e7; padding: 4px 10px; border-radius: 6px; font-size: 12px; color: #3f3f46;">${p.productName || p.name || 'Producto'} <strong>x${p.quantity}</strong></span>`).join('')}
+          ${products.map((p: any) => `<span style="background: #ffffff; border: 1px solid #e4e4e7; padding: 4px 10px; border-radius: 6px; font-size: 12px; color: #3f3f46;">${escapeHtml(p.productName || p.name || 'Producto')} <strong>x${escapeHtml(p.quantity)}</strong></span>`).join('')}
         </div>
       </div>
     `
   }
 
-  const businessName = businessStore.business?.name || 'Consultorio Veterinario'
+  const businessName = escapeHtml(businessStore.business?.name || 'Consultorio Veterinario')
+  const safePetName = escapeHtml(petName)
+  const safeTutorName = escapeHtml(tutorName)
+  const safeBreed = escapeHtml(breed)
+  const safeWeight = escapeHtml(weight)
+  const safeDateStr = escapeHtml(dateStr)
+  const safeDoctorName = escapeHtml(doctorName)
+  const safeDiagnosis = escapeHtml(diagnosis)
+  const safeTreatment = escapeHtml(treatment)
+  const safeNotes = escapeHtml(serviceNotes !== 'No aplica' ? serviceNotes : internalNotes)
 
   win.document.write(`
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Historia Clínica — ${petName} — ${dateStr}</title>
+      <title>Historia Clínica — ${safePetName} — ${safeDateStr}</title>
       <style>
         @page { size: A4; margin: 15mm; }
         body {
@@ -410,14 +412,14 @@ const printSingleVisit = (visit: any) => {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          border-bottom: 2px solid #869C84;
+          border-bottom: 2px solid #7B9279;
           padding-bottom: 16px;
           margin-bottom: 20px;
         }
         .logo-title {
           font-size: 22px;
           font-weight: 800;
-          color: #869C84;
+          color: #7B9279;
           letter-spacing: -0.5px;
           text-transform: uppercase;
         }
@@ -439,16 +441,16 @@ const printSingleVisit = (visit: any) => {
           margin-bottom: 20px;
         }
         .info-item { font-size: 13px; }
-        .info-label { font-size: 11px; font-weight: 700; color: #869C84; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+        .info-label { font-size: 11px; font-weight: 700; color: #7B9279; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
         .info-val { font-weight: 600; color: #18181b; }
         .section-title {
           font-size: 11px;
           font-weight: 700;
-          color: #869C84;
+          color: #7B9279;
           text-transform: uppercase;
           letter-spacing: 1px;
           margin-bottom: 10px;
-          border-left: 3px solid #869C84;
+          border-left: 3px solid #7B9279;
           padding-left: 8px;
         }
         .systems-grid {
@@ -500,26 +502,26 @@ const printSingleVisit = (visit: any) => {
         </div>
         <div style="text-align: right;">
           <div class="doc-type">Historia Clínica Veterinaria</div>
-          <div style="font-size: 13px; font-weight: 600; color: #18181b; margin-top: 4px;">Fecha: ${dateStr}</div>
+          <div style="font-size: 13px; font-weight: 600; color: #18181b; margin-top: 4px;">Fecha: ${safeDateStr}</div>
         </div>
       </div>
 
       <div class="info-grid">
         <div class="info-item">
           <div class="info-label">Paciente / Mascota</div>
-          <div class="info-val">${petName}</div>
+          <div class="info-val">${safePetName}</div>
         </div>
         <div class="info-item">
           <div class="info-label">Tutor / Responsable</div>
-          <div class="info-val">${tutorName}</div>
+          <div class="info-val">${safeTutorName}</div>
         </div>
         <div class="info-item">
           <div class="info-label">Raza / Peso</div>
-          <div class="info-val">${breed} • ${weight}</div>
+          <div class="info-val">${safeBreed} • ${safeWeight}</div>
         </div>
         <div class="info-item">
           <div class="info-label">Atendido Por</div>
-          <div class="info-val">Dr. ${doctorName}</div>
+          <div class="info-val">Dr. ${safeDoctorName}</div>
         </div>
       </div>
 
@@ -529,21 +531,21 @@ const printSingleVisit = (visit: any) => {
       </div>
 
       <div class="section-title">Diagnóstico General</div>
-      <div class="box">${diagnosis}</div>
+      <div class="box">${safeDiagnosis}</div>
 
       <div class="section-title">Tratamiento Indicado</div>
-      <div class="box">${treatment}</div>
+      <div class="box">${safeTreatment}</div>
 
       ${(serviceNotes !== 'No aplica' || internalNotes !== 'No aplica') ? `
         <div class="section-title">Notas u Observaciones</div>
-        <div class="box">${serviceNotes !== 'No aplica' ? serviceNotes : internalNotes}</div>
+        <div class="box">${safeNotes}</div>
       ` : ''}
 
       ${productsHtml}
 
       <div class="signature-section">
         <div class="signature-box">
-          <strong style="display: block; color: #18181b;">Dr. ${doctorName}</strong>
+          <strong style="display: block; color: #18181b;">Dr. ${safeDoctorName}</strong>
           Médico Veterinario / Firma y Sello
         </div>
       </div>
@@ -577,7 +579,7 @@ const openFichaModal = (visit: any) => {
 
 const deleteFicha = async (visit: any) => {
   if (!visit?.id) return
-  if (!window.confirm('¿Deseas eliminar esta ficha médica? Esta acción no se puede deshacer.')) return
+  if (!(await confirmAction('¿Deseas eliminar esta ficha médica? Esta acción no se puede deshacer.'))) return
   try {
     await deleteCita(visit.id)
     await loadHistory()
@@ -608,7 +610,7 @@ const printHistory = () => {
   win.document.write(`
     <html>
     <head>
-      <title>Historial de ${props.pet.name}</title>
+      <title>Historial de ${escapeHtml(props.pet.name)}</title>
       <style>
         :root {
           --color-bg: #ffffff;
@@ -616,7 +618,7 @@ const printHistory = () => {
           --color-text: #1a1a1a;
           --color-text-muted: #52525b;
           --color-border: #e4e4e7;
-          --color-primary: #869C84;
+          --color-primary: #7B9279;
         }
         body { font-family: system-ui, -apple-system, sans-serif; padding: 2rem; color: var(--color-text); line-height: 1.5; }
         .print-only { display: block !important; }
@@ -713,3 +715,12 @@ const printHistory = () => {
   win.close()
 }
 </script>
+
+<style scoped>
+.print-only { display: none; }
+@media print {
+  .print-only { display: block; }
+  .print-hidden { display: none !important; }
+  .expandable-body { display: block !important; }
+}
+</style>

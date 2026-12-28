@@ -79,12 +79,12 @@
       </div>
 
       <!-- BLOQUE 2: EVALUACIÓN POR SISTEMAS (DIAGNÓSTICO) -->
-      <div class="space-y-4 rounded-xl border border-primary/20 bg-primary/5 p-4">
-        <div class="flex items-center gap-2 border-b border-primary/10 pb-2">
-          <svg class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <div class="space-y-4 border-t border-border-subtle pt-4">
+        <div class="flex items-center gap-2 pb-1">
+          <svg class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
-          <h3 class="font-bold text-primary">Diagnóstico por Sistemas</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-text-secondary">Diagnóstico por Sistemas</h3>
         </div>
         <p class="text-xs text-text-muted">Si un campo queda en blanco, se registrará automáticamente como "No aplica".</p>
         
@@ -110,11 +110,11 @@
         <FormTextarea v-model="formData.notes" label="Notas Adicionales / Observaciones" placeholder="Notas internas..." :rows="2" />
       </div>
 
-      <div v-if="isEditing" class="border-t border-border pt-4">
+      <div v-if="isEditing" class="border-t border-border-subtle pt-4">
         <button
           type="button"
           @click="handleDelete"
-          class="rounded-lg border border-danger/30 bg-danger/5 px-4 py-2 text-sm font-semibold text-danger transition-colors hover:bg-danger/15"
+          class="rounded-xl border border-danger/30 bg-danger/5 px-4 py-2 text-sm font-semibold text-danger transition-colors hover:bg-danger/15"
         >
           Eliminar Historia Médica
         </button>
@@ -137,6 +137,7 @@ import { listPetsByClient } from '../../services/petService'
 import { listServicios } from '../../services/serviciosService'
 import { listEquipo } from '../../services/equipoService'
 import { saveCita, deleteCita } from '../../services/agendaService'
+import { confirmAction } from '../../lib/confirmDialog'
 import { useQueryClient } from '@tanstack/vue-query'
 import type { Pet } from '../../types/database'
 
@@ -362,7 +363,7 @@ const handleSubmit = async () => {
 
 const handleDelete = async () => {
   if (!formData.value.id) return
-  if (!window.confirm('¿Deseas eliminar esta historia médica? Esta acción no se puede deshacer.')) return
+  if (!(await confirmAction('¿Deseas eliminar esta historia médica? Esta acción no se puede deshacer.'))) return
   saveInProgress.value = true
   try {
     await deleteCita(formData.value.id)

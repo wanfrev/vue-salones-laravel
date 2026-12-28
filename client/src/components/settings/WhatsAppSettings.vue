@@ -72,7 +72,7 @@
           <div v-if="!config.whatsapp_instance_id || isDisconnectedState">
             <p class="text-sm font-medium text-text mb-2">Conectar WhatsApp</p>
             <button @click="createInstance" :disabled="loading"
-              class="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-50 transition-theme">
+              class="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-text-inverse hover:bg-primary-hover disabled:opacity-50 transition-theme">
               Generar código QR
             </button>
           </div>
@@ -124,19 +124,19 @@
         <div v-if="config.whatsapp_instance_status === 'connected' || config.whatsapp_instance_status === 'open'"
           class="border-t border-border pt-4 space-y-3">
           <p class="text-sm font-medium text-text">Enviar mensaje de prueba</p>
-          <div class="flex items-end gap-3">
-            <div class="w-40">
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="w-full sm:w-44">
               <label class="block text-xs font-medium text-text-secondary mb-1">Número</label>
               <input v-model="testNumber" type="text" placeholder="584121234567"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                class="w-full rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base sm:text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
             </div>
-            <div class="flex-1">
+            <div class="flex-1 min-w-[180px]">
               <label class="block text-xs font-medium text-text-secondary mb-1">Mensaje</label>
               <input v-model="testMessage" type="text" placeholder="Mensaje de prueba..."
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                class="w-full rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base sm:text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
             </div>
             <button @click="handleSendTest" :disabled="!testNumber || !testMessage || loading"
-              class="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-text-inverse hover:bg-primary-hover disabled:opacity-50 transition-theme">
+              class="rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-text-inverse hover:bg-primary-hover disabled:opacity-50 transition-theme">
               Enviar
             </button>
           </div>
@@ -192,14 +192,14 @@
           <p class="text-xs text-text-muted line-clamp-2">{{ tpl.body }}</p>
         </div>
         <div class="flex gap-1 shrink-0">
-          <button @click="editTemplate(tpl)"
-            class="rounded-lg p-1.5 text-text-muted hover:text-primary hover:bg-bg-secondary transition-colors">
+          <button type="button" @click="editTemplate(tpl)" aria-label="Editar plantilla"
+            class="rounded-xl p-1.5 text-text-muted hover:text-primary hover:bg-bg-secondary transition-colors">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
             </svg>
           </button>
-          <button @click="confirmDeleteTemplate(tpl)"
-            class="rounded-lg p-1.5 text-text-muted hover:text-danger hover:bg-bg-secondary transition-colors">
+          <button type="button" @click="confirmDeleteTemplate(tpl)" aria-label="Eliminar plantilla"
+            class="rounded-xl p-1.5 text-text-muted hover:text-danger hover:bg-bg-secondary transition-colors">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
@@ -227,7 +227,7 @@
         <div>
           <label class="block text-sm font-medium text-text-secondary mb-1.5">Tipo</label>
           <select v-model="templateForm.type"
-            class="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
             <option value="appointment_reminder">Recordatorio de cita</option>
             <option value="appointment_confirmation">Confirmación de cita</option>
             <option value="follow_up">Seguimiento post-cita</option>
@@ -240,7 +240,7 @@
         </label>
         <input v-model.number="templateForm.offset_hours" type="number" min="0" max="720" step="0.5"
           :placeholder="templateForm.type === 'follow_up' ? 'Ej: 2' : 'Ej: 24'"
-          class="w-32 rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          class="w-32 rounded-xl border border-border bg-surface-elevated px-3.5 py-2 text-base sm:text-sm tabular-nums text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
         <p class="text-xs text-text-muted mt-1.5">
           {{ templateForm.type === 'follow_up'
             ? 'Se envía cuando pasan estas horas desde el fin programado de la cita — ej. "ven a recoger a tu mascota".'
@@ -250,15 +250,15 @@
       <div>
         <label class="block text-sm font-medium text-text-secondary mb-1.5">Mensaje</label>
         <textarea v-model="templateForm.body" rows="5" placeholder="Escribe tu mensaje... usa {cliente}, {servicio}, {dia}, {fecha}, etc."
-          class="w-full rounded-md border border-border bg-surface px-3.5 py-2.5 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"></textarea>
-        <p class="text-xs text-text-muted mt-1.5">
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"></textarea>
+        <p class="text-xs text-text-muted mt-1.5 flex flex-wrap items-center gap-1.5">
           <span class="font-medium">Variables disponibles:</span>
-          <span v-for="v in availableVariables" :key="v.key"
+          <button type="button" v-for="v in availableVariables" :key="v.key"
             :title="v.label"
             @click="insertVariable(v.key)"
-            class="ml-1.5 inline-block rounded bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary cursor-pointer hover:bg-primary/20 transition-colors">
+            class="inline-block rounded-lg bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary cursor-pointer hover:bg-primary/20 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30">
             {{ v.key }}
-          </span>
+          </button>
         </p>
       </div>
       <FormToggle v-model="templateForm.is_active" label="Plantilla activa" hint="Solo las plantillas activas se usarán para enviar mensajes" />

@@ -5,7 +5,9 @@
     :subtitle="producto ? `Talla, color u otras variantes de ${producto.name}` : ''"
     icon="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
     size="xl"
-    :show-footer="false"
+    :show-footer="true"
+    :show-confirm-button="false"
+    cancel-text="Cerrar"
     @close="close"
   >
     <div class="space-y-6">
@@ -17,50 +19,50 @@
           <div
             v-for="attr in attributes"
             :key="attr.id"
-            class="rounded-lg border border-border bg-bg-secondary px-3 py-2"
+            class="rounded-xl border border-border bg-bg/60 px-3 py-2"
           >
             <p class="text-xs font-semibold text-text">{{ attr.name }}</p>
             <div class="mt-1 flex flex-wrap gap-1">
               <span
                 v-for="val in attr.values"
                 :key="val.id"
-                class="rounded-full bg-surface px-2 py-0.5 text-[11px] text-text-secondary border border-border-subtle"
+                class="rounded-full bg-surface px-2 py-0.5 text-xs text-text-secondary border border-border-subtle"
               >
                 {{ val.value }}
               </span>
               <button
                 type="button"
-                class="rounded-full border border-dashed border-border px-2 py-0.5 text-[11px] text-text-muted hover:border-primary hover:text-primary"
+                class="rounded-full border border-dashed border-border px-2 py-0.5 text-xs text-text-muted hover:border-primary hover:text-primary"
                 @click="startAddValue(attr.id)"
               >
                 + valor
               </button>
             </div>
-            <div v-if="addingValueFor === attr.id" class="mt-2 flex gap-1">
+            <div v-if="addingValueFor === attr.id" class="mt-2 flex gap-1.5">
               <input
                 v-model="newValueText"
                 type="text"
                 placeholder="Ej: Rojo"
-                class="w-24 rounded-lg border border-border bg-surface px-2 py-1 text-xs outline-none focus:border-primary"
+                class="w-28 rounded-xl border border-border bg-surface px-2.5 py-1 text-base sm:text-xs outline-none focus:border-primary"
                 @keyup.enter="confirmAddValue(attr.id)"
               />
-              <button type="button" class="text-xs font-medium text-primary" @click="confirmAddValue(attr.id)">Guardar</button>
+              <button type="button" class="text-xs font-semibold text-primary" @click="confirmAddValue(attr.id)">Guardar</button>
             </div>
           </div>
 
-          <div class="rounded-lg border border-dashed border-border px-3 py-2">
+          <div class="rounded-xl border border-dashed border-border px-3 py-2">
             <div v-if="!addingAttribute" class="flex h-full items-center">
-              <button type="button" class="text-xs font-medium text-primary" @click="addingAttribute = true">+ Nuevo atributo</button>
+              <button type="button" class="text-xs font-semibold text-primary" @click="addingAttribute = true">+ Nuevo atributo</button>
             </div>
-            <div v-else class="flex gap-1">
+            <div v-else class="flex gap-1.5">
               <input
                 v-model="newAttributeName"
                 type="text"
                 placeholder="Ej: Talla"
-                class="w-24 rounded-lg border border-border bg-surface px-2 py-1 text-xs outline-none focus:border-primary"
+                class="w-28 rounded-xl border border-border bg-surface px-2.5 py-1 text-base sm:text-xs outline-none focus:border-primary"
                 @keyup.enter="confirmAddAttribute"
               />
-              <button type="button" class="text-xs font-medium text-primary" @click="confirmAddAttribute">Guardar</button>
+              <button type="button" class="text-xs font-semibold text-primary" @click="confirmAddAttribute">Guardar</button>
             </div>
           </div>
         </div>
@@ -69,13 +71,13 @@
       <!-- Variantes existentes -->
       <div>
         <h4 class="mb-2 text-sm font-semibold text-text">Variantes de este producto</h4>
-        <div v-if="variants.length === 0" class="rounded-lg border border-dashed border-border p-4 text-center text-sm text-text-muted">
+        <div v-if="variants.length === 0" class="rounded-xl border border-dashed border-border p-4 text-center text-sm text-text-muted">
           Este producto todavía no tiene variantes.
         </div>
-        <div v-else class="overflow-x-auto rounded-lg border border-border">
+        <div v-else class="overflow-x-auto rounded-xl border border-border">
           <table class="w-full text-sm">
             <thead>
-              <tr class="border-b border-border bg-bg-secondary/50 text-xs uppercase tracking-wider text-text-muted">
+              <tr class="border-b border-border bg-bg/60 text-xs uppercase tracking-wider text-text-muted">
                 <th class="px-3 py-2 text-left">Variante</th>
                 <th class="px-3 py-2 text-left">SKU</th>
                 <th class="px-3 py-2 text-right">Costo</th>
@@ -96,7 +98,7 @@
                   <span :class="['inline-block h-2 w-2 rounded-full', v.active ? 'bg-success' : 'bg-text-muted']" />
                 </td>
                 <td class="px-3 py-2 text-right">
-                  <button type="button" class="text-text-muted hover:text-danger" title="Eliminar variante" @click="handleDeleteVariant(v)">
+                  <button type="button" class="rounded-lg p-1 text-text-muted transition-colors hover:bg-danger/10 hover:text-danger" title="Eliminar variante" aria-label="Eliminar variante" @click="handleDeleteVariant(v)">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                   </button>
                 </td>
@@ -107,13 +109,13 @@
       </div>
 
       <!-- Agregar variante -->
-      <div class="rounded-lg border border-border bg-bg-secondary/40 p-4">
+      <div class="rounded-xl border border-border bg-bg/60 p-4">
         <h4 class="mb-3 text-sm font-semibold text-text">Agregar variante</h4>
         <div v-if="attributes.length === 0" class="text-sm text-text-muted">
           Primero crea al menos un atributo (ej: Talla o Color) arriba.
         </div>
         <div v-else class="space-y-3">
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <FormDropdown
               v-for="attr in attributes"
               :key="attr.id"
@@ -123,17 +125,19 @@
               :options="attr.values.map(v => ({ value: v.id, label: v.value }))"
             />
           </div>
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <FormInput v-model="newVariant.sku" label="SKU" placeholder="Opcional" />
             <FormInput v-model="newVariant.barcode" label="Código de barras" placeholder="Opcional" />
-            <FormInput v-model.number="newVariant.unitCost" label="Costo ($)" type="number" placeholder="0.00" />
-            <FormInput v-model.number="newVariant.unitPrice" label="Precio ($)" type="number" placeholder="0.00" />
-            <FormInput v-model.number="newVariant.initialStock" label="Stock inicial" type="number" placeholder="0" />
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <FormInput v-model.number="newVariant.unitCost" label="Costo ($)" type="number" step="0.01" min="0" placeholder="0.00" class="tabular-nums" />
+            <FormInput v-model.number="newVariant.unitPrice" label="Precio ($)" type="number" step="0.01" min="0" placeholder="0.00" class="tabular-nums" />
+            <FormInput v-model.number="newVariant.initialStock" label="Stock inicial" type="number" min="0" placeholder="0" class="tabular-nums" />
           </div>
           <div class="flex justify-end">
             <button
               type="button"
-              class="rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+              class="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               :disabled="isCreatingVariant"
               @click="handleCreateVariant"
             >
@@ -141,12 +145,6 @@
             </button>
           </div>
         </div>
-      </div>
-
-      <div class="flex justify-end border-t border-border pt-4">
-        <button type="button" class="rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-text-secondary transition-theme hover:bg-bg-secondary" @click="close">
-          Cerrar
-        </button>
       </div>
     </div>
   </ModalBase>

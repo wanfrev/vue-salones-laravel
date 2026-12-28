@@ -2,7 +2,7 @@
   <div class="space-y-3">
     <div>
       <p class="text-xs font-medium text-text-muted mb-2">Horario laboral</p>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <FormTime :model-value="formData.scheduleStart"
           @update:model-value="emit('update:modelValue', { ...formData, scheduleStart: $event })" label="Entrada"
           required :error="errors.scheduleStart" />
@@ -23,7 +23,7 @@
       <p class="text-xs font-medium text-text-muted mb-2">Días laborales</p>
       <div class="flex gap-1">
         <button v-for="day in dayOptions" :key="day.value" type="button" @click="toggleDay(day.value)" :class="[
-          'flex-1 rounded-lg border py-2 text-xs font-semibold transition-theme',
+          'flex-1 rounded-xl border py-2 text-xs font-semibold transition-theme',
           (formData.activeDays ?? []).includes(day.value)
             ? 'border-primary bg-primary text-text-inverse'
             : 'border-border text-text-muted hover:border-border-strong hover:bg-bg-secondary'

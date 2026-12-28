@@ -158,259 +158,212 @@
     </div>
 
     <!-- Edit Profile Modal -->
-    <Teleport to="body">
-      <div v-if="editProfileModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
-        @click.self="editProfileModal = null">
-        <div class="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg">
-          <div class="mb-4">
-            <h2 class="text-lg font-semibold text-text">{{ t('taxes.edit.title') }}</h2>
-            <p class="text-sm text-text-muted">{{ editProfileModal.employee.name }}</p>
-          </div>
-
-          <form class="space-y-4" @submit.prevent="submitEditProfile">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.company') }}</label>
-              <select v-model="editProfileForm.staffing_company_id"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option :value="null">{{ t('taxes.edit.none') }}</option>
-                <option v-for="c in companiesCtx.companies.value" :key="c.id" :value="c.id">{{ c.name }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">SSN</label>
-              <input v-model="editProfileForm.ssn" type="text"
-                :placeholder="t('taxes.edit.ssnPlaceholder')"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.phone') }}</label>
-              <input v-model="editProfileForm.phone" type="text"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.address') }}</label>
-              <input v-model="editProfileForm.address" type="text"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            </div>
-
-            <div class="mt-6 flex items-center justify-end gap-3">
-              <button type="button"
-                class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-                @click="editProfileModal = null">
-                {{ t('common.cancel') }}
-              </button>
-              <button type="submit"
-                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
-                {{ t('taxes.edit.save') }}
-              </button>
-            </div>
-          </form>
+    <ModalBase
+      :is-open="Boolean(editProfileModal)"
+      :title="t('taxes.edit.title')"
+      :subtitle="editProfileModal?.employee.name"
+      size="md"
+      :cancel-text="t('common.cancel')"
+      :confirm-text="t('taxes.edit.save')"
+      @close="editProfileModal = null"
+      @confirm="submitEditProfile"
+    >
+      <form class="space-y-4" @submit.prevent="submitEditProfile">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-edit-company">{{ t('taxes.col.company') }}</label>
+          <select id="tax-edit-company" v-model="editProfileForm.staffing_company_id"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option :value="null">{{ t('taxes.edit.none') }}</option>
+            <option v-for="c in companiesCtx.companies.value" :key="c.id" :value="c.id">{{ c.name }}</option>
+          </select>
         </div>
-      </div>
-    </Teleport>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-edit-ssn">SSN</label>
+          <input id="tax-edit-ssn" v-model="editProfileForm.ssn" type="text"
+            :placeholder="t('taxes.edit.ssnPlaceholder')"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-edit-phone">{{ t('taxes.col.phone') }}</label>
+          <input id="tax-edit-phone" v-model="editProfileForm.phone" type="tel"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-edit-address">{{ t('taxes.col.address') }}</label>
+          <input id="tax-edit-address" v-model="editProfileForm.address" type="text"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+      </form>
+    </ModalBase>
 
     <!-- Global File Modal -->
-    <Teleport to="body">
-      <div v-if="globalFileModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
-        @click.self="globalFileModal = null">
-        <div class="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg">
-          <div class="mb-4">
-            <h2 class="text-lg font-semibold text-text">{{ t('taxes.global.title') }}</h2>
-            <p class="text-sm text-text-muted">{{ globalFileModal.employee.name }} · {{ year }}</p>
-          </div>
-
-          <form class="space-y-4" @submit.prevent="submitGlobalFile">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.date') }}</label>
-              <input v-model="globalFileForm.fileDate" type="date"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.file') }}</label>
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp" class="w-full text-sm text-text-secondary"
-                @change="onGlobalFileChange" />
-              <p v-if="globalFileModal.employee.globalFilePath" class="mt-1 flex items-center gap-2 text-xs text-text-muted">
-                <PaperclipIcon class="h-3.5 w-3.5" />
-                {{ globalFileModal.employee.globalFileName }}
-                <button type="button" class="font-semibold text-primary hover:underline" @click="viewGlobalExisting">
-                  {{ t('taxes.view') }}
-                </button>
-                <button type="button" class="font-semibold text-danger hover:underline" @click="removeGlobalExisting">
-                  {{ t('common.delete') }}
-                </button>
-              </p>
-            </div>
-
-            <div class="mt-6 flex items-center justify-end gap-3">
-              <button type="button"
-                class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-                @click="globalFileModal = null">
-                {{ t('common.cancel') }}
-              </button>
-              <button type="submit"
-                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover">
-                {{ t('taxes.global.save') }}
-              </button>
-            </div>
-          </form>
+    <ModalBase
+      :is-open="Boolean(globalFileModal)"
+      :title="t('taxes.global.title')"
+      :subtitle="globalFileModal ? `${globalFileModal.employee.name} · ${year}` : undefined"
+      size="md"
+      :cancel-text="t('common.cancel')"
+      :confirm-text="t('taxes.global.save')"
+      @close="globalFileModal = null"
+      @confirm="submitGlobalFile"
+    >
+      <form class="space-y-4" @submit.prevent="submitGlobalFile">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-global-date">{{ t('taxes.col.date') }}</label>
+          <input id="tax-global-date" v-model="globalFileForm.fileDate" type="date"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
         </div>
-      </div>
-    </Teleport>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-global-file">{{ t('taxes.col.file') }}</label>
+          <input id="tax-global-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp" class="w-full text-sm text-text-secondary"
+            @change="onGlobalFileChange" />
+          <p v-if="globalFileModal?.employee.globalFilePath" class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-text-muted">
+            <PaperclipIcon class="h-3.5 w-3.5" />
+            {{ globalFileModal.employee.globalFileName }}
+            <button type="button" class="font-semibold text-primary hover:underline" @click="viewGlobalExisting">
+              {{ t('taxes.view') }}
+            </button>
+            <button type="button" class="font-semibold text-danger hover:underline" @click="removeGlobalExisting">
+              {{ t('common.delete') }}
+            </button>
+          </p>
+        </div>
+      </form>
+    </ModalBase>
 
     <!-- Cell Modal -->
-    <Teleport to="body">
-      <div v-if="cellModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
-        @click.self="cellModal = null">
-        <div class="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg">
-          <div class="mb-4">
-            <h2 class="text-lg font-semibold text-text">{{ cellModal.entity.name }}</h2>
-            <p class="text-sm text-text-muted">{{ cellModal.employee.name }} · {{ year }}</p>
-          </div>
-
-          <form class="space-y-4" @submit.prevent="submitCell">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="cell-amount">{{ t('taxes.cell.amount') }}</label>
-              <input id="cell-amount" v-model.number="cellForm.amount" type="number" min="0" step="0.01"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="cell-date">{{ t('taxes.col.date') }}</label>
-              <input id="cell-date" v-model="cellForm.entryDate" type="date"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="cell-file">{{ t('taxes.col.file') }}</label>
-              <input id="cell-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp" class="w-full text-sm text-text-secondary"
-                @change="onFileChange" />
-              <p v-if="existingFileName" class="mt-1 flex items-center gap-2 text-xs text-text-muted">
-                <PaperclipIcon class="h-3.5 w-3.5" />
-                {{ existingFileName }}
-                <button type="button" class="font-semibold text-primary hover:underline" @click="viewExisting">
-                  {{ t('taxes.view') }}
-                </button>
-                <button type="button" class="font-semibold text-danger hover:underline" @click="removeExisting">
-                  {{ t('common.delete') }}
-                </button>
-              </p>
-            </div>
-
-            <p v-if="report.saveError.value" class="text-sm text-danger">{{ report.saveError.value }}</p>
-
-            <div class="flex items-center justify-end gap-3">
-              <button type="button"
-                class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-                @click="cellModal = null">
-                {{ t('common.cancel') }}
-              </button>
-              <button type="submit" :disabled="report.saveMutation.isPending.value"
-                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-                {{ report.saveMutation.isPending.value ? t('common.saving') : t('common.save') }}
-              </button>
-            </div>
-          </form>
+    <ModalBase
+      :is-open="Boolean(cellModal)"
+      :title="cellModal?.entity.name ?? ''"
+      :subtitle="cellModal ? `${cellModal.employee.name} · ${year}` : undefined"
+      size="md"
+      :is-loading="report.saveMutation.isPending.value"
+      :cancel-text="t('common.cancel')"
+      :confirm-text="t('common.save')"
+      :loading-text="t('common.saving')"
+      @close="cellModal = null"
+      @confirm="submitCell"
+    >
+      <form class="space-y-4" @submit.prevent="submitCell">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="cell-amount">{{ t('taxes.cell.amount') }}</label>
+          <input id="cell-amount" v-model.number="cellForm.amount" type="number" min="0" step="0.01"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
         </div>
-      </div>
-    </Teleport>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="cell-date">{{ t('taxes.col.date') }}</label>
+          <input id="cell-date" v-model="cellForm.entryDate" type="date"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="cell-file">{{ t('taxes.col.file') }}</label>
+          <input id="cell-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp" class="w-full text-sm text-text-secondary"
+            @change="onFileChange" />
+          <p v-if="existingFileName" class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-text-muted">
+            <PaperclipIcon class="h-3.5 w-3.5" />
+            {{ existingFileName }}
+            <button type="button" class="font-semibold text-primary hover:underline" @click="viewExisting">
+              {{ t('taxes.view') }}
+            </button>
+            <button type="button" class="font-semibold text-danger hover:underline" @click="removeExisting">
+              {{ t('common.delete') }}
+            </button>
+          </p>
+        </div>
+
+        <p v-if="report.saveError.value" class="text-sm text-danger">{{ report.saveError.value }}</p>
+      </form>
+    </ModalBase>
 
     <!-- Add Info Modal — the only way a new employee row enters the (otherwise empty) grid -->
-    <Teleport to="body">
-      <div v-if="addInfoModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
-        @click.self="closeAddInfo">
-        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg border border-border bg-surface p-6 shadow-lg">
-          <div class="mb-4">
-            <h2 class="text-lg font-semibold text-text">{{ t('taxes.add.title') }}</h2>
-            <p class="text-sm text-text-muted">{{ t('taxes.add.subtitle', { year }) }}</p>
-          </div>
-
-          <form class="space-y-4" @submit.prevent="submitAddInfo">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.add.employee') }}</label>
-              <FormSearchSelect
-                v-model="addInfoForm.employeeId"
-                :options="availableEmployeeOptions"
-                :placeholder="t('taxes.add.selectEmployee')"
-                :search-placeholder="t('taxes.add.searchEmployee')"
-              />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.company') }}</label>
-              <select v-model="addInfoForm.staffing_company_id"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option :value="null">{{ t('taxes.edit.none') }}</option>
-                <option v-for="c in companiesCtx.companies.value" :key="c.id" :value="c.id">{{ c.name }}</option>
-              </select>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.phone') }}</label>
-                <input v-model="addInfoForm.phone" type="text"
-                  class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-              </div>
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text">SSN</label>
-                <input v-model="addInfoForm.ssn" type="text"
-                  class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-              </div>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.address') }}</label>
-              <input v-model="addInfoForm.address" type="text"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.status') }}</label>
-              <select v-model="addInfoForm.status"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option value="BLANK">{{ t('taxes.status.BLANK') }}</option>
-                <option value="SENT_TO_EMPLOYEE">{{ t('taxes.status.SENT_TO_EMPLOYEE') }}</option>
-                <option value="SENT_TO_ACCOUNTANT">{{ t('taxes.status.SENT_TO_ACCOUNTANT') }}</option>
-                <option value="PENDING_TO_SEND">{{ t('taxes.status.PENDING_TO_SEND') }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.add.fileDate') }}</label>
-              <input v-model="addInfoForm.fileDate" type="date"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text">{{ t('taxes.col.file') }}</label>
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp" class="w-full text-sm text-text-secondary"
-                @change="onAddInfoFileChange" />
-            </div>
-
-            <div v-if="report.entities.value.length" class="space-y-3 rounded-lg border border-border p-3">
-              <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">{{ t('taxes.add.amountsTitle') }}</p>
-              <div v-for="entity in report.entities.value" :key="entity.id" class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="mb-1 block text-xs text-text-muted">{{ t('taxes.add.entityAmount', { entity: entity.name }) }}</label>
-                  <input v-model.number="addInfoEntities[entity.id].amount" type="number" min="0" step="0.01"
-                    class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs text-text-muted">{{ t('taxes.add.entityFile', { entity: entity.name }) }}</label>
-                  <input type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp" class="w-full text-xs text-text-secondary"
-                    @change="onAddInfoEntityFileChange(entity.id, $event)" />
-                </div>
-              </div>
-            </div>
-
-            <p v-if="addInfoError" class="text-sm text-danger">{{ addInfoError }}</p>
-
-            <div class="mt-2 flex items-center justify-end gap-3">
-              <button type="button"
-                class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-                @click="closeAddInfo">
-                {{ t('common.cancel') }}
-              </button>
-              <button type="submit" :disabled="isSavingAddInfo || !addInfoForm.employeeId"
-                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-                {{ isSavingAddInfo ? t('common.saving') : t('common.save') }}
-              </button>
-            </div>
-          </form>
+    <ModalBase
+      :is-open="Boolean(addInfoModal)"
+      :title="t('taxes.add.title')"
+      :subtitle="t('taxes.add.subtitle', { year })"
+      size="lg"
+      :is-loading="isSavingAddInfo"
+      :is-confirm-disabled="isSavingAddInfo || !addInfoForm.employeeId"
+      :cancel-text="t('common.cancel')"
+      :confirm-text="t('common.save')"
+      :loading-text="t('common.saving')"
+      @close="closeAddInfo"
+      @confirm="submitAddInfo"
+    >
+      <form class="space-y-4" @submit.prevent="submitAddInfo">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary">{{ t('taxes.add.employee') }}</label>
+          <FormSearchSelect
+            v-model="addInfoForm.employeeId"
+            :options="availableEmployeeOptions"
+            :placeholder="t('taxes.add.selectEmployee')"
+            :search-placeholder="t('taxes.add.searchEmployee')"
+          />
         </div>
-      </div>
-    </Teleport>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-add-company">{{ t('taxes.col.company') }}</label>
+          <select id="tax-add-company" v-model="addInfoForm.staffing_company_id"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option :value="null">{{ t('taxes.edit.none') }}</option>
+            <option v-for="c in companiesCtx.companies.value" :key="c.id" :value="c.id">{{ c.name }}</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-add-phone">{{ t('taxes.col.phone') }}</label>
+            <input id="tax-add-phone" v-model="addInfoForm.phone" type="tel"
+              class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-add-ssn">SSN</label>
+            <input id="tax-add-ssn" v-model="addInfoForm.ssn" type="text"
+              class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-add-address">{{ t('taxes.col.address') }}</label>
+          <input id="tax-add-address" v-model="addInfoForm.address" type="text"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-add-status">{{ t('taxes.col.status') }}</label>
+          <select id="tax-add-status" v-model="addInfoForm.status"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option value="BLANK">{{ t('taxes.status.BLANK') }}</option>
+            <option value="SENT_TO_EMPLOYEE">{{ t('taxes.status.SENT_TO_EMPLOYEE') }}</option>
+            <option value="SENT_TO_ACCOUNTANT">{{ t('taxes.status.SENT_TO_ACCOUNTANT') }}</option>
+            <option value="PENDING_TO_SEND">{{ t('taxes.status.PENDING_TO_SEND') }}</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-add-date">{{ t('taxes.add.fileDate') }}</label>
+          <input id="tax-add-date" v-model="addInfoForm.fileDate" type="date"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="tax-add-file">{{ t('taxes.col.file') }}</label>
+          <input id="tax-add-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp" class="w-full text-sm text-text-secondary"
+            @change="onAddInfoFileChange" />
+        </div>
+
+        <div v-if="report.entities.value.length" class="space-y-3 rounded-xl border border-border bg-bg/60 p-3.5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">{{ t('taxes.add.amountsTitle') }}</p>
+          <div v-for="entity in report.entities.value" :key="entity.id" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs text-text-muted">{{ t('taxes.add.entityAmount', { entity: entity.name }) }}</label>
+              <input v-model.number="addInfoEntities[entity.id].amount" type="number" min="0" step="0.01"
+                class="w-full rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-text-muted">{{ t('taxes.add.entityFile', { entity: entity.name }) }}</label>
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp" class="w-full text-xs text-text-secondary"
+                @change="onAddInfoEntityFileChange(entity.id, $event)" />
+            </div>
+          </div>
+        </div>
+
+        <p v-if="addInfoError" class="text-sm text-danger">{{ addInfoError }}</p>
+      </form>
+    </ModalBase>
   </FeatureGate>
 </template>
 
@@ -418,7 +371,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useAuth } from '../composables/common/useAuth'
-import { FeatureGate } from '../components/common'
+import { FeatureGate, ModalBase } from '../components/common'
 import { FormSearchSelect } from '../components/forms'
 import { useAnnualTaxReport } from '../composables/staffing/useAnnualTaxReport'
 import { useStaffingTaxEntities } from '../composables/staffing/useStaffingTaxEntities'

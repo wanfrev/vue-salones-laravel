@@ -213,33 +213,38 @@ const consumptionConvertedAmount = computed(() => {
   <Teleport to="body">
     <div v-if="ctx.showPaymentModal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" @click.self="emit('close')">
-      <div class="w-full max-w-md rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
-        <div class="mb-4">
-          <h2 class="text-lg font-semibold text-text">{{ ctx.editingPaymentId ? 'Editar pago' : 'Registrar pago' }}</h2>
-          <p class="text-sm text-text-muted">{{ ctx.editingPaymentId ? 'Modifica los datos del pago' : 'Registra un adelanto, sueldo o comisión pagada' }}</p>
-        </div>
-        <form class="space-y-4" @submit.prevent="handleSubmit">
-          <div v-if="!ctx.editingPaymentId">
-            <label class="mb-1 block text-sm font-medium text-text">{{ businessStore.terminology.employee || 'Empleado' }}</label>
-            <select v-model="ctx.paymentForm.employeeId" required
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary">
-              <option value="" disabled>Seleccionar {{ (businessStore.terminology.employee || 'empleado').toLowerCase() }}</option>
-              <option v-for="emp in employees" :key="emp.id" :value="emp.id">{{ emp.name ?? emp.full_name }}</option>
-            </select>
+        <div class="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-xl max-h-[90dvh] overflow-y-auto scroll-thin" role="dialog" aria-modal="true" :aria-label="ctx.editingPaymentId ? 'Editar pago' : 'Registrar pago'">
+          <div class="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-semibold text-text">{{ ctx.editingPaymentId ? 'Editar pago' : 'Registrar pago' }}</h2>
+              <p class="text-sm text-text-muted">{{ ctx.editingPaymentId ? 'Modifica los datos del pago' : 'Registra un adelanto, sueldo o comisión pagada' }}</p>
+            </div>
+            <button type="button" aria-label="Cerrar" @click="emit('close')" class="-mr-1.5 -mt-1 shrink-0 rounded-xl p-2 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
           </div>
+          <form class="space-y-4" @submit.prevent="handleSubmit">
+            <div v-if="!ctx.editingPaymentId">
+              <label class="mb-1.5 block text-sm font-medium text-text-secondary">{{ businessStore.terminology.employee || 'Empleado' }}</label>
+              <select v-model="ctx.paymentForm.employeeId" required
+                class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary">
+                <option value="" disabled>Seleccionar {{ (businessStore.terminology.employee || 'empleado').toLowerCase() }}</option>
+                <option v-for="emp in employees" :key="emp.id" :value="emp.id">{{ emp.name ?? emp.full_name }}</option>
+              </select>
+            </div>
 
-          <div v-if="!ctx.editingPaymentId" class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="mb-1 block text-xs font-medium text-text-muted">Servicios desde</label>
-              <input v-model="periodStart" type="date"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary" />
+            <div v-if="!ctx.editingPaymentId" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-text-muted">Servicios desde</label>
+                <input v-model="periodStart" type="date"
+                  class="w-full rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-text-muted">Servicios hasta</label>
+                <input v-model="periodEnd" type="date"
+                  class="w-full rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary" />
+              </div>
             </div>
-            <div>
-              <label class="mb-1 block text-xs font-medium text-text-muted">Servicios hasta</label>
-              <input v-model="periodEnd" type="date"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary" />
-            </div>
-          </div>
 
           <div v-if="loadingBalance" class="text-center text-sm text-text-muted py-3">Cargando balance...</div>
 
@@ -510,31 +515,31 @@ const consumptionConvertedAmount = computed(() => {
           </div>
 
           <template v-if="isDayRateMode">
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label class="mb-1 block text-sm font-medium text-text">Divisas a pagar ($)</label>
+                <label class="mb-1.5 block text-sm font-medium text-text-secondary">Divisas a pagar ($)</label>
                 <input v-model.number="ctx.dayRateForm.divisas" type="number" min="0" step="0.01" placeholder="0.00"
-                  class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary" />
+                  class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary" />
               </div>
               <div>
-                <label class="mb-1 block text-sm font-medium text-text">Tasa (Bs por $)</label>
+                <label class="mb-1.5 block text-sm font-medium text-text-secondary">Tasa (Bs por $)</label>
                 <input v-model.number="ctx.dayRateForm.tasa" type="number" min="0.01" step="0.01" placeholder="0.00"
-                  class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary" />
+                  class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary" />
               </div>
             </div>
             <div>
-              <label class="mb-1 block text-sm font-medium text-text">Bolívares a pagar (Bs)</label>
+              <label class="mb-1.5 block text-sm font-medium text-text-secondary">Bolívares a pagar (Bs)</label>
               <input v-model.number="ctx.dayRateForm.bolivares" type="number" min="0" step="0.01" placeholder="0.00"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary" />
+                class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary" />
             </div>
-            <div class="rounded-lg border border-dashed border-border bg-bg-secondary/40 p-3 space-y-1.5 text-xs">
+            <div class="rounded-xl border border-border bg-bg/60 p-3 space-y-1.5 text-xs">
               <div class="flex items-center justify-between">
                 <span class="text-text-muted">Pendiente actual</span>
-                <span class="font-medium text-text">{{ formatUSD(dayRatePreview.pendingUsd) }} · {{ formatVESEs(dayRatePreview.pendingBs) }}</span>
+                <span class="font-medium tabular-nums text-text">{{ formatUSD(dayRatePreview.pendingUsd) }} · {{ formatVESEs(dayRatePreview.pendingBs) }}</span>
               </div>
               <div class="flex items-center justify-between border-t border-border-subtle pt-1.5 font-semibold">
                 <span class="text-text">Restante</span>
-                <span class="text-text">{{ formatUSD(dayRatePreview.remainingUsd) }} · {{ formatVESEs(dayRatePreview.remainingBs) }}</span>
+                <span class="tabular-nums text-text">{{ formatUSD(dayRatePreview.remainingUsd) }} · {{ formatVESEs(dayRatePreview.remainingBs) }}</span>
               </div>
             </div>
           </template>
@@ -546,24 +551,24 @@ const consumptionConvertedAmount = computed(() => {
             :pending-balance="pendingBalance"
           />
           <div>
-            <label class="mb-1 block text-sm font-medium text-text">Fecha</label>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary">Fecha</label>
             <input v-model="ctx.paymentForm.paymentDate" type="date" required
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary" />
+              class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary" />
           </div>
           <div>
-            <label class="mb-1 block text-sm font-medium text-text">Notas</label>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary">Notas</label>
             <input v-model="ctx.paymentForm.notes" type="text" placeholder="Ej: Comisión servicios, adelanto..."
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary" />
+              class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary" />
           </div>
 
-          <div v-if="ctx.saveError" class="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{{ ctx.saveError }}</div>
+          <div v-if="ctx.saveError" class="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{{ ctx.saveError }}</div>
 
-          <div class="flex items-center justify-end gap-3">
+          <div class="flex items-center justify-end gap-2.5 pt-1">
             <button type="button"
-              class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
+              class="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
               @click="emit('close')">Cancelar</button>
             <button type="submit" :disabled="ctx.isSaving"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+              class="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               {{ ctx.isSaving ? 'Guardando...' : (ctx.editingPaymentId ? 'Actualizar pago' : 'Guardar pago') }}</button>
           </div>
         </form>

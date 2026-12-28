@@ -34,14 +34,14 @@
           <label class="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1">
             Reporte Z
           </label>
-          <div class="flex rounded-md border border-border bg-surface overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-theme h-10">
+          <div class="flex rounded-xl border border-border bg-surface-elevated overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-theme h-10">
             <input
               v-model="zReportAmount"
               type="number"
               step="0.01"
               min="0"
               placeholder="0.00"
-              class="w-full bg-transparent px-3 text-sm text-text outline-none"
+              class="w-full bg-transparent px-3 text-base sm:text-sm tabular-nums text-text outline-none"
             />
             <div class="flex items-center border-l border-border bg-bg-secondary/60 p-1 shrink-0 gap-1">
               <button
@@ -174,18 +174,18 @@
           No hay créditos registrados. Haz clic en "Agregar Persona" si se otorgaron créditos en el día.
         </div>
 
-        <div v-else class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+        <div v-else class="space-y-2.5">
           <div
             v-for="(item, index) in creditsList"
             :key="item.id || index"
-            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-surface p-2.5 rounded-lg border border-border"
+            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-surface p-2.5 rounded-xl border border-border"
           >
             <div class="flex-1">
               <input
                 v-model="item.name"
                 type="text"
                 placeholder="Nombre de la persona (ej: María Pérez)"
-                class="w-full rounded-md border border-border bg-bg-secondary/40 px-3 py-1.5 text-xs text-text outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
+                class="w-full rounded-xl border border-border bg-bg/60 px-3 py-2 text-base sm:text-xs text-text outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
               />
             </div>
             <div class="w-full sm:w-36">
@@ -195,7 +195,7 @@
                 step="0.01"
                 min="0"
                 placeholder="Monto 0.00"
-                class="w-full rounded-md border border-border bg-bg-secondary/40 px-3 py-1.5 text-xs text-text outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
+                class="w-full rounded-xl border border-border bg-bg/60 px-3 py-2 text-base sm:text-xs tabular-nums text-text outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
               />
             </div>
             <div class="flex items-center gap-1">
@@ -220,6 +220,7 @@
                 @click="removeCreditRow(index)"
                 class="p-1.5 text-text-muted hover:text-danger hover:bg-danger-light rounded-md transition-colors ml-1"
                 title="Eliminar crédito"
+                aria-label="Eliminar crédito"
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

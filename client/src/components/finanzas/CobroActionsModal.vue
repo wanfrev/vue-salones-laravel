@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { useCurrency } from '../../composables/common/useCurrency'
 import { useBusinessStore } from '../../store/business'
 import { db } from '../../lib/api'
@@ -52,7 +52,26 @@ const appointmentProductsTotal = computed(() =>
 )
 
 const reasonText = ref('')
-watch(() => props.show, (visible) => { if (visible) { mode.value = 'actions'; groupMembers.value = []; reasonText.value = '' } })
+watch(() => props.show, (visible) => {
+  if (typeof window !== 'undefined') {
+    if (visible) window.addEventListener('keydown', onKeydown)
+    else window.removeEventListener('keydown', onKeydown)
+  }
+  if (visible) { mode.value = 'actions'; groupMembers.value = []; reasonText.value = '' }
+})
+
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && props.show) {
+    e.stopPropagation()
+    emit('close')
+  }
+}
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', onKeydown)
+  }
+})
 
 watch(() => props.paymentData, (data) => {
   appointmentProducts.value = []
@@ -253,7 +272,7 @@ const displayReceiptCode = computed(() => props.paymentData?.receipt_code || nul
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
       @click.self="emit('close')"
     >
-      <div class="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label="Opciones del cobro" class="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-xl">
         <div class="mb-5 text-center">
           <h2 class="text-lg font-bold text-text">Opciones del cobro</h2>
           <p class="mt-1 text-sm text-text-muted line-clamp-1">
@@ -317,7 +336,7 @@ const displayReceiptCode = computed(() => props.paymentData?.receipt_code || nul
           <label class="mb-1 block text-xs font-medium text-text-muted" for="cobro-reason">Motivo (opcional)</label>
           <input id="cobro-reason" v-model="reasonText" type="text" maxlength="500"
             placeholder="Ej: cliente pidió cambiar el método de pago"
-            class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary" />
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2 text-base sm:text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary" />
           <p class="mt-1 text-[11px] text-text-muted">Si vuelves a Punto de Venta o eliminas el cobro, esto queda guardado en el historial de correcciones.</p>
         </div>
 
@@ -337,7 +356,7 @@ const displayReceiptCode = computed(() => props.paymentData?.receipt_code || nul
       class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4"
       @click.self="emit('close')"
     >
-      <div class="w-full max-w-xl rounded-2xl border border-border bg-surface shadow-xl max-h-[90vh] overflow-y-auto">
+      <div role="dialog" aria-modal="true" aria-label="Factura" class="w-full max-w-xl rounded-2xl border border-border bg-surface shadow-xl max-h-[90dvh] overflow-y-auto scroll-thin">
         <div class="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface px-6 py-4 rounded-t-2xl">
           <div class="flex items-center gap-3">
             <button
@@ -345,6 +364,7 @@ const displayReceiptCode = computed(() => props.paymentData?.receipt_code || nul
               @click="mode = 'actions'"
               class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text"
               title="Volver a opciones"
+              aria-label="Volver"
             >
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -375,6 +395,7 @@ const displayReceiptCode = computed(() => props.paymentData?.receipt_code || nul
               @click="emit('close')"
               class="rounded-lg p-1.5 text-text-muted transition-theme hover:bg-bg-secondary hover:text-text"
               title="Cerrar"
+              aria-label="Cerrar"
             >
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />

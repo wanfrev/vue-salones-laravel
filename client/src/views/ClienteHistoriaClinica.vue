@@ -27,7 +27,7 @@
   </div>
 
   <template v-else>
-    <div class="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1">
+    <div class="mb-4 flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border border-border bg-surface p-1">
       <button
         v-for="tab in TABS"
         :key="tab.key"
@@ -151,7 +151,7 @@
               :rows="2"
             />
           </div>
-          <div class="mt-3 grid grid-cols-2 gap-4">
+          <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <p class="mb-1 text-xs font-semibold text-text-muted">Índice C.O.P. (dientes permanentes)</p>
               <div class="grid grid-cols-3 gap-2">
@@ -212,7 +212,7 @@
         <FormTextarea v-model="observacionesGenerales" label="Observaciones generales" :rows="4" />
       </div>
 
-      <div class="mt-6 flex justify-end border-t border-border pt-4">
+      <div class="sticky bottom-0 z-10 -mx-4 mt-6 flex justify-end rounded-b-xl border-t border-border-subtle bg-surface/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6">
         <button
           @click="handleSave"
           :disabled="isSaving"

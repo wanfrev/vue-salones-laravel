@@ -11,23 +11,25 @@
     @confirm="handleSubmit"
   >
     <div class="space-y-4">
-      <!-- Tabs -->
-      <div class="flex gap-1 rounded-xl border border-border bg-bg-secondary/40 p-1">
+      <!-- Tabs subrayadas -->
+      <div class="flex gap-1 border-b border-border-subtle">
         <button
           type="button"
-          class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-all"
-          :class="activeTab === 'general' ? 'bg-surface text-text shadow-xs' : 'text-text-secondary hover:text-text'"
+          class="relative px-3.5 py-2.5 text-sm font-medium transition-colors"
+          :class="activeTab === 'general' ? 'text-primary' : 'text-text-muted hover:text-text'"
           @click="activeTab = 'general'"
         >
           General y link
+          <span v-if="activeTab === 'general'" class="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />
         </button>
         <button
           type="button"
-          class="flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-all"
-          :class="activeTab === 'branding' ? 'bg-surface text-text shadow-xs' : 'text-text-secondary hover:text-text'"
+          class="relative px-3.5 py-2.5 text-sm font-medium transition-colors"
+          :class="activeTab === 'branding' ? 'text-primary' : 'text-text-muted hover:text-text'"
           @click="activeTab = 'branding'"
         >
           Logo, colores y diseño
+          <span v-if="activeTab === 'branding'" class="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />
         </button>
       </div>
 
@@ -44,9 +46,10 @@
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Link de tu catálogo</span>
             <span
-              class="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-              :class="form.catalog_enabled ? 'bg-success/15 text-success' : 'bg-bg-secondary text-text-muted'"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold"
+              :class="form.catalog_enabled ? 'text-success' : 'text-text-muted'"
             >
+              <span class="h-1.5 w-1.5 rounded-full" :class="form.catalog_enabled ? 'bg-success' : 'bg-text-muted'" />
               {{ form.catalog_enabled ? 'Activo' : 'Desactivado' }}
             </span>
           </div>
@@ -115,27 +118,35 @@
           />
         </div>
 
-        <div class="space-y-3 border-t border-border pt-3.5">
-          <FormToggle
-            v-model="form.allow_pickup"
-            label="Permitir retiro en tienda"
-            description="El cliente puede solicitar retirar su pedido en el local"
-          />
-          <FormToggle
-            v-model="form.allow_delivery"
-            label="Permitir envío / delivery"
-            description="El cliente puede indicar su dirección de entrega"
-          />
-          <FormToggle
-            v-model="form.show_ves_prices"
-            label="Mostrar precios también en Bs"
-            description="Calculados con la tasa del día configurada en tu negocio"
-          />
-          <FormToggle
-            v-model="form.show_stock_count"
-            label="Mostrar cantidad exacta en stock"
-            description="Si está apagado, solo mostrará Disponible o Agotado"
-          />
+        <div class="rounded-xl border border-border bg-bg/60 px-4 divide-y divide-border-subtle">
+          <div class="py-3">
+            <FormToggle
+              v-model="form.allow_pickup"
+              label="Permitir retiro en tienda"
+              description="El cliente puede solicitar retirar su pedido en el local"
+            />
+          </div>
+          <div class="py-3">
+            <FormToggle
+              v-model="form.allow_delivery"
+              label="Permitir envío / delivery"
+              description="El cliente puede indicar su dirección de entrega"
+            />
+          </div>
+          <div class="py-3">
+            <FormToggle
+              v-model="form.show_ves_prices"
+              label="Mostrar precios también en Bs"
+              description="Calculados con la tasa del día configurada en tu negocio"
+            />
+          </div>
+          <div class="py-3">
+            <FormToggle
+              v-model="form.show_stock_count"
+              label="Mostrar cantidad exacta en stock"
+              description="Si está apagado, solo mostrará Disponible o Agotado"
+            />
+          </div>
         </div>
       </div>
 

@@ -108,6 +108,8 @@
 import { ref, watch } from 'vue'
 import { useModal } from '../../composables/common/useModal'
 import { deleteCita } from '../../services/agendaService'
+import { confirmAction } from '../../lib/confirmDialog'
+import { escapeHtml } from '../../lib/html'
 import { useQueryClient } from '@tanstack/vue-query'
 import ModalBase from '../common/ModalBase.vue'
 import type { Pet } from '../../types/database'
@@ -170,7 +172,7 @@ const printFicha = () => {
   win.document.write(`
     <html>
     <head>
-      <title>Ficha Médica de ${pet.value?.name}</title>
+      <title>Ficha Médica de ${escapeHtml(pet.value?.name)}</title>
       <style>
         :root {
           --color-bg: #ffffff;
@@ -178,7 +180,7 @@ const printFicha = () => {
           --color-text: #1a1a1a;
           --color-text-muted: #52525b;
           --color-border: #e4e4e7;
-          --color-primary: #869C84;
+          --color-primary: #7B9279;
         }
         body { font-family: system-ui, -apple-system, sans-serif; padding: 3rem; color: var(--color-text); line-height: 1.5; }
         .print-only { display: block !important; }
@@ -258,7 +260,7 @@ const queryClient = useQueryClient()
 
 const handleDelete = async () => {
   if (!visit.value?.id) return
-  if (!window.confirm('¿Deseas eliminar esta ficha médica? Esta acción no se puede deshacer.')) return
+  if (!(await confirmAction('¿Deseas eliminar esta ficha médica? Esta acción no se puede deshacer.'))) return
   try {
     await deleteCita(visit.value.id)
     await queryClient.invalidateQueries({ queryKey: ['appointments'], exact: false })

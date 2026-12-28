@@ -135,119 +135,120 @@
       </template>
     </div>
 
-    <Teleport to="body">
-      <div v-if="ctx.showModal.value" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6"
-        @click.self="ctx.closeModal">
-        <div class="max-h-full w-full max-w-4xl overflow-y-auto rounded-lg border border-border bg-surface p-6 shadow-lg">
-          <div class="mb-5">
-            <h2 class="text-lg font-semibold text-text">
-              {{ ctx.editingId.value ? t('empresas.form.titleEdit') : t('empresas.form.titleNew') }}
-            </h2>
-            <p class="text-sm text-text-muted">{{ t('empresas.form.intro') }}</p>
-          </div>
-
-          <form class="space-y-5" @submit.prevent="ctx.handleSave">
+    <ModalBase
+      :is-open="ctx.showModal.value"
+      :title="ctx.editingId.value ? t('empresas.form.titleEdit') : t('empresas.form.titleNew')"
+      :subtitle="t('empresas.form.intro')"
+      size="xl"
+      :is-loading="ctx.isSaving.value"
+      :cancel-text="t('common.cancel')"
+      :confirm-text="t('common.save')"
+      :loading-text="t('common.saving')"
+      @close="ctx.closeModal"
+      @confirm="empresaFormRef?.requestSubmit()"
+    >
+      <form ref="empresaFormRef" class="space-y-5" @submit.prevent="ctx.handleSave">
             <section class="space-y-3">
               <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">{{ t('empresas.form.identification') }}</p>
               <div class="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-name">{{ t('empresas.form.name') }}</label>
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-name">{{ t('empresas.form.name') }}</label>
                   <input id="emp-name" v-model="ctx.form.value.name" type="text" required :class="inputClass"
                     :placeholder="t('empresas.form.namePlaceholder')" />
                 </div>
                 <FormDropdown v-model="ctx.form.value.status" :label="t('empresas.form.status')" :options="STATUS_FORM_OPTIONS" />
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-worksite">{{ t('empresas.form.workSite') }}</label>
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-worksite">{{ t('empresas.form.workSite') }}</label>
                   <input id="emp-worksite" v-model="ctx.form.value.workSite" type="text" :class="inputClass"
                     :placeholder="t('empresas.form.workSitePlaceholder')" />
                 </div>
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-address">{{ t('empresas.form.address') }}</label>
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-address">{{ t('empresas.form.address') }}</label>
                   <input id="emp-address" v-model="ctx.form.value.address" type="text" :class="inputClass" />
                 </div>
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <div>
-                    <label class="mb-1 block text-sm font-medium text-text" for="emp-city">{{ t('empresas.form.city') }}</label>
+                    <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-city">{{ t('empresas.form.city') }}</label>
                     <input id="emp-city" v-model="ctx.form.value.city" type="text" :class="inputClass" />
                   </div>
                   <div>
-                    <label class="mb-1 block text-sm font-medium text-text" for="emp-state">{{ t('empresas.form.state') }}</label>
+                    <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-state">{{ t('empresas.form.state') }}</label>
                     <input id="emp-state" v-model="ctx.form.value.state" type="text" :class="inputClass" />
                   </div>
                   <div>
-                    <label class="mb-1 block text-sm font-medium text-text" for="emp-zip">{{ t('empresas.form.zip') }}</label>
+                    <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-zip">{{ t('empresas.form.zip') }}</label>
                     <input id="emp-zip" v-model="ctx.form.value.zip" type="text" :class="inputClass" />
                   </div>
                 </div>
               </div>
             </section>
 
-            <section class="space-y-3">
+            <section class="space-y-3 border-t border-border-subtle pt-4">
               <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">{{ t('empresas.form.contact') }}</p>
               <div class="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-cname">{{ t('empresas.form.contactName') }}</label>
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-cname">{{ t('empresas.form.contactName') }}</label>
                   <input id="emp-cname" v-model="ctx.form.value.contactName" type="text" :class="inputClass" />
                 </div>
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-cphone">{{ t('empresas.form.contactPhone') }}</label>
-                  <input id="emp-cphone" v-model="ctx.form.value.contactPhone" type="text" :class="inputClass" />
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-cphone">{{ t('empresas.form.contactPhone') }}</label>
+                  <input id="emp-cphone" v-model="ctx.form.value.contactPhone" type="tel" :class="inputClass" />
                 </div>
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-cemail">{{ t('empresas.form.contactEmail') }}</label>
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-cemail">{{ t('empresas.form.contactEmail') }}</label>
                   <input id="emp-cemail" v-model="ctx.form.value.contactEmail" type="email" :class="inputClass" />
                 </div>
               </div>
             </section>
 
-            <section class="space-y-3">
+            <section class="space-y-3 border-t border-border-subtle pt-4">
               <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">{{ t('empresas.form.payrollRules') }}</p>
 
               <div>
-                <label class="mb-1 block text-sm font-medium text-text">{{ t('empresas.form.taxLabel') }}</label>
+                <label class="mb-1.5 block text-sm font-medium text-text-secondary">{{ t('empresas.form.taxLabel') }}</label>
                 <SegmentedTabs :tabs="TAX_MODE_TABS" :model-value="taxMode" @update:model-value="setTaxMode" />
               </div>
 
               <div v-if="taxMode === 'flat'">
-                <label class="mb-1 block text-sm font-medium text-text" for="emp-tax">{{ t('empresas.form.taxPercent') }}</label>
+                <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-tax">{{ t('empresas.form.taxPercent') }}</label>
                 <input id="emp-tax" v-model.number="taxRatePercent" type="number" min="0" max="100" step="0.1"
-                  class="max-w-[10rem]" :class="inputClass" />
-                <p class="mt-1 text-[10px] text-text-muted">{{ t('empresas.form.taxHint') }}</p>
+                  class="max-w-[10rem] tabular-nums" :class="inputClass" />
+                <p class="mt-1 text-xs text-text-muted">{{ t('empresas.form.taxHint') }}</p>
               </div>
 
-              <div v-else class="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-3">
+              <div v-else class="grid gap-3 rounded-xl border border-border bg-bg/60 p-3.5 sm:grid-cols-3">
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-tax-threshold">{{ t('empresas.form.threshold') }}</label>
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-tax-threshold">{{ t('empresas.form.threshold') }}</label>
                   <input id="emp-tax-threshold" v-model.number="taxTierThreshold" type="number" min="0" step="1"
-                    :class="inputClass" />
+                    class="tabular-nums" :class="inputClass" />
                 </div>
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-tax-low">{{ t('empresas.form.belowThreshold') }}</label>
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-tax-low">{{ t('empresas.form.belowThreshold') }}</label>
                   <input id="emp-tax-low" v-model.number="taxTierLowPercent" type="number" min="0" max="100" step="0.1"
-                    :class="inputClass" />
+                    class="tabular-nums" :class="inputClass" />
                 </div>
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-tax-high">{{ t('empresas.form.atOrAbove') }}</label>
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-tax-high">{{ t('empresas.form.atOrAbove') }}</label>
                   <input id="emp-tax-high" v-model.number="taxTierHighPercent" type="number" min="0" max="100" step="0.1"
-                    :class="inputClass" />
+                    class="tabular-nums" :class="inputClass" />
                 </div>
-                <p class="text-[10px] text-text-muted sm:col-span-3">
+                <p class="text-xs text-text-muted sm:col-span-3">
                   {{ t('empresas.form.tierExample', { low: taxTierLowPercent, high: taxTierHighPercent, threshold: taxTierThreshold }) }}
                 </p>
               </div>
 
               <div class="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-text" for="emp-terms">{{ t('empresas.form.paymentTerms') }}</label>
+                  <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-terms">{{ t('empresas.form.paymentTerms') }}</label>
                   <input id="emp-terms" v-model.number="ctx.form.value.paymentTermsDays" type="number" min="0" max="365"
-                    :class="inputClass" />
+                    class="tabular-nums" :class="inputClass" />
                 </div>
                 <FormDropdown v-model="ctx.form.value.payoutRounding" :label="t('empresas.form.rounding')"
                   :options="ROUNDING_OPTIONS" />
               </div>
 
-              <div class="rounded-lg border border-border p-3">
-                <div class="mb-2 flex items-center justify-between">
+              <div class="rounded-xl border border-border bg-bg/60 p-3.5">
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p class="text-sm font-medium text-text">{{ t('empresas.form.rolesTitle') }}</p>
                     <p class="text-xs text-text-muted">
@@ -255,7 +256,7 @@
                     </p>
                   </div>
                   <button type="button"
-                    class="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
+                    class="rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
                     @click="ctx.addRole()">
                     {{ t('empresas.form.addRole') }}
                   </button>
@@ -266,43 +267,44 @@
                 </p>
 
                 <div v-for="(role, i) in ctx.form.value.roles" :key="i"
-                  class="mb-2.5 flex flex-wrap items-end gap-2 rounded-lg border border-border/50 bg-bg-secondary/20 p-2 sm:border-0 sm:bg-transparent sm:p-0">
+                  class="mb-2.5 flex flex-wrap items-end gap-2 rounded-xl border border-border-subtle bg-surface p-2.5 sm:border-0 sm:bg-transparent sm:p-0">
                   <div class="min-w-[130px] flex-1">
-                    <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted">
+                    <label class="mb-1 block text-xs uppercase tracking-wider text-text-muted">
                       {{ t('empresas.form.role') }}
                     </label>
                     <input v-model="role.role" type="text" :class="inputClass" :placeholder="t('empresas.form.rolePlaceholder')" required />
                   </div>
                   <div class="w-28 shrink-0">
-                    <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted" :title="t('empresas.form.shiftHint')">{{ t('empresas.form.shift') }}</label>
+                    <label class="mb-1 block text-xs uppercase tracking-wider text-text-muted" :title="t('empresas.form.shiftHint')">{{ t('empresas.form.shift') }}</label>
                     <select v-model="role.shift" :class="inputClass">
                       <option :value="null">{{ t('common.general') }}</option>
                       <option v-for="opt in SHIFT_OPTIONS" :key="opt.value" :value="opt.value">{{ t(`common.shift.${opt.value}`) }}</option>
                     </select>
                   </div>
                   <div class="w-20 shrink-0">
-                    <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted" :title="t('empresas.form.regHoursHint')">{{ t('empresas.form.regHours') }}</label>
-                    <input v-model.number="role.overtimeThresholdHours" type="number" min="0" step="0.5" :class="inputClass" required />
+                    <label class="mb-1 block text-xs uppercase tracking-wider text-text-muted" :title="t('empresas.form.regHoursHint')">{{ t('empresas.form.regHours') }}</label>
+                    <input v-model.number="role.overtimeThresholdHours" type="number" min="0" step="0.5" class="tabular-nums" :class="inputClass" required />
                   </div>
                   <div class="w-24 shrink-0">
-                    <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted">{{ t('empresas.form.payReg') }}</label>
-                    <input v-model.number="role.payRate" type="number" min="0" step="0.01" :class="inputClass" required />
+                    <label class="mb-1 block text-xs uppercase tracking-wider text-text-muted">{{ t('empresas.form.payReg') }}</label>
+                    <input v-model.number="role.payRate" type="number" min="0" step="0.01" class="tabular-nums" :class="inputClass" required />
                   </div>
                   <div class="w-24 shrink-0">
-                    <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted">{{ t('empresas.form.billReg') }}</label>
-                    <input v-model.number="role.billRate" type="number" min="0" step="0.01" :class="inputClass" required />
+                    <label class="mb-1 block text-xs uppercase tracking-wider text-text-muted">{{ t('empresas.form.billReg') }}</label>
+                    <input v-model.number="role.billRate" type="number" min="0" step="0.01" class="tabular-nums" :class="inputClass" required />
                   </div>
                   <div class="w-24 shrink-0">
-                    <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted">{{ t('empresas.form.payOt') }}</label>
-                    <input v-model.number="role.overtimePayRate" type="number" min="0" step="0.01" :class="inputClass" placeholder="0.00" />
+                    <label class="mb-1 block text-xs uppercase tracking-wider text-text-muted">{{ t('empresas.form.payOt') }}</label>
+                    <input v-model.number="role.overtimePayRate" type="number" min="0" step="0.01" class="tabular-nums" :class="inputClass" placeholder="0.00" />
                   </div>
                   <div class="w-24 shrink-0">
-                    <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted">{{ t('empresas.form.billOt') }}</label>
-                    <input v-model.number="role.overtimeBillRate" type="number" min="0" step="0.01" :class="inputClass" placeholder="0.00" />
+                    <label class="mb-1 block text-xs uppercase tracking-wider text-text-muted">{{ t('empresas.form.billOt') }}</label>
+                    <input v-model.number="role.overtimeBillRate" type="number" min="0" step="0.01" class="tabular-nums" :class="inputClass" placeholder="0.00" />
                   </div>
                   <div class="flex items-center pb-0.5 shrink-0">
                     <button type="button"
-                      class="rounded-lg p-2 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
+                      aria-label="Eliminar rol"
+                      class="rounded-xl p-2 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
                       @click="ctx.removeRole(i)">
                       <TrashBin2Icon class="h-4 w-4" />
                     </button>
@@ -311,11 +313,11 @@
               </div>
             </section>
 
-            <section class="space-y-3">
-              <div class="flex items-center justify-between border-b border-border pb-1.5">
-                <p class="text-xs font-semibold uppercase tracking-wider text-primary">{{ t('empresas.form.projects') }}</p>
+            <section class="space-y-3 border-t border-border-subtle pt-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+                <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">{{ t('empresas.form.projects') }}</p>
                 <button type="button"
-                  class="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
+                  class="rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
                   @click="ctx.form.value.projects ? ctx.form.value.projects.push({ name: '', active: true }) : (ctx.form.value.projects = [{ name: '', active: true }])">
                   {{ t('empresas.form.addProject') }}
                 </button>
@@ -323,34 +325,36 @@
 
               <div class="space-y-2">
                 <div v-for="(proj, i) in ctx.form.value.projects" :key="i"
-                  class="flex items-center gap-3 rounded-lg border border-border/70 bg-bg-secondary/10 p-3">
-                  <div class="flex-1">
-                    <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted">{{ t('empresas.form.projectName') }}</label>
+                  class="flex items-center gap-3 rounded-xl border border-border-subtle bg-bg/60 p-3">
+                  <div class="flex-1 min-w-0">
+                    <label class="mb-1 block text-xs uppercase tracking-wider text-text-muted">{{ t('empresas.form.projectName') }}</label>
                     <input v-model="proj.name" type="text" :class="inputClass" :placeholder="t('empresas.form.projectPlaceholder')" required />
                   </div>
                   <div class="flex flex-col items-center shrink-0">
-                    <label class="mb-1 block text-[10px] uppercase tracking-wider text-text-muted">{{ t('empresas.form.projectActive') }}</label>
+                    <label class="mb-1 block text-xs uppercase tracking-wider text-text-muted">{{ t('empresas.form.projectActive') }}</label>
                     <button
                       type="button"
                       role="switch"
                       :aria-checked="proj.active"
+                      :aria-label="t('empresas.form.projectActive')"
                       @click="proj.active = !proj.active"
                       :class="[
-                        'relative inline-flex h-5 w-9 shrink-0 rounded-full transition-theme border-2 mt-1.5',
-                        proj.active ? 'bg-primary border-primary' : 'bg-border border-border'
+                        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-theme mt-1',
+                        proj.active ? 'bg-primary' : 'bg-border-strong'
                       ]"
                     >
                       <span
                         :class="[
-                          'inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
-                          proj.active ? 'translate-x-4' : 'translate-x-0'
+                          'inline-block h-4 w-4 rounded-full bg-text-inverse shadow-sm transition-transform',
+                          proj.active ? 'translate-x-6' : 'translate-x-1'
                         ]"
                       />
                     </button>
                   </div>
                   <div class="flex items-center pb-0.5 shrink-0 mt-4">
                     <button type="button"
-                      class="rounded-lg p-2 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
+                      aria-label="Eliminar proyecto"
+                      class="rounded-xl p-2 text-text-muted transition-theme hover:bg-danger/10 hover:text-danger"
                       @click="ctx.form.value.projects?.splice(i, 1)">
                       <TrashBin2Icon class="h-4 w-4" />
                     </button>
@@ -360,27 +364,13 @@
             </section>
 
             <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="emp-notes">{{ t('empresas.form.notes') }}</label>
-              <textarea id="emp-notes" v-model="ctx.form.value.notes" rows="2" :class="inputClass" />
+              <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="emp-notes">{{ t('empresas.form.notes') }}</label>
+              <textarea id="emp-notes" v-model="ctx.form.value.notes" rows="2" :class="inputClass" class="resize-none" />
             </div>
 
             <p v-if="ctx.saveError.value" class="text-sm text-danger">{{ ctx.saveError.value }}</p>
-
-            <div class="flex items-center justify-end gap-3">
-              <button type="button"
-                class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-                @click="ctx.closeModal">
-                {{ t('common.cancel') }}
-              </button>
-              <button type="submit" :disabled="ctx.isSaving.value"
-                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-                {{ ctx.isSaving.value ? t('common.saving') : t('common.save') }}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </Teleport>
+      </form>
+    </ModalBase>
   </FeatureGate>
 </template>
 
@@ -389,7 +379,7 @@ import { computed, ref } from 'vue'
 import { useAuth } from '../composables/common/useAuth'
 import { useEmpresas } from '../composables/staffing/useEmpresas'
 import { getInitials } from '../lib/formatters'
-import { FeatureGate } from '../components/common'
+import { FeatureGate, ModalBase } from '../components/common'
 import { FormDropdown } from '../components/forms'
 import SegmentedTabs from '../components/common/SegmentedTabs.vue'
 import StaffingProjectsPanel from '../components/staffing/StaffingProjectsPanel.vue'
@@ -402,8 +392,9 @@ import { useI18n, type MessageKey } from '../i18n'
 import { AddCircleIcon, PenIcon, TrashBin2Icon, MagnifierIcon } from '@solar-icons/vue/linear'
 import { NavBuildingIcon } from '../components/layout/navIcons'
 
+const empresaFormRef = ref<HTMLFormElement | null>(null)
 const inputClass =
-  'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30'
+  'w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20'
 
 const { t } = useI18n()
 
