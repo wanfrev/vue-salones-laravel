@@ -14,6 +14,7 @@
         :disabled="disabled"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="feedbackId"
+        style="-webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: none;"
         :class="[
           'w-full appearance-none bg-none rounded-xl border bg-surface-elevated text-text outline-none transition-theme',
           'focus:border-primary focus:ring-2 focus:ring-primary/20',
@@ -93,5 +94,11 @@ select {
   -moz-appearance: none;
   appearance: none;
   background-image: none;
+}
+select::-ms-expand {
+  display: none;
+}
+select::picker-icon {
+  display: none;
 }
 </style>

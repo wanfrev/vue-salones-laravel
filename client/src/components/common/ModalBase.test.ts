@@ -75,4 +75,22 @@ describe('ModalBase', () => {
     expect(wrapper.emitted('close')).toBeUndefined()
     wrapper.unmount()
   })
+
+  it('cierra exactamente una vez al pulsar Escape dentro de un elemento enfocado', async () => {
+    const wrapper = mount(ModalBase, {
+      attachTo: document.body,
+      props: { isOpen: true, title: 'Con foco interno' },
+      slots: { default: '<input id="inside-input" type="text" />' },
+    })
+    await nextTick()
+
+    const input = document.body.querySelector('#inside-input') as HTMLInputElement
+    expect(input).not.toBeNull()
+    input.focus()
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await nextTick()
+
+    expect(wrapper.emitted('close')).toHaveLength(1)
+    wrapper.unmount()
+  })
 })

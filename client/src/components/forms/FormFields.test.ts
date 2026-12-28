@@ -227,4 +227,20 @@ describe('FormDropdown y FormSearchSelect teleport + Escape', () => {
     expect(document.body.querySelector('[role="listbox"]')).toBeNull()
     wrapper.unmount()
   })
+
+  it('FormSelect aplica appearance-none y estilos inline para evitar doble flecha nativa', () => {
+    const wrapper = mount(FormSelect, {
+      props: {
+        modelValue: 'a',
+        label: 'Programa',
+        options: [{ value: 'a', label: 'Programa A' }],
+      },
+    })
+
+    const select = wrapper.find('select')
+    expect(select.classes()).toContain('appearance-none')
+    const style = select.attributes('style') || ''
+    expect(style).toContain('appearance: none')
+    expect(style).toContain('background-image: none')
+  })
 })

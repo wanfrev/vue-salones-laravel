@@ -112,122 +112,115 @@
     @cancel="amountCredit = null"
   />
 
-  <Teleport to="body">
-    <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" @click.self="closeModal">
-      <div class="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-xl">
-        <div class="mb-4">
-          <h2 class="text-lg font-semibold text-text">Registrar abono</h2>
-          <p class="text-sm text-text-muted">{{ selectedCredit?.client_name }}</p>
-        </div>
-
-        <div v-if="selectedCredit" class="mb-4 rounded-lg bg-bg-secondary/60 px-3 py-2.5 text-xs">
-          <div class="flex justify-between text-text-secondary">
-            <span>Total de la venta</span>
-            <span class="font-medium text-text">{{ formatUSD(selectedCredit.sale_total ?? selectedCredit.amount) }}</span>
-          </div>
-          <div v-if="paidAtSale(selectedCredit) > 0" class="flex justify-between text-text-secondary mt-1" data-testid="credit-paid-at-sale">
-            <span>Pagado al vender</span>
-            <span class="font-medium text-success">{{ formatUSD(paidAtSale(selectedCredit)) }}</span>
-          </div>
-          <div v-if="selectedCredit.paid_amount > 0" class="flex justify-between text-text-secondary mt-1">
-            <span>{{ paidAtSale(selectedCredit) > 0 ? 'Abonado después' : 'Ya abonado' }}</span>
-            <span class="font-medium text-success">{{ formatUSD(selectedCredit.paid_amount) }}</span>
-          </div>
-          <div class="flex justify-between text-text-secondary mt-1 pt-1 border-t border-border/60">
-            <span>Saldo pendiente</span>
-            <span class="font-semibold text-warning">{{ formatUSD(selectedCredit.remaining) }}</span>
-          </div>
-        </div>
-
-        <div v-if="paymentHistory.length > 0" class="mb-4">
-          <p class="mb-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">Abonos anteriores</p>
-          <div class="max-h-24 space-y-1 overflow-y-auto rounded-lg border border-border/60 p-2">
-            <div v-for="p in paymentHistory" :key="p.id" class="flex justify-between text-xs text-text-secondary">
-              <span>{{ formatDate(p.created_at) }} · {{ formatMethod(p.method) }}</span>
-              <span class="font-medium text-text">{{ formatUSD(p.amount) }}</span>
-            </div>
-          </div>
-        </div>
-
-        <form class="space-y-4" @submit.prevent="handleConfirm">
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text" for="cr-amount">Monto a abonar</label>
-            <div class="relative">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-text-muted">$</span>
-              <input id="cr-amount" v-model.number="form.amount" type="number" min="0.01" step="0.01" :max="selectedCredit?.remaining"
-                class="w-full rounded-lg border border-border bg-surface py-2 pl-7 pr-3 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            </div>
-            <button type="button" class="mt-1 text-xs font-medium text-primary hover:text-primary-hover" @click="fillFullAmount">
-              Pagar el saldo completo ({{ formatUSD(selectedCredit?.remaining ?? 0) }})
-            </button>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="cr-method">Método de pago</label>
-              <select id="cr-method" v-model="form.method"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option value="cash">Efectivo ($)</option>
-                <option value="cash_ves">Efectivo (Bs)</option>
-                <option value="card">Tarjeta</option>
-                <option value="transfer">Transferencia</option>
-                <option value="zelle">Zelle</option>
-                <option value="binance">Binance</option>
-                <option value="cashea">Cashea</option>
-                <option value="pago_movil">Pago Móvil</option>
-                <option value="punto_venta">Punto de Venta (Bs)</option>
-                <option value="other">Otro</option>
-              </select>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="cr-currency">Moneda</label>
-              <select id="cr-currency" v-model="form.currency"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-                <option value="USD">USD $</option>
-                <option value="VES">Bs</option>
-              </select>
-            </div>
-          </div>
-          <div v-if="BANK_METHODS.includes(form.method) && banks.length > 0">
-            <label class="mb-1 block text-sm font-medium text-text" for="cr-bank">Banco (opcional)</label>
-            <select id="cr-bank" v-model="form.bankId"
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30">
-              <option :value="null">-- Selecciona un banco --</option>
-              <option v-for="b in banks" :key="b.id" :value="b.id">{{ b.name }}</option>
-            </select>
-          </div>
-          <div v-if="canBackdate">
-            <label class="mb-1 block text-sm font-medium text-text" for="cr-date">Fecha del abono</label>
-            <div class="flex items-center gap-2">
-              <input id="cr-date" v-model="form.paidDate" type="date" :max="todayIso"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-              <button v-if="form.paidDate" type="button"
-                class="shrink-0 rounded-lg border border-border px-3 py-2 text-xs font-medium text-text-secondary transition-theme hover:bg-bg-secondary"
-                @click="form.paidDate = ''">Hoy</button>
-            </div>
-          </div>
-          <div v-if="form.currency === 'VES'">
-            <label class="mb-1 block text-sm font-medium text-text" for="cr-rate">Tasa de cambio</label>
-            <input id="cr-rate" v-model.number="form.exchangeRate" type="number" min="0.01" step="0.01"
-              class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30" />
-          </div>
-          <p class="text-xs text-text-muted">
-            {{ form.paidDate && canBackdate
-              ? `Este monto se reconocerá como ingreso en Finanzas el ${form.paidDate}, no hoy.`
-              : 'Este monto se reconocerá como ingreso en Finanzas el día de hoy.' }}
-          </p>
-          <div class="flex items-center justify-end gap-3">
-            <button type="button"
-              class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-              @click="closeModal">Cancelar</button>
-            <button type="submit" :disabled="payMutation.isPending.value || !form.amount || form.amount <= 0"
-              class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-              {{ payMutation.isPending.value ? 'Guardando...' : 'Confirmar abono' }}
-            </button>
-          </div>
-        </form>
+  <ModalBase
+    :is-open="showModal"
+    title="Registrar abono"
+    :subtitle="selectedCredit?.client_name"
+    size="sm"
+    :is-loading="payMutation.isPending.value"
+    :is-confirm-disabled="!form.amount || form.amount <= 0"
+    confirm-text="Confirmar abono"
+    loading-text="Guardando..."
+    @close="closeModal"
+    @confirm="creditPaymentFormRef?.requestSubmit()"
+  >
+    <div v-if="selectedCredit" class="mb-4 rounded-xl border border-border bg-bg-secondary/60 px-3.5 py-2.5 text-xs">
+      <div class="flex justify-between text-text-secondary">
+        <span>Total de la venta</span>
+        <span class="font-medium tabular-nums text-text">{{ formatUSD(selectedCredit.sale_total ?? selectedCredit.amount) }}</span>
+      </div>
+      <div v-if="paidAtSale(selectedCredit) > 0" class="flex justify-between text-text-secondary mt-1" data-testid="credit-paid-at-sale">
+        <span>Pagado al vender</span>
+        <span class="font-medium tabular-nums text-success">{{ formatUSD(paidAtSale(selectedCredit)) }}</span>
+      </div>
+      <div v-if="selectedCredit.paid_amount > 0" class="flex justify-between text-text-secondary mt-1">
+        <span>{{ paidAtSale(selectedCredit) > 0 ? 'Abonado después' : 'Ya abonado' }}</span>
+        <span class="font-medium tabular-nums text-success">{{ formatUSD(selectedCredit.paid_amount) }}</span>
+      </div>
+      <div class="flex justify-between text-text-secondary mt-1 pt-1 border-t border-border/60">
+        <span>Saldo pendiente</span>
+        <span class="font-semibold tabular-nums text-warning">{{ formatUSD(selectedCredit.remaining) }}</span>
       </div>
     </div>
-  </Teleport>
+
+    <div v-if="paymentHistory.length > 0" class="mb-4">
+      <p class="mb-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">Abonos anteriores</p>
+      <div class="max-h-24 space-y-1 overflow-y-auto scroll-thin rounded-xl border border-border/60 p-2.5">
+        <div v-for="p in paymentHistory" :key="p.id" class="flex justify-between text-xs text-text-secondary">
+          <span>{{ formatDate(p.created_at) }} · {{ formatMethod(p.method) }}</span>
+          <span class="font-medium tabular-nums text-text">{{ formatUSD(p.amount) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <form ref="creditPaymentFormRef" class="space-y-4" @submit.prevent="handleConfirm">
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="cr-amount">Monto a abonar</label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-text-muted">$</span>
+          <input id="cr-amount" v-model.number="form.amount" type="number" min="0.01" step="0.01" :max="selectedCredit?.remaining"
+            class="w-full rounded-xl border border-border bg-surface-elevated py-2.5 pl-8 pr-3.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <button type="button" class="mt-1.5 text-xs font-medium text-primary hover:text-primary-hover" @click="fillFullAmount">
+          Pagar el saldo completo ({{ formatUSD(selectedCredit?.remaining ?? 0) }})
+        </button>
+      </div>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="cr-method">Método de pago</label>
+          <select id="cr-method" v-model="form.method"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option value="cash">Efectivo ($)</option>
+            <option value="cash_ves">Efectivo (Bs)</option>
+            <option value="card">Tarjeta</option>
+            <option value="transfer">Transferencia</option>
+            <option value="zelle">Zelle</option>
+            <option value="binance">Binance</option>
+            <option value="cashea">Cashea</option>
+            <option value="pago_movil">Pago Móvil</option>
+            <option value="punto_venta">Punto de Venta (Bs)</option>
+            <option value="other">Otro</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="cr-currency">Moneda</label>
+          <select id="cr-currency" v-model="form.currency"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option value="USD">USD $</option>
+            <option value="VES">Bs</option>
+          </select>
+        </div>
+      </div>
+      <div v-if="BANK_METHODS.includes(form.method) && banks.length > 0">
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="cr-bank">Banco (opcional)</label>
+        <select id="cr-bank" v-model="form.bankId"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20">
+          <option :value="null">-- Selecciona un banco --</option>
+          <option v-for="b in banks" :key="b.id" :value="b.id">{{ b.name }}</option>
+        </select>
+      </div>
+      <div v-if="canBackdate">
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="cr-date">Fecha del abono</label>
+        <div class="flex items-center gap-2">
+          <input id="cr-date" v-model="form.paidDate" type="date" :max="todayIso"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+          <button v-if="form.paidDate" type="button"
+            class="shrink-0 rounded-xl border border-border px-3 py-2.5 text-xs font-medium text-text-secondary transition-theme hover:bg-bg-secondary"
+            @click="form.paidDate = ''">Hoy</button>
+        </div>
+      </div>
+      <div v-if="form.currency === 'VES'">
+        <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="cr-rate">Tasa de cambio</label>
+        <input id="cr-rate" v-model.number="form.exchangeRate" type="number" min="0.01" step="0.01"
+          class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20" />
+      </div>
+      <p class="text-xs text-text-muted">
+        {{ form.paidDate && canBackdate
+          ? `Este monto se reconocerá como ingreso en Finanzas el ${form.paidDate}, no hoy.`
+          : 'Este monto se reconocerá como ingreso en Finanzas el día de hoy.' }}
+      </p>
+    </form>
+  </ModalBase>
 </template>
 
 <script setup lang="ts">
@@ -241,12 +234,14 @@ import { useAuthStore } from '../../store/auth'
 import type { Credit } from '../../types/database'
 import CreditRowMenu from './CreditRowMenu.vue'
 import CreditAmountModal from './CreditAmountModal.vue'
+import ModalBase from '../common/ModalBase.vue'
 
 const props = defineProps<{
   periodDates?: { start: string; end: string }
 }>()
 
 const { formatUSD, exchangeRate } = useCurrency()
+const creditPaymentFormRef = ref<HTMLFormElement | null>(null)
 const businessStore = useBusinessStore()
 const { pendingCredits, paidCredits, pendingTotal, isLoading, payMutation, updateAmountMutation, closeMutation, usePaymentsForCredit, deleteMutation } = useCredits(computed(() => props.periodDates))
 

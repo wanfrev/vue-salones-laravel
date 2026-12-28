@@ -203,115 +203,97 @@
     </div>
 
     <!-- Modal Registrar/Editar Proveedor -->
-    <Teleport to="body">
-      <div
-        v-if="suppliersCtx.showModal.value"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
-        @click.self="suppliersCtx.closeModal"
-      >
-        <div class="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
-          <div class="mb-5">
-            <h2 class="text-lg font-semibold text-text">{{ suppliersCtx.editingId.value ? 'Editar proveedor' : 'Nuevo proveedor' }}</h2>
-            <p class="text-sm text-text-muted">{{ suppliersCtx.editingId.value ? 'Modifica los datos del proveedor' : 'Registra un nuevo proveedor' }}</p>
+    <ModalBase
+      :is-open="suppliersCtx.showModal.value"
+      :title="suppliersCtx.editingId.value ? 'Editar proveedor' : 'Nuevo proveedor'"
+      :subtitle="suppliersCtx.editingId.value ? 'Modifica los datos del proveedor' : 'Registra un nuevo proveedor'"
+      size="md"
+      :is-loading="suppliersCtx.saveMutation.isPending.value"
+      confirm-text="Guardar"
+      loading-text="Guardando..."
+      @close="suppliersCtx.closeModal"
+      @confirm="supplierFormRef?.requestSubmit()"
+    >
+      <form ref="supplierFormRef" class="space-y-4" @submit.prevent="handleSave">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="sup-first-name">Nombre</label>
+            <input
+              id="sup-first-name"
+              v-model="suppliersCtx.form.value.firstName"
+              type="text"
+              class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+              placeholder="Nombre"
+              required
+            />
           </div>
-          <form class="space-y-4" @submit.prevent="handleSave">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text" for="sup-first-name">Nombre</label>
-                <input
-                  id="sup-first-name"
-                  v-model="suppliersCtx.form.value.firstName"
-                  type="text"
-                  class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-                  placeholder="Nombre"
-                  required
-                />
-              </div>
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text" for="sup-last-name">Apellido</label>
-                <input
-                  id="sup-last-name"
-                  v-model="suppliersCtx.form.value.lastName"
-                  type="text"
-                  class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-                  placeholder="Apellido"
-                  required
-                />
-              </div>
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="sup-company">Empresa</label>
-              <input
-                id="sup-company"
-                v-model="suppliersCtx.form.value.company"
-                type="text"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-                placeholder="Ej: Distribuidora Cosmética, C.A."
-              />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="sup-phone">Teléfono</label>
-              <input
-                id="sup-phone"
-                v-model="suppliersCtx.form.value.phone"
-                type="text"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-                placeholder="+58 414-1234567"
-              />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="mb-1 block text-sm font-medium text-text" for="sup-debt">Deuda inicial asignada</label>
-                <input
-                  id="sup-debt"
-                  v-model.number="suppliersCtx.form.value.totalDebt"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-                  placeholder="0.00"
-                />
-              </div>
-              <FormDropdown
-                v-model="suppliersCtx.form.value.debtCurrency"
-                label="Moneda"
-                :options="currencyOptions"
-              />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium text-text" for="sup-notes">Notas</label>
-              <textarea
-                id="sup-notes"
-                v-model="suppliersCtx.form.value.notes"
-                rows="2"
-                class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/30"
-                placeholder="Opcional"
-              />
-            </div>
-            <p v-if="suppliersCtx.saveError.value" class="text-sm text-danger">{{ suppliersCtx.saveError.value }}</p>
-            <p v-if="suppliersCtx.formErrors.value?.firstName" class="text-xs text-danger">{{ suppliersCtx.formErrors.value.firstName }}</p>
-            <p v-if="suppliersCtx.formErrors.value?.lastName" class="text-xs text-danger">{{ suppliersCtx.formErrors.value.lastName }}</p>
-            <p v-if="suppliersCtx.formErrors.value?.totalDebt" class="text-xs text-danger">{{ suppliersCtx.formErrors.value.totalDebt }}</p>
-            <div class="flex items-center justify-end gap-3">
-              <button
-                type="button"
-                class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-theme hover:bg-bg-secondary"
-                @click="suppliersCtx.closeModal"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                :disabled="suppliersCtx.saveMutation.isPending.value"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse shadow-sm transition-theme hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {{ suppliersCtx.saveMutation.isPending.value ? 'Guardando...' : 'Guardar' }}
-              </button>
-            </div>
-          </form>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="sup-last-name">Apellido</label>
+            <input
+              id="sup-last-name"
+              v-model="suppliersCtx.form.value.lastName"
+              type="text"
+              class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+              placeholder="Apellido"
+              required
+            />
+          </div>
         </div>
-      </div>
-    </Teleport>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="sup-company">Empresa</label>
+          <input
+            id="sup-company"
+            v-model="suppliersCtx.form.value.company"
+            type="text"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="Ej: Distribuidora Cosmética, C.A."
+          />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="sup-phone">Teléfono</label>
+          <input
+            id="sup-phone"
+            v-model="suppliersCtx.form.value.phone"
+            type="text"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="+58 414-1234567"
+          />
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="sup-debt">Deuda inicial asignada</label>
+            <input
+              id="sup-debt"
+              v-model.number="suppliersCtx.form.value.totalDebt"
+              type="number"
+              min="0"
+              step="0.01"
+              class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm tabular-nums text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+              placeholder="0.00"
+            />
+          </div>
+          <FormDropdown
+            v-model="suppliersCtx.form.value.debtCurrency"
+            label="Moneda"
+            :options="currencyOptions"
+          />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-text-secondary" for="sup-notes">Notas</label>
+          <textarea
+            id="sup-notes"
+            v-model="suppliersCtx.form.value.notes"
+            rows="2"
+            class="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base sm:text-sm text-text outline-none transition-theme focus:border-primary focus:ring-2 focus:ring-primary/20"
+            placeholder="Opcional"
+          />
+        </div>
+        <p v-if="suppliersCtx.saveError.value" class="text-sm text-danger">{{ suppliersCtx.saveError.value }}</p>
+        <p v-if="suppliersCtx.formErrors.value?.firstName" class="text-xs text-danger">{{ suppliersCtx.formErrors.value.firstName }}</p>
+        <p v-if="suppliersCtx.formErrors.value?.lastName" class="text-xs text-danger">{{ suppliersCtx.formErrors.value.lastName }}</p>
+        <p v-if="suppliersCtx.formErrors.value?.totalDebt" class="text-xs text-danger">{{ suppliersCtx.formErrors.value.totalDebt }}</p>
+      </form>
+    </ModalBase>
 
     <!-- Modal Registrar Abono Directo -->
     <SupplierPaymentModal :ctx="paymentsCtx" />
@@ -324,7 +306,7 @@ import { useAuth } from '../composables/common/useAuth'
 import { useSuppliers, useSupplierPayments } from '../composables/suppliers/useSuppliers'
 import { getInitials } from '../lib/formatters'
 import { useCurrency } from '../composables/common/useCurrency'
-import { FeatureGate } from '../components/common'
+import { FeatureGate, ModalBase } from '../components/common'
 import { FormDropdown } from '../components/forms'
 import SupplierKpis from '../components/suppliers/SupplierKpis.vue'
 import SupplierCard from '../components/suppliers/SupplierCard.vue'
@@ -340,6 +322,7 @@ import { NavSuppliersIcon } from '../components/layout/navIcons'
 const { authStore } = useAuth()
 const businessId = computed(() => authStore.businessId)
 const suppliersCtx = useSuppliers(businessId)
+const supplierFormRef = ref<HTMLFormElement | null>(null)
 const paymentsCtx = useSupplierPayments(businessId)
 const { formatUSD, formatVESEs } = useCurrency()
 

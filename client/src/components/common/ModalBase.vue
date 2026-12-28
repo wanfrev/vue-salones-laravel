@@ -33,6 +33,7 @@
             :aria-label="title"
             tabindex="-1"
             class="relative flex w-full flex-col overflow-hidden border border-border bg-surface shadow-xl outline-none"
+            @keydown.escape="onKeydown"
             :class="[
               sizeClasses[size],
               mobileSheet ? 'max-h-[92dvh] rounded-t-2xl sm:max-h-[88dvh] sm:rounded-2xl' : 'max-h-[90dvh] rounded-2xl',
@@ -246,6 +247,7 @@ const handleConfirm = () => {
 const onKeydown = (e: KeyboardEvent) => {
   if (e.defaultPrevented) return
   if (e.key === 'Escape' && props.isOpen && props.closeOnBackdrop && !props.isLoading) {
+    e.preventDefault()
     close()
   }
 }
