@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonthsISO, billingDismissKey, billingDueState, billingNoticeText, formatBillingAmount, type BillingNotice } from './billing'
+import { addMonthsISO, billingDismissKey, billingDueState, billingNoticeText, billingSummaryBadge, formatBillingAmount, type BillingNotice } from './billing'
 
 const base: BillingNotice = {
   status: 'upcoming', kind: 'initial', in_trial: true, amount: 50, currency: 'USD', due_on: '2026-11-20',
@@ -63,5 +63,18 @@ describe('billingDueState', () => {
     expect(billingDueState('2026-12-28', '2026-12-28')).toEqual({ status: 'due_today', days: 0 })
     expect(billingDueState('2027-01-20', '2026-12-28')).toEqual({ status: 'upcoming', days: 23 })
     expect(billingDueState('2026-02-28', '2026-03-01')).toEqual({ status: 'overdue', days: 1 })
+  })
+})
+
+describe('billingSummaryBadge', () => {
+  it('resume todos los estados para la lista maestra', () => {
+    expect(billingSummaryBadge(null).label).toBe('Sin cobro')
+    expect(billingSummaryBadge({ enabled: false, status: 'none', in_trial: false, next_due_on: null, amount_due: null, currency: 'USD', days_left: 0, days_overdue: 0 }).urgent).toBe(false)
+    expect(billingSummaryBadge({ enabled: true, status: 'overdue', in_trial: false, next_due_on: '2026-12-20', amount_due: 30, currency: 'USD', days_left: 0, days_overdue: 8 })).toMatchObject({ label: 'Debe · 8d', dotClass: 'bg-danger', urgent: true })
+    expect(billingSummaryBadge({ enabled: true, status: 'overdue', in_trial: false, next_due_on: '2026-12-27', amount_due: 30, currency: 'USD', days_left: 0, days_overdue: 1 }).label).toBe('Vence ayer')
+    expect(billingSummaryBadge({ enabled: true, status: 'due_today', in_trial: false, next_due_on: '2026-12-28', amount_due: 30, currency: 'USD', days_left: 0, days_overdue: 0 }).label).toBe('Vence hoy')
+    expect(billingSummaryBadge({ enabled: true, status: 'upcoming', in_trial: true, next_due_on: '2026-12-31', amount_due: 25, currency: 'USD', days_left: 3, days_overdue: 0 }).label).toBe('Prueba · 3d')
+    expect(billingSummaryBadge({ enabled: true, status: 'upcoming', in_trial: false, next_due_on: '2026-12-31', amount_due: 25, currency: 'USD', days_left: 3, days_overdue: 0 }).label).toBe('En 3d')
+    expect(billingSummaryBadge({ enabled: true, status: 'ok', in_trial: false, next_due_on: '2027-01-20', amount_due: 30, currency: 'USD', days_left: 23, days_overdue: 0 })).toMatchObject({ label: '20 ene', dotClass: 'bg-success', urgent: false })
   })
 })

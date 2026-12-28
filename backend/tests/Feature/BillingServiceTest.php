@@ -275,4 +275,34 @@ class BillingServiceTest extends TestCase
         $this->assertSame('2027-01-20', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
         $this->assertNull($this->noticeOn('2026-12-28'));
     }
+
+    public function test_summary_for_covers_none_ok_upcoming_due_today_and_overdue(): void
+    {
+        $none = $this->svc->summaryFor($this->business, null, Carbon::parse('2026-11-10', 'America/Caracas'));
+        $this->assertSame('none', $none['status']);
+        $this->assertFalse($none['enabled']);
+
+        $plan = $this->plan(); // trial_ends_on 2026-11-20, remind [5, 3]
+        $disabled = $this->plan(['enabled' => false]);
+        $this->assertSame('none', $this->svc->summaryFor($this->business, $disabled, Carbon::parse('2026-11-20', 'America/Caracas'))['status']);
+
+        $plan = $this->plan(['enabled' => true]);
+        $ok = $this->svc->summaryFor($this->business, $plan, Carbon::parse('2026-11-10', 'America/Caracas'));
+        $this->assertSame('ok', $ok['status']);
+        $this->assertTrue($ok['in_trial']);
+        $this->assertSame(10, $ok['days_left']);
+
+        $upcoming = $this->svc->summaryFor($this->business, $plan, Carbon::parse('2026-11-15', 'America/Caracas'));
+        $this->assertSame('upcoming', $upcoming['status']);
+        $this->assertTrue($upcoming['in_trial']);
+        $this->assertSame(5, $upcoming['days_left']);
+
+        $dueToday = $this->svc->summaryFor($this->business, $plan, Carbon::parse('2026-11-20', 'America/Caracas'));
+        $this->assertSame('due_today', $dueToday['status']);
+        $this->assertSame(0, $dueToday['days_left']);
+
+        $overdue = $this->svc->summaryFor($this->business, $plan, Carbon::parse('2026-11-24', 'America/Caracas'));
+        $this->assertSame('overdue', $overdue['status']);
+        $this->assertSame(4, $overdue['days_overdue']);
+    }
 }

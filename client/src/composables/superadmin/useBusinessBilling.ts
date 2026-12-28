@@ -4,6 +4,7 @@ import { apiRequest } from '../../lib/api'
 import { translateError } from '../../lib/errors'
 import { formatDateHuman } from '../../lib/formatters'
 import { useNotification } from '../common/useNotification'
+import { superadminKeys } from '../../services/superadminService'
 import type { BillingPlan, BusinessBillingData } from '../../lib/billing'
 
 export interface RecordBillingPaymentInput {
@@ -27,6 +28,8 @@ export function useBusinessBilling(businessId: Ref<string>) {
 
   const setData = (data: BusinessBillingData) => {
     queryClient.setQueryData(key.value, data)
+    // Actualiza el punto de estado y contador «Por cobrar» en la lista maestra.
+    queryClient.invalidateQueries({ queryKey: superadminKeys.businesses(), exact: false })
     // Si el superadmin está suplantando a ese negocio en otra pestaña, su banner se refresca.
     queryClient.invalidateQueries({ queryKey: ['billing-notice'], exact: false })
   }

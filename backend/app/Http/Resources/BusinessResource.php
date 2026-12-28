@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\BillingService;
 use App\Support\NicheRegistry;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -41,6 +42,10 @@ class BusinessResource extends JsonResource
             'multi_branch_enabled' => $this->multi_branch_enabled,
             'active' => $this->active,
             'deleted_at' => $this->deleted_at,
+            'billing_summary' => $this->when(
+                $this->resource->relationLoaded('billingPlan'),
+                fn () => app(BillingService::class)->summaryFor($this->resource, $this->resource->billingPlan)
+            ),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

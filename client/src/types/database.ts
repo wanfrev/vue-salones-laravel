@@ -3,6 +3,8 @@
 //   supabase gen types typescript --project-id <ref> > src/types/database.ts
 // (o `--local` si trabajas con la CLI de Supabase localmente).
 
+import type { BusinessBillingSummary } from '../lib/billing'
+
 export type AppRole = 'superadmin' | 'admin' | 'empleado' | 'encargado' | 'cajero'
 export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show'
 export type PaymentStatus = 'unpaid' | 'partial' | 'paid'
@@ -69,6 +71,7 @@ export interface Business {
   multi_branch_enabled: boolean
   active: boolean
   deleted_at: string | null
+  billing_summary?: BusinessBillingSummary | null
   created_at: string
   updated_at: string
 }

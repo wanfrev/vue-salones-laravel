@@ -94,7 +94,7 @@ const props = defineProps<{
   /** Existing (non-deleted) businesses, for the "link to an existing owner" option. */
   liveBusinesses: { id: string; name: string }[]
 }>()
-const emit = defineEmits<{ (e: 'close'): void; (e: 'created'): void }>()
+const emit = defineEmits<{ (e: 'close'): void; (e: 'created', businessId: string): void }>()
 
 const inputClass =
   'w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text placeholder:text-text-muted/50 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/10'
@@ -124,11 +124,11 @@ watch(linkedBusinessId, () => { form.value.linkedUserId = '' })
 
 const { mutateAsync: createBusiness, isPending: isCreating } = useMutation({
   mutationFn: createBusinessWithOwner,
-  onSuccess: () => {
+  onSuccess: (result) => {
     success('Negocio creado correctamente')
-    queryClient.invalidateQueries({ queryKey: superadminKeys.businesses() }).catch(() => {})
+    queryClient.invalidateQueries({ queryKey: superadminKeys.businesses(), exact: false }).catch(() => {})
     reset()
-    emit('created')
+    emit('created', result.business.id)
   },
   onError: (err: unknown) => showError(translateError(err, 'No fue posible crear el negocio')),
 })

@@ -94,6 +94,48 @@ class BillingService
         ];
     }
 
+    /**
+     * Resumen liviano del cobro para la lista maestra del superadmin (sin textos largos ni pagos).
+     *
+     * @return array<string, mixed>
+     */
+    public function summaryFor(Business $business, ?BusinessBillingPlan $plan = null, ?Carbon $today = null): array
+    {
+        $amount = $plan ? $this->amountDue($plan) : null;
+        if (!$plan || !$plan->enabled || !$plan->next_due_on || $amount === null) {
+            return [
+                'enabled' => (bool) ($plan?->enabled ?? false),
+                'status' => 'none',
+                'in_trial' => false,
+                'next_due_on' => $plan?->next_due_on?->format('Y-m-d'),
+                'amount_due' => $amount !== null ? round($amount, 2) : null,
+                'currency' => $plan?->currency ?: 'USD',
+                'days_left' => 0,
+                'days_overdue' => 0,
+            ];
+        }
+
+        $today ??= $this->todayFor($business);
+        $due = Carbon::parse($plan->next_due_on->format('Y-m-d'), $today->getTimezone())->startOfDay();
+        $daysLeft = (int) round($today->diffInDays($due, false));
+        $inTrial = $plan->next_is_initial && $plan->trial_ends_on !== null && $today->lte(
+            Carbon::parse($plan->trial_ends_on->format('Y-m-d'), $today->getTimezone())
+        );
+        $notice = $this->noticeFor($business, $plan, $today);
+        $status = $daysLeft < 0 ? 'overdue' : ($daysLeft === 0 ? 'due_today' : ($notice !== null ? 'upcoming' : 'ok'));
+
+        return [
+            'enabled' => true,
+            'status' => $status,
+            'in_trial' => $inTrial,
+            'next_due_on' => $due->format('Y-m-d'),
+            'amount_due' => round($amount, 2),
+            'currency' => $plan->currency ?: 'USD',
+            'days_left' => max($daysLeft, 0),
+            'days_overdue' => max(-$daysLeft, 0),
+        ];
+    }
+
     /** @return int[] días antes del vencimiento en que se avisa, de mayor a menor y sin repetidos */
     public function remindDays(BusinessBillingPlan $plan): array
     {

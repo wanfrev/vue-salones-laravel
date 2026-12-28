@@ -57,6 +57,60 @@ export interface BusinessBillingData {
   payments: BillingPayment[]
 }
 
+export type BusinessBillingSummaryStatus = 'overdue' | 'due_today' | 'upcoming' | 'ok' | 'none'
+
+export interface BusinessBillingSummary {
+  enabled: boolean
+  status: BusinessBillingSummaryStatus
+  in_trial: boolean
+  next_due_on: string | null
+  amount_due: number | null
+  currency: BillingCurrency
+  days_left: number
+  days_overdue: number
+}
+
+const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+
+function shortDayMonth(iso: string): string {
+  const [, m, d] = iso.split('-').map(Number)
+  return `${d} ${SHORT_MONTHS[(m ?? 1) - 1] ?? ''}`.trim()
+}
+
+/** Etiqueta y color compacto del estado de cobro para la lista maestra del superadmin. */
+export function billingSummaryBadge(s?: BusinessBillingSummary | null): {
+  label: string
+  dotClass: string
+  textClass: string
+  urgent: boolean
+} {
+  if (!s || !s.enabled || s.status === 'none') {
+    return { label: 'Sin cobro', dotClass: 'bg-border-strong', textClass: 'text-text-muted', urgent: false }
+  }
+  if (s.status === 'overdue') {
+    return {
+      label: s.days_overdue === 1 ? 'Vence ayer' : `Debe · ${s.days_overdue}d`,
+      dotClass: 'bg-danger',
+      textClass: 'text-danger font-semibold',
+      urgent: true,
+    }
+  }
+  if (s.status === 'due_today') {
+    return { label: 'Vence hoy', dotClass: 'bg-warning', textClass: 'text-warning font-semibold', urgent: true }
+  }
+  if (s.status === 'upcoming') {
+    const label = s.in_trial ? `Prueba · ${s.days_left}d` : `En ${s.days_left}d`
+    return { label, dotClass: 'bg-warning', textClass: 'text-warning font-semibold', urgent: true }
+  }
+  const dueText = s.next_due_on ? shortDayMonth(s.next_due_on) : 'Al día'
+  return {
+    label: s.in_trial ? `Prueba · ${dueText}` : dueText,
+    dotClass: 'bg-success',
+    textClass: 'text-text-muted',
+    urgent: false,
+  }
+}
+
 export const CYCLE_OPTIONS: { value: BillingCycle; label: string; months: number }[] = [
   { value: 'monthly', label: 'Mensual', months: 1 },
   { value: 'quarterly', label: 'Trimestral', months: 3 },

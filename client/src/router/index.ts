@@ -516,7 +516,7 @@ const router = createRouter({
     {
       path: '/superadmin/business/:id',
       name: 'superadmin-business-detail',
-      component: () => import('../views/SuperadminBusinessDetail.vue'),
+      component: () => import('../views/Superadmin.vue'),
       meta: { requiresAuth: true, superadminOnly: true },
     },
     {
