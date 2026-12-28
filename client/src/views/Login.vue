@@ -7,80 +7,80 @@
     <div class="relative z-10 flex items-center justify-end">
       <button
         type="button"
-        class="rounded-xl border border-border-subtle bg-surface/60 p-2 text-text-muted backdrop-blur-sm transition-theme hover:border-border hover:text-text"
+        class="rounded-xl border border-border-subtle bg-surface/60 p-2 text-text-muted backdrop-blur-sm transition-theme hover:border-border hover:text-text xl:p-2.5"
         :aria-label="themeStore.isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
         :title="themeStore.isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
         @click="toggleTheme"
       >
-        <svg v-if="themeStore.isDark" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+        <svg v-if="themeStore.isDark" class="h-4 w-4 xl:h-5 xl:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
         </svg>
-        <svg v-else class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+        <svg v-else class="h-4 w-4 xl:h-5 xl:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
         </svg>
       </button>
     </div>
 
     <!-- Centered minimal form — no outer card -->
-    <div class="login-form relative z-10 mx-auto my-auto flex w-full max-w-[400px] flex-col py-8 sm:py-10">
+    <div class="login-form relative z-10 mx-auto my-auto flex w-full max-w-[400px] flex-col py-8 sm:py-10 xl:max-w-[460px] 2xl:max-w-[520px]">
       <div class="text-center">
-        <img :src="lumaLogo" alt="Luma" class="mx-auto h-11 w-auto object-contain sm:h-12" />
-        <div class="mx-auto my-6 h-px w-10 bg-border"></div>
-        <h1 class="font-luxe text-[1.85rem] uppercase leading-tight text-text sm:text-[2.1rem]">Bienvenido</h1>
-        <p class="mt-2 text-sm text-text-muted">Inicia sesión para gestionar tu negocio.</p>
+        <img :src="lumaLogo" alt="Luma" class="mx-auto h-11 w-auto object-contain sm:h-12 xl:h-14 2xl:h-16" />
+        <div class="mx-auto my-6 h-px w-10 bg-border xl:my-7 xl:w-12 2xl:my-8 2xl:w-14"></div>
+        <h1 class="font-luxe text-[1.85rem] uppercase leading-tight text-text sm:text-[2.1rem] xl:text-[2.6rem] 2xl:text-[3rem]">Bienvenido</h1>
+        <p class="mt-2 text-sm text-text-muted xl:mt-2.5 xl:text-base 2xl:text-[1.0625rem]">Inicia sesión para gestionar tu negocio.</p>
       </div>
 
-      <form class="mt-8 space-y-4" @submit.prevent="submitLogin">
+      <form class="mt-8 space-y-4 xl:mt-10 xl:space-y-5 2xl:mt-11 2xl:space-y-6" @submit.prevent="submitLogin">
         <div>
-          <label for="email" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.09em] text-text-secondary">Correo electrónico</label>
+          <label for="email" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.09em] text-text-secondary xl:mb-2 xl:text-xs 2xl:text-[13px]">Correo electrónico</label>
           <div class="relative">
-            <LetterIcon class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-text-muted" />
+            <LetterIcon class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-text-muted xl:left-4 xl:h-5 xl:w-5" />
             <input
               id="email"
               v-model="email"
               type="email"
               autocomplete="email"
               placeholder="tu@correo.com"
-              class="w-full rounded-xl border border-border bg-surface/85 py-3 pl-11 pr-4 text-sm text-text outline-none backdrop-blur-sm transition-theme placeholder:text-text-muted/75 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/15"
+              class="w-full rounded-xl border border-border bg-surface/85 py-3 pl-11 pr-4 text-sm text-text outline-none backdrop-blur-sm transition-theme placeholder:text-text-muted/75 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/15 xl:py-3.5 xl:pl-12 xl:text-base 2xl:py-4 2xl:text-[1.0625rem]"
             />
           </div>
         </div>
 
         <div>
-          <label for="password" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.09em] text-text-secondary">Contraseña</label>
+          <label for="password" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.09em] text-text-secondary xl:mb-2 xl:text-xs 2xl:text-[13px]">Contraseña</label>
           <div class="relative">
-            <LockKeyholeMinimalisticIcon class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-text-muted" />
+            <LockKeyholeMinimalisticIcon class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-text-muted xl:left-4 xl:h-5 xl:w-5" />
             <input
               id="password"
               v-model="password"
               :type="showPassword ? 'text' : 'password'"
               autocomplete="current-password"
               placeholder="••••••••"
-              class="w-full rounded-xl border border-border bg-surface/85 py-3 pl-11 pr-12 text-sm text-text outline-none backdrop-blur-sm transition-theme placeholder:text-text-muted/75 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/15"
+              class="w-full rounded-xl border border-border bg-surface/85 py-3 pl-11 pr-12 text-sm text-text outline-none backdrop-blur-sm transition-theme placeholder:text-text-muted/75 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/15 xl:py-3.5 xl:pl-12 xl:pr-12 xl:text-base 2xl:py-4 2xl:pr-14 2xl:text-[1.0625rem]"
             />
             <button
               type="button"
-              class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-lg p-1 text-text-muted transition-theme hover:text-text"
+              class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-lg p-1 text-text-muted transition-theme hover:text-text xl:right-3.5"
               :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
               @click="showPassword = !showPassword"
             >
-              <EyeClosedIcon v-if="showPassword" class="h-4 w-4" />
-              <EyeIcon v-else class="h-4 w-4" />
+              <EyeClosedIcon v-if="showPassword" class="h-4 w-4 xl:h-5 xl:w-5" />
+              <EyeIcon v-else class="h-4 w-4 xl:h-5 xl:w-5" />
             </button>
           </div>
         </div>
 
         <div v-if="validationError || errorMessage" class="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger-light px-3.5 py-2.5">
-          <DangerTriangleIcon class="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-          <p class="text-xs font-medium text-danger">{{ validationError || errorMessage }}</p>
+          <DangerTriangleIcon class="mt-0.5 h-4 w-4 shrink-0 text-danger xl:h-4.5 xl:w-4.5" />
+          <p class="text-xs font-medium text-danger xl:text-sm">{{ validationError || errorMessage }}</p>
         </div>
 
         <button
           type="submit"
           :disabled="loading"
-          class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-text px-4 py-3 text-sm font-semibold text-text-inverse shadow-lg shadow-text/10 transition-theme hover:opacity-90 active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:opacity-60"
+          class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-text px-4 py-3 text-sm font-semibold text-text-inverse shadow-lg shadow-text/10 transition-theme hover:opacity-90 active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:opacity-60 xl:mt-3 xl:py-3.5 xl:text-base 2xl:py-4 2xl:text-[1.0625rem]"
         >
-          <svg v-if="loading" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+          <svg v-if="loading" class="h-4 w-4 animate-spin xl:h-5 xl:w-5" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
@@ -88,8 +88,8 @@
         </button>
       </form>
 
-      <div class="mt-8 border-t border-border-subtle pt-5 text-center">
-        <p class="text-xs text-text-muted">¿Problemas para acceder? Contacta a tu administrador.</p>
+      <div class="mt-8 border-t border-border-subtle pt-5 text-center xl:mt-10 xl:pt-6">
+        <p class="text-xs text-text-muted xl:text-sm">¿Problemas para acceder? Contacta a tu administrador.</p>
       </div>
     </div>
 
@@ -174,16 +174,16 @@ const submitLogin = async () => {
 /* Soft, noticeable ambient sage aura calibrated for light & dark themes (natural, zero neon). */
 .login-aura {
   background:
-    radial-gradient(ellipse 760px 480px at 50% 42%, rgba(123, 146, 121, 0.28) 0%, rgba(123, 146, 121, 0.08) 46%, transparent 74%),
-    radial-gradient(ellipse 560px 380px at 82% 84%, rgba(164, 184, 160, 0.30) 0%, transparent 72%),
-    radial-gradient(ellipse 460px 320px at 18% 18%, rgba(123, 146, 121, 0.14) 0%, transparent 70%);
+    radial-gradient(ellipse max(760px, 60vw) max(480px, 58vh) at 50% 42%, rgba(123, 146, 121, 0.28) 0%, rgba(123, 146, 121, 0.08) 46%, transparent 74%),
+    radial-gradient(ellipse max(560px, 44vw) max(380px, 46vh) at 82% 84%, rgba(164, 184, 160, 0.30) 0%, transparent 72%),
+    radial-gradient(ellipse max(460px, 36vw) max(320px, 38vh) at 18% 18%, rgba(123, 146, 121, 0.14) 0%, transparent 70%);
 }
 
 .dark .login-aura {
   background:
-    radial-gradient(ellipse 760px 480px at 50% 40%, rgba(143, 164, 140, 0.25) 0%, rgba(114, 138, 111, 0.09) 48%, transparent 75%),
-    radial-gradient(ellipse 580px 380px at 82% 86%, rgba(102, 126, 99, 0.18) 0%, transparent 72%),
-    radial-gradient(ellipse 460px 320px at 16% 18%, rgba(143, 164, 140, 0.12) 0%, transparent 70%);
+    radial-gradient(ellipse max(760px, 60vw) max(480px, 58vh) at 50% 40%, rgba(143, 164, 140, 0.25) 0%, rgba(114, 138, 111, 0.09) 48%, transparent 75%),
+    radial-gradient(ellipse max(580px, 46vw) max(380px, 46vh) at 82% 86%, rgba(102, 126, 99, 0.18) 0%, transparent 72%),
+    radial-gradient(ellipse max(460px, 36vw) max(320px, 38vh) at 16% 18%, rgba(143, 164, 140, 0.12) 0%, transparent 70%);
 }
 
 /* Landscape phones / short viewports: keep full form and footer comfortably framed. */
