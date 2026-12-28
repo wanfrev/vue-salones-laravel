@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonthsISO, billingDismissKey, billingDueState, billingNoticeText, billingSummaryBadge, formatBillingAmount, type BillingNotice } from './billing'
+import { addMonthsISO, billingDismissKey, billingDueState, billingNoticeText, billingSummaryBadge, formatBillingAmount, nextDueAfterPaymentISO, type BillingNotice } from './billing'
 
 const base: BillingNotice = {
   status: 'upcoming', kind: 'initial', in_trial: true, amount: 50, currency: 'USD', due_on: '2026-11-20',
@@ -76,5 +76,15 @@ describe('billingSummaryBadge', () => {
     expect(billingSummaryBadge({ enabled: true, status: 'upcoming', in_trial: true, next_due_on: '2026-12-31', amount_due: 25, currency: 'USD', days_left: 3, days_overdue: 0 }).label).toBe('Prueba · 3d')
     expect(billingSummaryBadge({ enabled: true, status: 'upcoming', in_trial: false, next_due_on: '2026-12-31', amount_due: 25, currency: 'USD', days_left: 3, days_overdue: 0 }).label).toBe('En 3d')
     expect(billingSummaryBadge({ enabled: true, status: 'ok', in_trial: false, next_due_on: '2027-01-20', amount_due: 30, currency: 'USD', days_left: 23, days_overdue: 0 })).toMatchObject({ label: '20 ene', dotClass: 'bg-success', urgent: false })
+  })
+})
+
+describe('nextDueAfterPaymentISO', () => {
+  it('mantiene el día de cobro y evita cobrar dos veces el mismo mes', () => {
+    expect(nextDueAfterPaymentISO('2026-11-30', '2026-12-23', 'monthly')).toBe('2027-01-30')
+    expect(nextDueAfterPaymentISO('2026-12-30', '2026-12-23', 'monthly')).toBe('2027-01-30')
+    expect(nextDueAfterPaymentISO('2026-12-30', '2027-01-03', 'monthly')).toBe('2027-01-30')
+    expect(nextDueAfterPaymentISO('2026-01-30', '2026-02-25', 'monthly')).toBe('2026-03-30')
+    expect(nextDueAfterPaymentISO('2026-11-30', '2026-11-30', 'none')).toBeNull()
   })
 })

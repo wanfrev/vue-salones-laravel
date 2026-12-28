@@ -10,6 +10,7 @@ import type { BillingPlan, BusinessBillingData } from '../../lib/billing'
 export interface RecordBillingPaymentInput {
   amount?: number | null
   paid_on?: string | null
+  next_due_on?: string | null
   notes?: string | null
 }
 

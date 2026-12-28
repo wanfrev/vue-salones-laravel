@@ -148,7 +148,7 @@ class BillingServiceTest extends TestCase
         $this->assertSame(30.0, $this->svc->amountDue($plan));
         $this->assertNull($this->noticeOn('2026-11-27'));   // ya no está vencido
 
-        $this->svc->recordPayment($this->business, ['amount' => 25], self::ACTOR);
+        $this->svc->recordPayment($this->business, ['amount' => 25, 'paid_on' => '2026-12-20'], self::ACTOR);
         $this->assertSame('2027-01-20', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
         $this->assertSame(25.0, BusinessBillingPayment::where('kind', 'recurring')->first()->amount);
     }
@@ -178,8 +178,8 @@ class BillingServiceTest extends TestCase
     public function test_only_the_last_payment_can_be_undone_and_it_restores_the_due_date(): void
     {
         $this->plan();
-        $first = $this->svc->recordPayment($this->business, [], self::ACTOR);
-        $second = $this->svc->recordPayment($this->business, [], self::ACTOR);
+        $first = $this->svc->recordPayment($this->business, ['paid_on' => '2026-11-20'], self::ACTOR);
+        $second = $this->svc->recordPayment($this->business, ['paid_on' => '2026-12-20'], self::ACTOR);
 
         try {
             $this->svc->undoLastPayment(self::BIZ, $first->id, self::ACTOR);
@@ -251,29 +251,58 @@ class BillingServiceTest extends TestCase
         );
     }
 
-    public function test_multiple_overdue_months_require_each_cycle_and_clear_once_caught_up(): void
+    public function test_late_monthly_payment_advances_to_same_day_of_next_month_instead_of_days_later(): void
     {
         $this->plan([
             'trial_ends_on' => null,
             'initial_amount' => null,
-            'recurring_amount' => 30,
-            'next_due_on' => '2026-10-20',
+            'recurring_amount' => 50,
+            'next_due_on' => '2026-11-30',
             'next_is_initial' => false,
         ]);
 
-        $this->assertSame('overdue', $this->noticeOn('2026-12-28')['status']);
-
-        $this->svc->recordPayment($this->business, ['paid_on' => '2026-12-28'], self::ACTOR);
-        $this->assertSame('2026-11-20', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
-        $this->assertSame('overdue', $this->noticeOn('2026-12-28')['status']);
-
-        $this->svc->recordPayment($this->business, ['paid_on' => '2026-12-28'], self::ACTOR);
-        $this->assertSame('2026-12-20', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
-        $this->assertSame('overdue', $this->noticeOn('2026-12-28')['status']);
-
-        $this->svc->recordPayment($this->business, ['paid_on' => '2026-12-28'], self::ACTOR);
-        $this->assertSame('2027-01-20', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
+        // Caso real (Armonic): cobro de los 30, pagó el 23 de diciembre -> próximo cobro 30 ene 2027.
+        $this->svc->recordPayment($this->business, ['paid_on' => '2026-12-23'], self::ACTOR);
+        $this->assertSame('2027-01-30', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
         $this->assertNull($this->noticeOn('2026-12-28'));
+
+        // Pago anticipado (23 dic cubriendo el 30 dic) -> 30 ene 2027.
+        $this->assertSame(
+            '2027-01-30',
+            $this->svc->nextDueAfterPayment(Carbon::parse('2026-12-30'), Carbon::parse('2026-12-23'), 'monthly')->format('Y-m-d')
+        );
+
+        // Pago apenas 4 días tarde (3 ene cubriendo el 30 dic) -> mantiene 30 ene 2027 (27 días).
+        $this->assertSame(
+            '2027-01-30',
+            $this->svc->nextDueAfterPayment(Carbon::parse('2026-12-30'), Carbon::parse('2027-01-03'), 'monthly')->format('Y-m-d')
+        );
+
+        // Preserva el día 30 cruzando febrero.
+        $this->assertSame(
+            '2026-03-30',
+            $this->svc->nextDueAfterPayment(Carbon::parse('2026-01-30'), Carbon::parse('2026-02-25'), 'monthly')->format('Y-m-d')
+        );
+    }
+
+    public function test_record_payment_respects_explicit_next_due_on_override(): void
+    {
+        $this->plan([
+            'trial_ends_on' => null,
+            'initial_amount' => null,
+            'recurring_amount' => 75,
+            'next_due_on' => '2026-11-30',
+            'next_is_initial' => false,
+        ]);
+
+        $payment = $this->svc->recordPayment($this->business, [
+            'paid_on' => '2026-12-08',
+            'next_due_on' => '2027-01-30',
+        ], self::ACTOR);
+        $this->assertSame('2027-01-30', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
+
+        $this->svc->undoLastPayment(self::BIZ, $payment->id, self::ACTOR);
+        $this->assertSame('2026-11-30', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
     }
 
     public function test_summary_for_covers_none_ok_upcoming_due_today_and_overdue(): void

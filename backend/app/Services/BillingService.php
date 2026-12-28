@@ -182,9 +182,11 @@ class BillingService
     }
 
     /**
-     * Marca como pagado el vencimiento actual y mueve la próxima fecha un ciclo adelante.
+     * Marca como pagado el vencimiento actual y mueve la próxima fecha al siguiente ciclo.
+     * Si el pago se registra tarde o muy cerca del siguiente vencimiento (p. ej. cobro los 30
+     * pagado el 23), avanza al mismo día del próximo mes en vez de dejarlo a pocos días.
      *
-     * @param array{amount?: float|null, paid_on?: string|null, notes?: string|null} $data
+     * @param array{amount?: float|null, paid_on?: string|null, next_due_on?: string|null, notes?: string|null} $data
      */
     public function recordPayment(Business $business, array $data, string $actorId): BusinessBillingPayment
     {
@@ -202,6 +204,7 @@ class BillingService
             }
 
             $covered = $plan->next_due_on->format('Y-m-d');
+            $paidOn = $data['paid_on'] ?? $this->todayFor($business)->format('Y-m-d');
             $isInitial = $plan->next_is_initial && (float) $plan->initial_amount > 0;
 
             $payment = BusinessBillingPayment::create([
@@ -209,14 +212,16 @@ class BillingService
                 'business_id' => $business->id,
                 'amount' => round($amount, 2),
                 'currency' => $plan->currency ?: 'USD',
-                'paid_on' => $data['paid_on'] ?? $this->todayFor($business)->format('Y-m-d'),
+                'paid_on' => $paidOn,
                 'covered_due_on' => $covered,
                 'kind' => $isInitial ? 'initial' : 'recurring',
                 'notes' => $data['notes'] ?? null,
                 'recorded_by' => $actorId,
             ]);
 
-            $plan->next_due_on = $this->advance(Carbon::parse($covered), $plan->cycle)?->format('Y-m-d');
+            $plan->next_due_on = !empty($data['next_due_on'])
+                ? $data['next_due_on']
+                : $this->nextDueAfterPayment(Carbon::parse($covered), Carbon::parse($paidOn), $plan->cycle)?->format('Y-m-d');
             $plan->next_is_initial = false;
             $plan->save();
 
@@ -282,6 +287,33 @@ class BillingService
         $months = BusinessBillingPlan::CYCLE_MONTHS[$cycle] ?? null;
 
         return $months ? $due->copy()->addMonthsNoOverflow($months) : null;
+    }
+
+    /**
+     * Próxima fecha de vencimiento tras registrar un pago.
+     *
+     * Si el siguiente vencimiento cae en el pasado o a menos de 15 días del pago (p. ej.
+     * cobro los 30 pagado el 23), avanza al mismo día del próximo ciclo para no cobrar dos
+     * veces en el mismo mes. Usar `$months * $steps` preserva el día (30 ene → 30 mar).
+     */
+    public function nextDueAfterPayment(Carbon $covered, Carbon $paidOn, string $cycle): ?Carbon
+    {
+        $months = BusinessBillingPlan::CYCLE_MONTHS[$cycle] ?? null;
+        if (!$months) {
+            return null;
+        }
+
+        $coveredDay = $covered->copy()->startOfDay();
+        $paidDay = $paidOn->copy()->startOfDay();
+        $steps = 1;
+        $next = $coveredDay->copy()->addMonthsNoOverflow($months);
+
+        while ($next->lte($paidDay) || ($cycle === 'monthly' && (int) round($paidDay->diffInDays($next, false)) < 15)) {
+            $steps++;
+            $next = $coveredDay->copy()->addMonthsNoOverflow($months * $steps);
+        }
+
+        return $next;
     }
 
     /** @param array<string, mixed> $metadata */
