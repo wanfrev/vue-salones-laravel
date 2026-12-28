@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonthsISO, billingDismissKey, billingNoticeText, formatBillingAmount, type BillingNotice } from './billing'
+import { addMonthsISO, billingDismissKey, billingDueState, billingNoticeText, formatBillingAmount, type BillingNotice } from './billing'
 
 const base: BillingNotice = {
   status: 'upcoming', kind: 'initial', in_trial: true, amount: 50, currency: 'USD', due_on: '2026-11-20',
@@ -54,5 +54,14 @@ describe('billingDismissKey', () => {
     const k = billingDismissKey('b1', base, '2026-11-15')
     expect(billingDismissKey('b1', base, '2026-11-17')).not.toBe(k)
     expect(billingDismissKey('b1', { ...base, due_on: '2026-12-20' }, '2026-11-15')).not.toBe(k)
+  })
+})
+
+describe('billingDueState', () => {
+  it('detecta vencido, vence hoy y al día a través de cambios de mes y año', () => {
+    expect(billingDueState('2026-12-20', '2026-12-28')).toEqual({ status: 'overdue', days: 8 })
+    expect(billingDueState('2026-12-28', '2026-12-28')).toEqual({ status: 'due_today', days: 0 })
+    expect(billingDueState('2027-01-20', '2026-12-28')).toEqual({ status: 'upcoming', days: 23 })
+    expect(billingDueState('2026-02-28', '2026-03-01')).toEqual({ status: 'overdue', days: 1 })
   })
 })

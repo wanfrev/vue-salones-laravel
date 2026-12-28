@@ -92,6 +92,26 @@ export function addMonthsISO(iso: string, months: number): string {
   return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}`
 }
 
+/** Diferencia en días calendario (`toISO - fromISO`) en UTC para evitar desfases por cambio de hora. */
+export function diffDaysISO(fromISO: string, toISO: string): number {
+  const [fy, fm, fd] = fromISO.split('-').map(Number)
+  const [ty, tm, td] = toISO.split('-').map(Number)
+  const fromUtc = Date.UTC(fy, fm - 1, fd)
+  const toUtc = Date.UTC(ty, tm - 1, td)
+  return Math.round((toUtc - fromUtc) / 86_400_000)
+}
+
+/** Estado del próximo vencimiento respecto a hoy (para insignias en Superadmin). */
+export function billingDueState(
+  dueOn: string,
+  today: string,
+): { status: 'overdue' | 'due_today' | 'upcoming'; days: number } {
+  const diff = diffDaysISO(today, dueOn)
+  if (diff < 0) return { status: 'overdue', days: -diff }
+  if (diff === 0) return { status: 'due_today', days: 0 }
+  return { status: 'upcoming', days: diff }
+}
+
 function daysText(n: number): string {
   return n === 1 ? '1 día' : `${n} días`
 }

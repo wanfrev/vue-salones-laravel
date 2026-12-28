@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted } from 'vue'
+import { onUnmounted, watch } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { echoClient } from '../../lib/echo'
 import { useAuthStore } from '../../store/auth'
@@ -62,6 +62,7 @@ export function useRealtime() {
       employee_balance: ['employee-balance', 'employee-earnings'],
       daily_report: ['daily-reports'],
       daily_reports: ['daily-reports'],
+      billing_plan: ['billing-notice'],
       // Módulo clínico (nicho psicologia): el nombre de la entidad difiere de la clave de query.
       clinical_intake: ['clinical-intake'],
       clinical_session_note: ['clinical-session-notes', 'clinical-case-notes', 'clinical-joint-notes', 'clinical-follow-up'],
@@ -83,27 +84,44 @@ export function useRealtime() {
   }
 
   let channel: any = null
+  let subscribedBizId: string | null = null
 
-  onMounted(() => {
-    const bizId = authStore.businessId
-    if (!bizId) return
-
-    try {
-      channel = echoClient
-        .private(`business.${bizId}`)
-        .listen('.entity.changed', (payload: EntityChangedPayload) => {
-          handleEntityChange(payload)
-        })
-    } catch (e) {
-      console.warn('[Realtime] Failed to subscribe to channel:', e)
+  const leaveCurrentChannel = () => {
+    if (channel && subscribedBizId) {
+      echoClient.leave(`business.${subscribedBizId}`)
     }
-  })
+    channel = null
+    subscribedBizId = null
+  }
+
+  watch(
+    () => authStore.businessId,
+    (bizId) => {
+      if (bizId === subscribedBizId) return
+      leaveCurrentChannel()
+      if (!bizId) return
+
+      try {
+        subscribedBizId = bizId
+        channel = echoClient
+          .private(`business.${bizId}`)
+          .listen('.entity.changed', (payload: EntityChangedPayload) => {
+            handleEntityChange(payload)
+          })
+      } catch (e) {
+        subscribedBizId = null
+        console.warn('[Realtime] Failed to subscribe to channel:', e)
+      }
+    },
+    { immediate: true },
+  )
 
   onUnmounted(() => {
-    if (channel) {
-      echoClient.leave(`business.${authStore.businessId}`)
-      channel = null
+    if (debounceTimer) {
+      clearTimeout(debounceTimer)
+      debounceTimer = null
     }
+    leaveCurrentChannel()
   })
 
   return { handleEntityChange }

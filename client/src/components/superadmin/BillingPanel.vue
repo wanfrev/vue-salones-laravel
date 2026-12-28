@@ -109,11 +109,11 @@
           </li>
         </ul>
         <p v-else class="text-xs text-text-muted">Configura la próxima fecha y un monto para ver el calendario de cobros.</p>
-        <p class="mt-3 text-[11px] text-text-muted">
-          <b class="text-text-secondary">Hoy el admin ve:</b>
-          {{ data?.notice_today ? billingNoticeText(data.notice_today).title : 'ningún aviso' }}
-          <span v-if="isDirty">(según lo guardado)</span>
-        </p>
+        <div class="mt-3 rounded-xl border px-3 py-2 text-[11px]" :class="adminNoticeStatus.cls">
+          <span class="font-semibold">Hoy el admin ve:</span>
+          {{ adminNoticeStatus.text }}
+          <span v-if="isDirty" class="opacity-80"> (según lo guardado)</span>
+        </div>
       </section>
 
       <BillingPaymentsCard
@@ -188,6 +188,21 @@ function startTrial() {
   const end = addMonthsISO(today, 1)
   form.value = { ...form.value, enabled: true, trial_ends_on: end, next_due_on: end, next_is_initial: true }
 }
+
+/** Estado visual claro de lo que el admin del negocio ve hoy según lo guardado en el servidor. */
+const adminNoticeStatus = computed(() => {
+  const n = data.value?.notice_today ?? null
+  if (n) {
+    const text = billingNoticeText(n).title
+    if (n.status === 'overdue') return { text, cls: 'border-danger/30 bg-danger/10 text-danger' }
+    if (n.status === 'due_today') return { text, cls: 'border-warning/30 bg-warning/10 text-warning' }
+    return { text, cls: 'border-primary/30 bg-primary-light/70 text-primary-dark' }
+  }
+  if (data.value?.plan?.enabled) {
+    return { text: 'ningún aviso (al día)', cls: 'border-success/30 bg-success/10 text-success' }
+  }
+  return { text: 'ningún aviso (avisos desactivados)', cls: 'border-border-subtle bg-bg-secondary/60 text-text-muted' }
+})
 
 /** Los próximos 4 cobros según el formulario (lo mismo que hará el servidor al marcar pagos). */
 const schedule = computed(() => {

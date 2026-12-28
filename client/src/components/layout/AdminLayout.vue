@@ -105,12 +105,15 @@ import GlobalLoading from '../common/GlobalLoading.vue'
 import DailyExchangeRateModal from '../common/DailyExchangeRateModal.vue'
 import BillingNoticeBanner from './BillingNoticeBanner.vue'
 import { useBusinessStore } from '../../store/business'
+import { useRealtime } from '../../composables/realtime/useRealtime'
 import { getInitials } from '../../lib/formatters'
 
 const { logout, loading, authStore } = useAuth()
 const themeStore = useThemeStore()
 const businessStore = useBusinessStore()
 const queryClient = useQueryClient()
+
+useRealtime()
 
 const isSidebarOpen = ref(false)
 const profileOpen = ref(false)
