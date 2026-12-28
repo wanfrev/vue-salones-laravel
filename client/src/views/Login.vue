@@ -1,84 +1,99 @@
 <template>
-  <div class="login-page relative flex min-h-screen w-full items-center overflow-hidden bg-bg-secondary">
-    <!-- Full-bleed background image, faded out toward the form side -->
-    <div
-      class="login-image pointer-events-none absolute inset-0"
-      :style="{ '--login-image': `url('${loginBackground}')` }"
-      aria-hidden="true"
-    ></div>
+  <div class="login-page relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-bg px-5 py-6 sm:px-8 sm:py-8">
+    <!-- Refined ambient sage aura (no repeating wallpaper, zero neon) -->
+    <div class="login-aura pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-    <!-- Form — nudged off the left edge from lg up, so the image/blend reads
-         as roughly half the screen instead of a thin right-hand strip. -->
-    <div class="login-form relative z-10 flex w-full flex-col px-5 py-8 sm:px-10 sm:py-12 md:px-14 lg:w-[420px] lg:px-0 lg:py-14 lg:ml-[6vw] xl:w-[480px] xl:ml-[8vw] 2xl:w-[560px] 2xl:ml-[10vw]">
-      <img :src="lumaLogo" alt="Luma" class="h-10 w-auto self-start object-contain sm:h-12 lg:h-14" />
+    <!-- Discrete top-right theme toggle -->
+    <div class="relative z-10 flex items-center justify-end">
+      <button
+        type="button"
+        class="rounded-xl border border-border-subtle bg-surface/60 p-2 text-text-muted backdrop-blur-sm transition-theme hover:border-border hover:text-text"
+        :aria-label="themeStore.isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        :title="themeStore.isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        @click="toggleTheme"
+      >
+        <svg v-if="themeStore.isDark" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+        </svg>
+        <svg v-else class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+        </svg>
+      </button>
+    </div>
 
-      <div class="flex flex-1 flex-col justify-center py-8 sm:py-10 lg:py-8">
-        <h1 class="font-luxe text-[1.75rem] leading-tight text-text sm:text-[2rem]">Bienvenido</h1>
-        <p class="mt-1.5 text-sm text-text-muted">Inicia sesión para gestionar tu negocio.</p>
-
-        <form class="mt-8 space-y-5" @submit.prevent="submitLogin">
-          <div>
-            <label for="email" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-text-secondary">Correo electrónico</label>
-            <div class="relative">
-              <LetterIcon class="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-text-muted" />
-              <input
-                id="email"
-                v-model="email"
-                type="email"
-                autocomplete="email"
-                placeholder="tu@correo.com"
-                class="w-full rounded-2xl border border-border bg-surface/80 py-3.5 pl-11 pr-4 text-sm text-text outline-none backdrop-blur-sm transition-theme placeholder:text-text-muted/70 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/10"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label for="password" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-text-secondary">Contraseña</label>
-            <div class="relative">
-              <LockKeyholeMinimalisticIcon class="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-text-muted" />
-              <input
-                id="password"
-                v-model="password"
-                :type="showPassword ? 'text' : 'password'"
-                autocomplete="current-password"
-                placeholder="••••••••"
-                class="w-full rounded-2xl border border-border bg-surface/80 py-3.5 pl-11 pr-12 text-sm text-text outline-none backdrop-blur-sm transition-theme placeholder:text-text-muted/70 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/10"
-              />
-              <button
-                type="button"
-                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-muted transition-theme hover:text-text"
-                :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                @click="showPassword = !showPassword"
-              >
-                <EyeClosedIcon v-if="showPassword" class="h-4.5 w-4.5" />
-                <EyeIcon v-else class="h-4.5 w-4.5" />
-              </button>
-            </div>
-          </div>
-
-          <div v-if="validationError || errorMessage" class="flex items-start gap-2 rounded-2xl border border-danger/20 bg-danger-light px-3.5 py-2.5">
-            <DangerTriangleIcon class="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-            <p class="text-xs font-medium text-danger">{{ validationError || errorMessage }}</p>
-          </div>
-
-          <button
-            type="submit"
-            :disabled="loading"
-            class="flex w-full items-center justify-center gap-2 rounded-full bg-text px-4 py-3.5 text-sm font-semibold text-text-inverse shadow-lg shadow-text/10 transition-theme hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <svg v-if="loading" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            {{ loading ? 'Ingresando…' : 'Iniciar sesión' }}
-          </button>
-        </form>
+    <!-- Centered minimal form — no outer card -->
+    <div class="login-form relative z-10 mx-auto my-auto flex w-full max-w-[400px] flex-col py-8 sm:py-10">
+      <div class="text-center">
+        <img :src="lumaLogo" alt="Luma" class="mx-auto h-11 w-auto object-contain sm:h-12" />
+        <div class="mx-auto my-6 h-px w-10 bg-border"></div>
+        <h1 class="font-luxe text-[1.85rem] uppercase leading-tight text-text sm:text-[2.1rem]">Bienvenido</h1>
+        <p class="mt-2 text-sm text-text-muted">Inicia sesión para gestionar tu negocio.</p>
       </div>
 
-      <div class="border-t border-border-subtle pt-5">
+      <form class="mt-8 space-y-4" @submit.prevent="submitLogin">
+        <div>
+          <label for="email" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.09em] text-text-secondary">Correo electrónico</label>
+          <div class="relative">
+            <LetterIcon class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-text-muted" />
+            <input
+              id="email"
+              v-model="email"
+              type="email"
+              autocomplete="email"
+              placeholder="tu@correo.com"
+              class="w-full rounded-xl border border-border bg-surface/85 py-3 pl-11 pr-4 text-sm text-text outline-none backdrop-blur-sm transition-theme placeholder:text-text-muted/75 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/15"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="password" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.09em] text-text-secondary">Contraseña</label>
+          <div class="relative">
+            <LockKeyholeMinimalisticIcon class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-text-muted" />
+            <input
+              id="password"
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full rounded-xl border border-border bg-surface/85 py-3 pl-11 pr-12 text-sm text-text outline-none backdrop-blur-sm transition-theme placeholder:text-text-muted/75 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/15"
+            />
+            <button
+              type="button"
+              class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-lg p-1 text-text-muted transition-theme hover:text-text"
+              :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              @click="showPassword = !showPassword"
+            >
+              <EyeClosedIcon v-if="showPassword" class="h-4 w-4" />
+              <EyeIcon v-else class="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <div v-if="validationError || errorMessage" class="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger-light px-3.5 py-2.5">
+          <DangerTriangleIcon class="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+          <p class="text-xs font-medium text-danger">{{ validationError || errorMessage }}</p>
+        </div>
+
+        <button
+          type="submit"
+          :disabled="loading"
+          class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-text px-4 py-3 text-sm font-semibold text-text-inverse shadow-lg shadow-text/10 transition-theme hover:opacity-90 active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <svg v-if="loading" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          {{ loading ? 'Ingresando…' : 'Iniciar sesión' }}
+        </button>
+      </form>
+
+      <div class="mt-8 border-t border-border-subtle pt-5 text-center">
         <p class="text-xs text-text-muted">¿Problemas para acceder? Contacta a tu administrador.</p>
       </div>
     </div>
+
+    <div class="h-3" aria-hidden="true"></div>
   </div>
 </template>
 
@@ -98,7 +113,6 @@ import {
 } from '@solar-icons/vue/linear'
 import lumaLogoLight from '../assets/Luma.svg'
 import lumaLogoDark from '../assets/Luma blanco.svg'
-import loginBackground from '../assets/Fondo.jpg'
 
 const router = useRouter()
 const { loading, errorMessage, login, authStore } = useAuth()
@@ -110,6 +124,10 @@ const password = ref('')
 const showPassword = ref(false)
 const validationError = ref('')
 const lumaLogo = computed(() => (themeStore.isDark ? lumaLogoDark : lumaLogoLight))
+
+const toggleTheme = () => {
+  themeStore.setMode(themeStore.isDark ? 'light' : 'dark')
+}
 
 const submitLogin = async () => {
   if (!email.value.trim() || !password.value.trim()) {
@@ -148,72 +166,35 @@ const submitLogin = async () => {
 <style scoped>
 .font-luxe {
   font-family: 'LaLuxes', var(--font-sans);
+  /* Prevents decorative D/O kerning overlap in "BIENVENIDO" */
+  letter-spacing: 0.055em;
+  font-kerning: none;
 }
 
-/*
- * Full-bleed background, masked (not overlaid) so it dissolves straight into
- * bg-bg-secondary behind the form — no color to keep in sync across themes.
- * Stops are tuned so the image reaches full presence by the horizontal
- * midpoint of the screen (a ~50/50 balance) instead of living only in a
- * narrow strip on the far right.
- */
-.login-image {
-  background-image: var(--login-image);
-  background-size: cover;
-  background-position: center;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    transparent 12%,
-    rgba(0, 0, 0, 0.4) 28%,
-    rgba(0, 0, 0, 0.85) 42%,
-    #000 50%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    transparent 12%,
-    rgba(0, 0, 0, 0.4) 28%,
-    rgba(0, 0, 0, 0.85) 42%,
-    #000 50%
-  );
+/* Soft, noticeable ambient sage aura calibrated for light & dark themes (natural, zero neon). */
+.login-aura {
+  background:
+    radial-gradient(ellipse 760px 480px at 50% 42%, rgba(123, 146, 121, 0.28) 0%, rgba(123, 146, 121, 0.08) 46%, transparent 74%),
+    radial-gradient(ellipse 560px 380px at 82% 84%, rgba(164, 184, 160, 0.30) 0%, transparent 72%),
+    radial-gradient(ellipse 460px 320px at 18% 18%, rgba(123, 146, 121, 0.14) 0%, transparent 70%);
 }
 
-/* Below lg the two-column balance has no room to work with, so the form
- * takes the full width and the image drops to a faint full-width backdrop
- * instead of fighting the inputs for contrast. */
-@media (max-width: 1023px) {
-  .login-image {
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.65) 55%, #000 100%);
-    mask-image: linear-gradient(to right, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.65) 55%, #000 100%);
-    opacity: 0.75;
-  }
+.dark .login-aura {
+  background:
+    radial-gradient(ellipse 760px 480px at 50% 40%, rgba(143, 164, 140, 0.25) 0%, rgba(114, 138, 111, 0.09) 48%, transparent 75%),
+    radial-gradient(ellipse 580px 380px at 82% 86%, rgba(102, 126, 99, 0.18) 0%, transparent 72%),
+    radial-gradient(ellipse 460px 320px at 16% 18%, rgba(143, 164, 140, 0.12) 0%, transparent 70%);
 }
 
-@media (max-width: 639px) {
-  .login-image {
-    opacity: 0.6;
-  }
-}
-
-/* The sage pattern is far brighter than the dark page; tone it down to match.
- * Plain descendant selector, not :global(.dark) — the latter swallows the rest
- * of the selector and leaks the filter onto the whole page. */
-.dark .login-image {
-  filter: brightness(0.55) saturate(0.85);
-}
-
-/* Landscape phones / short viewports: min-h-screen + centered content can
- * push the footer line off-screen before the user scrolls. Tighten vertical
- * rhythm instead of relying on scroll alone. */
+/* Landscape phones / short viewports: keep full form and footer comfortably framed. */
 @media (max-height: 640px) {
-  .login-form {
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
+  .login-page {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
   }
-  .login-form > div:nth-child(2) {
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
+  .login-form {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
   }
 }
 </style>
