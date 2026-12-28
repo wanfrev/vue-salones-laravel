@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Events\EntityChanged;
 use App\Models\Business;
 use App\Models\BusinessBillingPayment;
 use App\Models\BusinessBillingPlan;
 use App\Services\BillingService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\TestCase;
@@ -202,5 +204,105 @@ class BillingServiceTest extends TestCase
         $plan = $this->plan(['remind_days_before' => [1, 7, 3, 7, 0]]);
 
         $this->assertSame([7, 3, 1], $plan->remind_days_before);
+    }
+
+    public function test_trial_notice_shows_in_trial_even_without_separate_initial_amount(): void
+    {
+        $this->plan([
+            'trial_ends_on' => '2026-11-20',
+            'initial_amount' => null,
+            'recurring_amount' => 30,
+            'next_is_initial' => true,
+        ]);
+
+        $notice = $this->noticeOn('2026-11-15');
+        $this->assertNotNull($notice);
+        $this->assertSame('upcoming', $notice['status']);
+        $this->assertSame('recurring', $notice['kind']);
+        $this->assertTrue($notice['in_trial']);
+        $this->assertSame(30.0, $notice['amount']);
+
+        $this->svc->recordPayment($this->business, ['paid_on' => '2026-11-19'], self::ACTOR);
+        $this->assertNull($this->noticeOn('2026-11-20'));
+        $nextNotice = $this->noticeOn('2026-12-15');
+        $this->assertNotNull($nextNotice);
+        $this->assertFalse($nextNotice['in_trial']);
+    }
+
+    public function test_billing_mutations_broadcast_entity_changed(): void
+    {
+        Event::fake([EntityChanged::class]);
+
+        $plan = $this->plan();
+        Event::assertDispatched(EntityChanged::class, fn (EntityChanged $e) =>
+            $e->businessId === self::BIZ && $e->entity === 'billing_plan' && $e->action === 'updated' && $e->entityId === $plan->id
+        );
+
+        Event::fake([EntityChanged::class]);
+        $payment = $this->svc->recordPayment($this->business, ['paid_on' => '2026-11-20'], self::ACTOR);
+        Event::assertDispatched(EntityChanged::class, fn (EntityChanged $e) =>
+            $e->businessId === self::BIZ && $e->entity === 'billing_plan' && $e->action === 'updated' && $e->entityId === $plan->id
+        );
+
+        Event::fake([EntityChanged::class]);
+        $this->svc->undoLastPayment(self::BIZ, $payment->id, self::ACTOR);
+        Event::assertDispatched(EntityChanged::class, fn (EntityChanged $e) =>
+            $e->businessId === self::BIZ && $e->entity === 'billing_plan' && $e->action === 'updated' && $e->entityId === $plan->id
+        );
+    }
+
+    public function test_multiple_overdue_months_require_each_cycle_and_clear_once_caught_up(): void
+    {
+        $this->plan([
+            'trial_ends_on' => null,
+            'initial_amount' => null,
+            'recurring_amount' => 30,
+            'next_due_on' => '2026-10-20',
+            'next_is_initial' => false,
+        ]);
+
+        $this->assertSame('overdue', $this->noticeOn('2026-12-28')['status']);
+
+        $this->svc->recordPayment($this->business, ['paid_on' => '2026-12-28'], self::ACTOR);
+        $this->assertSame('2026-11-20', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
+        $this->assertSame('overdue', $this->noticeOn('2026-12-28')['status']);
+
+        $this->svc->recordPayment($this->business, ['paid_on' => '2026-12-28'], self::ACTOR);
+        $this->assertSame('2026-12-20', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
+        $this->assertSame('overdue', $this->noticeOn('2026-12-28')['status']);
+
+        $this->svc->recordPayment($this->business, ['paid_on' => '2026-12-28'], self::ACTOR);
+        $this->assertSame('2027-01-20', $this->svc->planFor(self::BIZ)->next_due_on->format('Y-m-d'));
+        $this->assertNull($this->noticeOn('2026-12-28'));
+    }
+
+    public function test_summary_for_covers_none_ok_upcoming_due_today_and_overdue(): void
+    {
+        $none = $this->svc->summaryFor($this->business, null, Carbon::parse('2026-11-10', 'America/Caracas'));
+        $this->assertSame('none', $none['status']);
+        $this->assertFalse($none['enabled']);
+
+        $plan = $this->plan(); // trial_ends_on 2026-11-20, remind [5, 3]
+        $disabled = $this->plan(['enabled' => false]);
+        $this->assertSame('none', $this->svc->summaryFor($this->business, $disabled, Carbon::parse('2026-11-20', 'America/Caracas'))['status']);
+
+        $plan = $this->plan(['enabled' => true]);
+        $ok = $this->svc->summaryFor($this->business, $plan, Carbon::parse('2026-11-10', 'America/Caracas'));
+        $this->assertSame('ok', $ok['status']);
+        $this->assertTrue($ok['in_trial']);
+        $this->assertSame(10, $ok['days_left']);
+
+        $upcoming = $this->svc->summaryFor($this->business, $plan, Carbon::parse('2026-11-15', 'America/Caracas'));
+        $this->assertSame('upcoming', $upcoming['status']);
+        $this->assertTrue($upcoming['in_trial']);
+        $this->assertSame(5, $upcoming['days_left']);
+
+        $dueToday = $this->svc->summaryFor($this->business, $plan, Carbon::parse('2026-11-20', 'America/Caracas'));
+        $this->assertSame('due_today', $dueToday['status']);
+        $this->assertSame(0, $dueToday['days_left']);
+
+        $overdue = $this->svc->summaryFor($this->business, $plan, Carbon::parse('2026-11-24', 'America/Caracas'));
+        $this->assertSame('overdue', $overdue['status']);
+        $this->assertSame(4, $overdue['days_overdue']);
     }
 }

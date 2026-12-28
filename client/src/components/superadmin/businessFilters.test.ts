@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countByNiche, countByStatus, filterBusinesses, sortBusinesses, type ListedBusiness } from './businessFilters'
+import { countByNiche, countByStatus, countDueBusinesses, filterBusinesses, needsBillingAttention, sortBusinesses, type ListedBusiness } from './businessFilters'
 
 const biz = (over: Partial<ListedBusiness> & { id: string; name: string }): ListedBusiness => ({
   slug: over.name.toLowerCase().replace(/\s+/g, '-'),
@@ -73,5 +73,20 @@ describe('counts', () => {
       { niche: 'spa', count: 1 },
       { niche: 'staffing', count: 1 },
     ])
+  })
+
+  it('filters and counts businesses needing billing attention', () => {
+    const withBilling: ListedBusiness[] = [
+      biz({ id: 'a', name: 'Debe', billing_summary: { enabled: true, status: 'overdue', in_trial: false, next_due_on: '2026-12-20', amount_due: 30, currency: 'USD', days_left: 0, days_overdue: 8 } }),
+      biz({ id: 'b', name: 'Hoy', billing_summary: { enabled: true, status: 'due_today', in_trial: false, next_due_on: '2026-12-28', amount_due: 30, currency: 'USD', days_left: 0, days_overdue: 0 } }),
+      biz({ id: 'c', name: 'Prueba', billing_summary: { enabled: true, status: 'upcoming', in_trial: true, next_due_on: '2026-12-31', amount_due: 25, currency: 'USD', days_left: 3, days_overdue: 0 } }),
+      biz({ id: 'd', name: 'Al día', billing_summary: { enabled: true, status: 'ok', in_trial: false, next_due_on: '2027-01-20', amount_due: 30, currency: 'USD', days_left: 23, days_overdue: 0 } }),
+      biz({ id: 'e', name: 'Borrado', deleted_at: '2026-12-01T00:00:00Z', billing_summary: { enabled: true, status: 'overdue', in_trial: false, next_due_on: '2026-12-01', amount_due: 30, currency: 'USD', days_left: 0, days_overdue: 27 } }),
+    ]
+    expect(needsBillingAttention(withBilling[0])).toBe(true)
+    expect(needsBillingAttention(withBilling[3])).toBe(false)
+    expect(needsBillingAttention(withBilling[4])).toBe(false)
+    expect(countDueBusinesses(withBilling)).toBe(3)
+    expect(ids(filterBusinesses(withBilling, f({ status: 'due' })))).toEqual(['a', 'b', 'c'])
   })
 })

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Business extends Model
 {
@@ -61,6 +62,11 @@ class Business extends Model
     public function whatsappInstances(): HasMany
     {
         return $this->hasMany(WhatsAppInstance::class);
+    }
+
+    public function billingPlan(): HasOne
+    {
+        return $this->hasOne(BusinessBillingPlan::class);
     }
 
     public function catalogMediaUrl(string $type): ?string

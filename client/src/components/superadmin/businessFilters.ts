@@ -3,6 +3,8 @@
  * wires inputs to it — and so the rules (what "Activos" means, how ties are sorted) are tested.
  */
 
+import type { BusinessBillingSummary } from '../../lib/billing'
+
 export interface ListedBusiness {
   id: string
   name: string
@@ -10,10 +12,11 @@ export interface ListedBusiness {
   niche_type?: string | null
   active: boolean
   deleted_at?: string | null
+  billing_summary?: BusinessBillingSummary | null
   created_at: string
 }
 
-export type StatusFilter = 'all' | 'active' | 'inactive' | 'deleted'
+export type StatusFilter = 'all' | 'due' | 'active' | 'inactive' | 'deleted'
 export type SortKey = 'recent' | 'oldest' | 'name' | 'niche'
 
 export interface BusinessFilters {
@@ -28,10 +31,21 @@ export const nicheOf = (b: ListedBusiness): string => b.niche_type || NO_NICHE
 
 const normalize = (s: string) => s.trim().toLowerCase()
 
+/** Verdadero si el negocio está vivo y hoy tiene cobro vencido, que vence hoy o aviso próximo. */
+export function needsBillingAttention(b: ListedBusiness): boolean {
+  if (b.deleted_at) return false
+  const s = b.billing_summary?.status
+  return s === 'overdue' || s === 'due_today' || s === 'upcoming'
+}
+
+export const countDueBusinesses = (list: ListedBusiness[]): number =>
+  list.filter(needsBillingAttention).length
+
 /** A business counts as "Activo"/"Inactivo" only while it hasn't been deleted. */
 export function matchesStatus(b: ListedBusiness, status: StatusFilter): boolean {
   switch (status) {
     case 'all': return !b.deleted_at
+    case 'due': return needsBillingAttention(b)
     case 'active': return !b.deleted_at && b.active
     case 'inactive': return !b.deleted_at && !b.active
     case 'deleted': return !!b.deleted_at

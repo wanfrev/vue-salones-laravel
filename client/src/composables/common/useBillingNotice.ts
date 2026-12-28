@@ -28,8 +28,12 @@ export function useBillingNotice() {
     queryKey: computed(() => ['billing-notice', businessId.value] as const),
     queryFn: () => apiRequest<BillingNotice | null>('GET', '/billing/notice'),
     enabled: computed(() => isAdmin.value && !!businessId.value),
-    // Cambia como mucho una vez al día (o cuando el superadmin marca un pago): no hace falta más.
-    staleTime: 10 * 60 * 1000,
+    // Siempre fresco al enfocar, reconectar o cambiar el plan/pago (invalidation vía WebSocket);
+    // el intervalo de 5 min cubre pestañas PWA abiertas si se cae el socket o cruza la medianoche.
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchInterval: 5 * 60 * 1000,
     retry: false,
   })
 

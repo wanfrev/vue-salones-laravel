@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\EntityChanged;
 use App\Models\Business;
 use App\Models\BusinessBillingPayment;
 use App\Models\BusinessBillingPlan;
@@ -78,7 +79,7 @@ class BillingService
         return [
             'status' => $status,
             'kind' => $isInitial ? 'initial' : 'recurring',
-            'in_trial' => $isInitial && $plan->trial_ends_on !== null && $today->lte(
+            'in_trial' => $plan->next_is_initial && $plan->trial_ends_on !== null && $today->lte(
                 Carbon::parse($plan->trial_ends_on->format('Y-m-d'), $today->getTimezone())
             ),
             'amount' => round($amount, 2),
@@ -90,6 +91,48 @@ class BillingService
             'payment_instructions' => $plan->payment_instructions,
             'custom_message' => $plan->custom_message,
             'dismissible' => $status !== 'overdue',
+        ];
+    }
+
+    /**
+     * Resumen liviano del cobro para la lista maestra del superadmin (sin textos largos ni pagos).
+     *
+     * @return array<string, mixed>
+     */
+    public function summaryFor(Business $business, ?BusinessBillingPlan $plan = null, ?Carbon $today = null): array
+    {
+        $amount = $plan ? $this->amountDue($plan) : null;
+        if (!$plan || !$plan->enabled || !$plan->next_due_on || $amount === null) {
+            return [
+                'enabled' => (bool) ($plan?->enabled ?? false),
+                'status' => 'none',
+                'in_trial' => false,
+                'next_due_on' => $plan?->next_due_on?->format('Y-m-d'),
+                'amount_due' => $amount !== null ? round($amount, 2) : null,
+                'currency' => $plan?->currency ?: 'USD',
+                'days_left' => 0,
+                'days_overdue' => 0,
+            ];
+        }
+
+        $today ??= $this->todayFor($business);
+        $due = Carbon::parse($plan->next_due_on->format('Y-m-d'), $today->getTimezone())->startOfDay();
+        $daysLeft = (int) round($today->diffInDays($due, false));
+        $inTrial = $plan->next_is_initial && $plan->trial_ends_on !== null && $today->lte(
+            Carbon::parse($plan->trial_ends_on->format('Y-m-d'), $today->getTimezone())
+        );
+        $notice = $this->noticeFor($business, $plan, $today);
+        $status = $daysLeft < 0 ? 'overdue' : ($daysLeft === 0 ? 'due_today' : ($notice !== null ? 'upcoming' : 'ok'));
+
+        return [
+            'enabled' => true,
+            'status' => $status,
+            'in_trial' => $inTrial,
+            'next_due_on' => $due->format('Y-m-d'),
+            'amount_due' => round($amount, 2),
+            'currency' => $plan->currency ?: 'USD',
+            'days_left' => max($daysLeft, 0),
+            'days_overdue' => max(-$daysLeft, 0),
         ];
     }
 
@@ -133,6 +176,8 @@ class BillingService
             'amount_due' => $this->amountDue($plan),
         ]);
 
+        EntityChanged::safe($businessId, 'billing_plan', 'updated', $plan->id);
+
         return $plan->refresh();
     }
 
@@ -143,7 +188,7 @@ class BillingService
      */
     public function recordPayment(Business $business, array $data, string $actorId): BusinessBillingPayment
     {
-        return DB::transaction(function () use ($business, $data, $actorId) {
+        [$payment, $planId] = DB::transaction(function () use ($business, $data, $actorId) {
             $plan = BusinessBillingPlan::where('business_id', $business->id)->lockForUpdate()->first();
             if (!$plan || !$plan->next_due_on) {
                 throw new RuntimeException('Este negocio no tiene un pago pendiente configurado.');
@@ -182,8 +227,12 @@ class BillingService
                 'next_due_on' => $plan->next_due_on?->format('Y-m-d'),
             ]);
 
-            return $payment;
+            return [$payment, $plan->id];
         });
+
+        EntityChanged::safe($business->id, 'billing_plan', 'updated', $planId);
+
+        return $payment;
     }
 
     /**
@@ -193,7 +242,7 @@ class BillingService
      */
     public function undoLastPayment(string $businessId, string $paymentId, string $actorId): void
     {
-        DB::transaction(function () use ($businessId, $paymentId, $actorId) {
+        $planId = DB::transaction(function () use ($businessId, $paymentId, $actorId) {
             $plan = BusinessBillingPlan::where('business_id', $businessId)->lockForUpdate()->first();
             $last = $this->latestPayments($businessId)->first();
 
@@ -210,7 +259,11 @@ class BillingService
                 'amount' => $last->amount,
                 'covered_due_on' => $last->covered_due_on->format('Y-m-d'),
             ]);
+
+            return $plan->id;
         });
+
+        EntityChanged::safe($businessId, 'billing_plan', 'updated', $planId);
     }
 
     /**

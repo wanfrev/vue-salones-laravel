@@ -6,10 +6,15 @@
     </p>
 
     <div v-if="canRecord" class="mb-4 rounded-xl border border-border-subtle bg-bg-secondary/40 p-3">
-      <p class="mb-2 text-xs font-semibold text-text">
-        Registrar pago del {{ formatDateHuman(nextDueOn!) }}
-        <span class="font-normal text-text-muted">· {{ isInitial ? 'primer pago' : 'pago recurrente' }}</span>
-      </p>
+      <div class="mb-2 flex flex-wrap items-center gap-2">
+        <p class="text-xs font-semibold text-text">
+          Registrar pago del {{ formatDateHuman(nextDueOn!) }}
+          <span class="font-normal text-text-muted">· {{ isInitial ? 'primer pago' : 'pago recurrente' }}</span>
+        </p>
+        <span v-if="dueBadge" class="rounded-full px-2 py-0.5 text-[10px] font-bold" :class="dueBadge.cls">
+          {{ dueBadge.label }}
+        </span>
+      </div>
       <div class="grid gap-2 sm:grid-cols-3">
         <label class="block">
           <span class="mb-1 block text-[11px] font-semibold text-text-muted">Monto ({{ currency }})</span>
@@ -62,7 +67,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { formatDateHuman } from '../../lib/formatters'
-import { formatBillingAmount, type BillingCurrency, type BillingPayment } from '../../lib/billing'
+import { billingDueState, formatBillingAmount, type BillingCurrency, type BillingPayment } from '../../lib/billing'
 import type { RecordBillingPaymentInput } from '../../composables/superadmin/useBusinessBilling'
 
 const props = defineProps<{
@@ -86,6 +91,18 @@ const emit = defineEmits<{
 const inputClass = 'w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/10'
 
 const canRecord = computed(() => !!props.nextDueOn)
+const dueBadge = computed(() => {
+  if (!props.nextDueOn || !props.today) return null
+  const state = billingDueState(props.nextDueOn, props.today)
+  if (state.status === 'overdue') {
+    const label = state.days === 1 ? 'Vencido hace 1 día' : `Vencido hace ${state.days} días`
+    return { label, cls: 'bg-danger/10 text-danger' }
+  }
+  if (state.status === 'due_today') {
+    return { label: 'Vence hoy', cls: 'bg-warning/10 text-warning' }
+  }
+  return { label: 'Al día', cls: 'bg-success/10 text-success' }
+})
 const form = ref({ amount: 0, paid_on: '', notes: '' })
 
 // Se reinicia cada vez que cambia el vencimiento (al registrar/deshacer o al guardar el plan).

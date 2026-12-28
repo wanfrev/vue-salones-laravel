@@ -19,7 +19,7 @@ class SuperadminService
 {
     public function businesses(bool $includeDeleted = false): Collection
     {
-        $query = Business::query();
+        $query = Business::with('billingPlan');
         if (!$includeDeleted) {
             $query->whereNull('deleted_at');
         }
