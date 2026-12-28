@@ -12,15 +12,6 @@
     @confirm="printFicha"
   >
     <div v-if="visit && pet" class="space-y-6">
-      <style scoped>
-        .print-only { display: none; }
-        @media print {
-          .print-only { display: block; }
-          .print-hidden { display: none !important; }
-          .modal-content { padding: 0 !important; border: none !important; }
-        }
-      </style>
-
       <div ref="printArea" class="print-area">
         <!-- Print Header -->
         <div class="print-only mb-6 border-b-2 border-primary/20 pb-4">
@@ -278,3 +269,12 @@ const handleDelete = async () => {
   }
 }
 </script>
+
+<style scoped>
+.print-only { display: none; }
+@media print {
+  .print-only { display: block; }
+  .print-hidden { display: none !important; }
+  .modal-content { padding: 0 !important; border: none !important; }
+}
+</style>

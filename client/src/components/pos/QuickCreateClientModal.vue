@@ -6,7 +6,12 @@
       @click.self="close"
     >
       <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
-      <div class="relative w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        :aria-label="`Nuevo ${clientLabelLower}`"
+        class="relative w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-2xl"
+      >
         <div class="mb-4 flex items-start justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-text">
@@ -47,7 +52,7 @@
               type="text"
               autocomplete="name"
               placeholder="Ej. María Pérez"
-              class="w-full rounded-xl border border-border bg-bg-secondary px-3 py-2.5 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
+              class="w-full rounded-xl border border-border bg-bg-secondary px-3 py-2.5 text-base sm:text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
@@ -61,7 +66,7 @@
               type="text"
               maxlength="50"
               placeholder="Ej. V-12345678"
-              class="w-full rounded-xl border border-border bg-bg-secondary px-3 py-2.5 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
+              class="w-full rounded-xl border border-border bg-bg-secondary px-3 py-2.5 text-base sm:text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
@@ -75,7 +80,7 @@
               type="tel"
               autocomplete="tel"
               placeholder="Ej. 04121234567"
-              class="w-full rounded-xl border border-border bg-bg-secondary px-3 py-2.5 text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
+              class="w-full rounded-xl border border-border bg-bg-secondary px-3 py-2.5 text-base sm:text-sm text-text outline-none transition-theme placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
@@ -83,7 +88,7 @@
             <button
               type="button"
               :disabled="isSaving"
-              class="rounded-xl border border-border bg-bg-secondary px-4 py-2.5 text-sm font-medium text-text transition-theme hover:bg-bg-tertiary disabled:opacity-60"
+              class="rounded-xl border border-border bg-bg-secondary px-4 py-2.5 text-sm font-medium text-text transition-theme hover:bg-border-subtle disabled:opacity-60"
               @click="close"
             >
               Cancelar
@@ -103,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useBusinessStore } from '../../store/business'
 import { useNotification } from '../../composables/common/useNotification'
@@ -143,9 +148,20 @@ const phone = ref('')
 const errorMsg = ref('')
 const isSaving = ref(false)
 
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && props.show && !isSaving.value) {
+    e.stopPropagation()
+    close()
+  }
+}
+
 watch(
   () => props.show,
   async (visible) => {
+    if (typeof window !== 'undefined') {
+      if (visible) window.addEventListener('keydown', onKeydown)
+      else window.removeEventListener('keydown', onKeydown)
+    }
     if (!visible) return
     fullName.value = props.initialName ?? ''
     documentId.value = props.initialDocumentId ?? ''
@@ -155,6 +171,12 @@ watch(
     nameInputRef.value?.focus()
   },
 )
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', onKeydown)
+  }
+})
 
 const close = () => {
   if (isSaving.value) return

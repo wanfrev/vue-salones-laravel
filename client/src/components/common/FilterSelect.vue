@@ -1,9 +1,9 @@
 <template>
-  <div ref="root" class="relative" @keydown.esc="close">
+  <div ref="root" class="relative" @keydown.esc="onEscape">
     <button
       ref="trigger"
       type="button"
-      class="flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-left text-sm text-text outline-none transition-theme hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/15"
+      class="flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-left text-base sm:text-sm text-text outline-none transition-theme hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/15"
       :class="open ? 'border-primary ring-2 ring-primary/15' : ''"
       aria-haspopup="listbox"
       :aria-expanded="open"
@@ -45,7 +45,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
+import { useFloatingMenu } from '../../composables/common/useFloatingMenu'
 
 const props = defineProps<{
   modelValue: string
@@ -60,59 +61,29 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLElement | null>(null)
 const open = ref(false)
-const menuStyle = ref<Record<string, string>>({})
+
+const { menuStyle } = useFloatingMenu(trigger, open, {
+  minWidth: 224,
+  maxHeight: 288,
+  gap: 6,
+  margin: 12,
+})
 
 const selectedLabel = computed(() => props.options.find(o => o.value === props.modelValue)?.label ?? '')
 const isDefault = computed(() => props.modelValue === (props.defaultValue ?? props.options[0]?.value))
 
-const MENU_MAX = 288 // 18rem
-const GAP = 6
-const MARGIN = 12
-
-function place() {
-  const el = trigger.value
-  if (!el) return
-  const r = el.getBoundingClientRect()
-  const vw = window.innerWidth
-  const vh = window.innerHeight
-  const below = vh - r.bottom - MARGIN
-  const above = r.top - MARGIN
-  // Abre hacia abajo salvo que no quepa y haya más sitio arriba.
-  const goUp = below < 180 && above > below
-  const maxHeight = Math.max(120, Math.min(MENU_MAX, goUp ? above : below) - GAP)
-  const width = Math.min(Math.max(r.width, 224), vw - MARGIN * 2)
-  const left = Math.min(Math.max(MARGIN, r.left), vw - width - MARGIN)
-  menuStyle.value = {
-    left: `${left}px`,
-    width: `${width}px`,
-    maxHeight: `${maxHeight}px`,
-    ...(goUp ? { bottom: `${vh - r.top + GAP}px` } : { top: `${r.bottom + GAP}px` }),
-  }
-}
-
 function toggle() {
-  if (open.value) return close()
-  place()
-  open.value = true
+  open.value = !open.value
 }
 function close() { open.value = false }
+function onEscape(e: KeyboardEvent) {
+  if (!open.value) return
+  e.stopPropagation()
+  close()
+  trigger.value?.focus()
+}
 function pick(value: string) {
   emit('update:modelValue', value)
   close()
 }
-
-const onViewportChange = () => { if (open.value) place() }
-watch(open, (v) => {
-  if (v) {
-    window.addEventListener('resize', onViewportChange)
-    window.addEventListener('scroll', onViewportChange, true)
-  } else {
-    window.removeEventListener('resize', onViewportChange)
-    window.removeEventListener('scroll', onViewportChange, true)
-  }
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', onViewportChange)
-  window.removeEventListener('scroll', onViewportChange, true)
-})
 </script>

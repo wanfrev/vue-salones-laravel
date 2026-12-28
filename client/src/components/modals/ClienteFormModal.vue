@@ -4,7 +4,7 @@
     :title="isEditing ? `Editar ${terminology.client}` : `Nuevo ${terminology.client}`"
     :subtitle="isEditing ? `Editando a ${formData.name}` : `Agrega un nuevo ${terminology.client.toLowerCase()} a tu base de datos`"
     :icon="isEditing ? 'M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z' : 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z'"
-    size="full"
+    :size="hasRightPanel ? 'xl' : 'lg'"
     :is-loading="isLoading || isSaving"
     :is-confirm-disabled="!isFormValid || isSaving"
     :confirm-text="`Guardar ${terminology.client}`"
@@ -12,10 +12,10 @@
     @confirm="handleSubmit"
   >
     <form @submit.prevent="handleSubmit" novalidate>
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 min-w-0 overflow-hidden">
+      <div :class="['grid grid-cols-1 gap-6 min-w-0', hasRightPanel ? 'lg:grid-cols-2' : '']">
         <!-- COLUMNA IZQUIERDA: Contacto / Información básica -->
         <div class="space-y-4 min-w-0">
-          <p class="text-xs font-semibold uppercase tracking-wider text-primary">Contacto</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-secondary">Contacto</p>
 
           <FormInput
             v-model="formData.name"
@@ -50,25 +50,27 @@
             />
           </div>
 
-          <div class="flex items-end gap-2">
-            <FormInput
-              v-model="formData.code"
-              label="Código de identificación (opcional)"
-              placeholder="Ej: MG-482"
-               :hint="`Te ayuda a buscar o reconocer al ${terminology.client.toLowerCase()} rápido. No es obligatorio ni sigue un formato fijo.`"
-              prefix-icon="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-5 5a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 9V4a1 1 0 011-1z"
-              :error="errors.code"
-              class="flex-1"
-            />
-            <button
-              type="button"
-              class="mb-[1.625rem] shrink-0 rounded-md border border-border px-3 py-2 text-sm text-text-secondary transition-theme hover:bg-bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
-              :disabled="!formData.name.trim()"
-              title="Sugerir código a partir del nombre"
-              @click="suggestCode"
-            >
-              Sugerir
-            </button>
+          <div class="space-y-1.5">
+            <div class="flex items-end gap-2">
+              <FormInput
+                v-model="formData.code"
+                label="Código de identificación (opcional)"
+                placeholder="Ej: MG-482"
+                prefix-icon="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-5 5a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 9V4a1 1 0 011-1z"
+                :error="errors.code"
+                class="flex-1"
+              />
+              <button
+                type="button"
+                class="shrink-0 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-medium text-primary transition-theme hover:bg-bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
+                :disabled="!formData.name.trim()"
+                title="Sugerir código a partir del nombre"
+                @click="suggestCode"
+              >
+                Sugerir
+              </button>
+            </div>
+            <p class="text-xs text-text-muted">Te ayuda a buscar o reconocer al {{ terminology.client.toLowerCase() }} rápido. No es obligatorio ni sigue un formato fijo.</p>
           </div>
 
           <FormInput
@@ -84,31 +86,33 @@
           <FormTextarea
             v-model="formData.notes"
             label="Notas / Preferencias"
-             :placeholder="isDental ? 'Alergias, medicamentos e indicaciones especiales...' : 'Alergias, preferencias de corte, indicaciones especiales...'"
+            :placeholder="notesPlaceholder"
             :rows="3"
             :error="errors.notes"
           />
 
-          <p class="text-xs font-semibold uppercase tracking-wider text-primary pt-2">Identificación y contacto (opcional)</p>
+          <div class="space-y-4 border-t border-border-subtle pt-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-text-secondary">Identificación y contacto <span class="font-normal normal-case text-text-muted">(opcional)</span></p>
 
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <FormInput v-model="formData.middleName" label="Segundo nombre" placeholder="Ej: Isabel" />
-            <FormInput v-model="formData.lastName" label="Primer apellido" placeholder="Ej: González" />
-            <FormInput v-model="formData.secondLastName" label="Segundo apellido" placeholder="Ej: Pérez" />
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <FormInput v-model="formData.middleName" label="Segundo nombre" placeholder="Ej: Isabel" />
+              <FormInput v-model="formData.lastName" label="Primer apellido" placeholder="Ej: González" />
+              <FormInput v-model="formData.secondLastName" label="Segundo apellido" placeholder="Ej: Pérez" />
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <FormInput v-model="formData.documentId" label="Cédula / documento de identidad" placeholder="Ej: V-12345678" :error="errors.documentId" />
+              <FormInput v-model="formData.emergencyPhone" label="Teléfono de emergencia" type="tel" placeholder="+58 412 1234567" />
+            </div>
+
+            <FormInput v-model="formData.medicalInsurance" label="Seguro médico" placeholder="Ej: Seguros Caracas, póliza 12345" />
           </div>
-
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <FormInput v-model="formData.documentId" label="Cédula / documento de identidad" placeholder="Ej: V-12345678" :error="errors.documentId" />
-            <FormInput v-model="formData.emergencyPhone" label="Teléfono de emergencia" type="tel" placeholder="+58 412 1234567" />
-          </div>
-
-          <FormInput v-model="formData.medicalInsurance" label="Seguro médico" placeholder="Ej: Seguros Caracas, póliza 12345" />
         </div>
 
-        <!-- COLUMNA DERECHA: Ficha técnica -->
-        <div class="lg:border-l lg:border-border lg:pl-6 min-w-0">
+        <!-- COLUMNA DERECHA: Ficha técnica (solo si el nicho tiene ficha o mascotas) -->
+        <div v-if="hasRightPanel" class="border-t border-border-subtle pt-5 lg:border-t-0 lg:border-l lg:border-border-subtle lg:pt-0 lg:pl-6 min-w-0">
           <template v-if="nicheConfig">
-            <p class="text-xs font-semibold uppercase tracking-wider text-primary mb-4">Ficha técnica</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-4">Ficha técnica</p>
             <NicheFields
               :config="nicheConfig"
               :values="nicheValues"
@@ -120,21 +124,22 @@
               @update:petList="onPetListUpdate"
             />
           </template>
-          <div v-else class="flex items-center justify-center h-full py-12 text-sm text-text-muted">
-            <div class="text-center">
-              <svg class="h-8 w-8 mx-auto mb-2 text-text-muted/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <p>Sin campos de ficha técnica</p>
-            </div>
-          </div>
+          <template v-else-if="isPet">
+            <p class="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-4">{{ terminology.petPlural || 'Mascotas' }}</p>
+            <PetListEditor
+              :model-value="pets"
+              :terminology="terminology"
+              :show-vet-fields="isVet"
+              @update:model-value="onPetListUpdate"
+            />
+          </template>
         </div>
       </div>
 
-      <div v-if="isEditing" class="border-t border-border mt-6 pt-4 flex items-center justify-end">
+      <div v-if="isEditing" class="border-t border-border-subtle mt-6 pt-4 flex items-center justify-end">
         <button
           type="button"
-          class="rounded-lg border border-danger/30 px-4 py-2 text-sm font-semibold text-danger transition-theme hover:bg-danger/10"
+          class="rounded-xl border border-danger/30 px-4 py-2 text-sm font-semibold text-danger transition-theme hover:bg-danger/10"
           @click="confirmDelete"
         >
           Eliminar {{ terminology.client.toLowerCase() }}
@@ -156,8 +161,10 @@ import type { Cliente, ClienteFormData, PetFormData } from '../../types/cliente'
 import ModalBase from '../common/ModalBase.vue'
 import { FormInput, FormTextarea } from '../forms'
 import NicheFields from '../clients/NicheFields.vue'
+import PetListEditor from '../clients/PetListEditor.vue'
 import { getNicheConfig, isPetNiche, isVetNiche } from '../../config/nicheFields'
-import { isPatientNiche } from '../../config/niches'
+import { isPatientNiche, isTiendaNiche } from '../../config/niches'
+import { confirmAction } from '../../lib/confirmDialog'
 import { listPetsByClient } from '../../services/petService'
 
 const MODAL_ID = 'cliente-form-modal'
@@ -214,6 +221,14 @@ const nicheConfig = computed(() => getNicheConfig(nicheType.value))
 const isPet = computed(() => isPetNiche(nicheType.value))
 const isVet = computed(() => isVetNiche(nicheType.value))
 const isDental = computed(() => isPatientNiche(nicheType.value))
+const isTienda = computed(() => isTiendaNiche(nicheType.value))
+const hasRightPanel = computed(() => Boolean(nicheConfig.value) || isPet.value)
+const notesPlaceholder = computed(() => {
+  if (isDental.value) return 'Alergias, medicamentos e indicaciones especiales...'
+  if (isPet.value) return 'Alergias, comportamiento e indicaciones especiales...'
+  if (isTienda.value) return 'Preferencias, tallas o indicaciones especiales...'
+  return 'Alergias, preferencias o indicaciones especiales...'
+})
 
 function birthdayDisplay(value: string | undefined): string {
   if (!value) return ''
@@ -341,12 +356,12 @@ const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email)
 }
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   const id = modalData.value?.cliente?.id
   if (!id) return
   const name = formData.value.name
   const msg = `¿Eliminar a "${name}"?\n\nSe eliminarán todos sus datos. Esta acción no se puede deshacer.`
-  if (window.confirm(msg)) {
+  if (await confirmAction(msg)) {
     emit('delete', id)
   }
 }

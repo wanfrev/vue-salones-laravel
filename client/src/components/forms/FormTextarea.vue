@@ -4,19 +4,31 @@
       {{ label }}
       <span v-if="required" class="text-danger">*</span>
     </label>
-    <textarea :id="textareaId" :value="modelValue" @input="handleInput" @blur="$emit('blur', $event)"
-      :placeholder="placeholder" :required="required" :disabled="disabled" :readonly="readonly" :rows="rows"
-      :maxlength="maxlength" :class="[
+    <textarea
+      :id="textareaId"
+      :value="modelValue"
+      @input="handleInput"
+      @blur="$emit('blur', $event)"
+      :placeholder="placeholder"
+      :required="required"
+      :disabled="disabled"
+      :readonly="readonly"
+      :rows="rows"
+      :maxlength="maxlength"
+      :aria-invalid="error ? 'true' : undefined"
+      :aria-describedby="feedbackId"
+      :class="[
         'w-full resize-none rounded-xl border bg-surface-elevated text-text outline-none transition-theme',
         'focus:border-primary focus:ring-2 focus:ring-primary/20',
         'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-bg-secondary',
         error ? 'border-danger focus:border-danger focus:ring-danger/20' : 'border-border hover:border-border-strong',
         sizeClasses[size],
-      ]" />
-    <div class="flex items-center justify-between">
-      <p v-if="error" class="text-sm text-danger">{{ error }}</p>
-      <p v-else-if="hint" class="text-sm text-text-muted">{{ hint }}</p>
-      <p v-if="maxlength && showCharCount" class="ml-auto text-xs text-text-muted">
+      ]"
+    />
+    <div class="flex items-center justify-between gap-2">
+      <p v-if="error" :id="feedbackId" class="text-xs text-danger">{{ error }}</p>
+      <p v-else-if="hint" :id="feedbackId" class="text-xs text-text-muted">{{ hint }}</p>
+      <p v-if="maxlength && showCharCount" class="ml-auto text-xs text-text-muted tabular-nums">
         {{ modelValue?.length || 0 }}/{{ maxlength }}
       </p>
     </div>
@@ -24,9 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-
-let idCounter = 0
+import { computed, useId } from 'vue'
 
 export type TextareaSize = 'sm' | 'md' | 'lg'
 
@@ -57,11 +67,13 @@ const emit = defineEmits<{
   blur: [event: FocusEvent]
 }>()
 
-const textareaId = computed(() => props.id || `form-textarea-${++idCounter}`)
+const autoId = useId()
+const textareaId = computed(() => props.id || autoId)
+const feedbackId = computed(() => (props.error || props.hint ? `${textareaId.value}-feedback` : undefined))
 
 const sizeClasses: Record<TextareaSize, string> = {
-  sm: 'py-2 px-3 text-sm',
-  md: 'py-2.5 px-4 text-sm',
+  sm: 'py-2 px-3 text-base sm:text-sm',
+  md: 'py-2.5 px-4 text-base sm:text-sm',
   lg: 'py-3 px-4 text-base',
 }
 

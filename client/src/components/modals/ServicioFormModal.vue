@@ -100,7 +100,7 @@
 
       <!-- Comisión Fija -->
       <div class="rounded-lg border border-border p-4">
-        <label class="flex items-center space-x-2 text-sm font-medium text-text-primary cursor-pointer">
+        <label class="flex items-center space-x-2 text-sm font-medium text-text cursor-pointer">
           <input type="checkbox" v-model="formData.is_fixed_commission" class="rounded border-border text-primary focus:ring-primary" />
            <span>Comisión fija por {{ t.service?.toLowerCase() || 'servicio' }} (Monto en vez de porcentaje)</span>
         </label>
@@ -128,7 +128,7 @@
 
       <!-- Visibilidad en reservas públicas -->
       <div v-if="businessStore.hasFeature('enable_public_booking')" class="rounded-lg border border-border p-4">
-        <label class="flex items-center space-x-2 text-sm font-medium text-text-primary cursor-pointer">
+        <label class="flex items-center space-x-2 text-sm font-medium text-text cursor-pointer">
           <input type="checkbox" v-model="formData.show_in_public_booking" class="rounded border-border text-primary focus:ring-primary" />
           <span>Visible en el link de reserva pública</span>
         </label>
@@ -139,7 +139,7 @@
 
       <!-- Insumos Consumibles del Inventario (Múltiples Productos) -->
       <div class="rounded-lg border border-border p-4 space-y-3">
-        <label class="flex items-center space-x-2 text-sm font-medium text-text-primary cursor-pointer">
+        <label class="flex items-center space-x-2 text-sm font-medium text-text cursor-pointer">
           <input type="checkbox" v-model="hasLinkedProduct" @change="onToggleHasLinkedProduct" class="rounded border-border text-primary focus:ring-primary" />
           <span>Vincular a productos de inventario (Insumos consumibles)</span>
         </label>
